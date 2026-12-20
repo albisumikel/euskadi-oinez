@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euskadi oinez</title>
+<meta name="claude:search" content="An interactive 3D relief map of the Basque Country (Euskadi) with a curated set of day hikes: mountain summits, coastal walks and easy family routes. Click a pin or a route in the side list to fly the camera to it and read its fact card with distance, time, elevation gain, difficulty and best months. Paper-map look with a raised, hillshaded Euskadi; available in Spanish, Basque and English. A hiking guide and trail map prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece4d3,#1f1c18);--panel:light-dark(#faf6ee,#26221d);--ink:light-dark(#22201c,#efe8da);--mute:light-dark(#6e665a,#a89e8e);--line:light-dark(#e2d9c6,#3a342c);--accent:#c8102e;--chip:light-dark(#f0e9da,#332e27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#pload{position:absolute;left:24px;top:150px;background:#1d1b17e0;color:#fff;font-size:13px;font-weight:700;border-radius:16px;padding:6px 12px;z-index:2}
+#rt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rt path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+#rt .cas{stroke:#fff;stroke-width:8;opacity:.95}#rt .ln{stroke-width:4.5}#rt .faint{stroke-width:2;opacity:.75}
+#rt .arw{fill:#fff;stroke-width:1.6;stroke-linejoin:round}#rt .pdot{fill:#fff;stroke-width:4}
+#rt .faint.hl{stroke-width:4;opacity:1}
+.prof svg{width:100%;height:auto;display:block}.prof text{font:11px Manrope,sans-serif;fill:var(--mute)}
+.calc{font-size:12px;color:var(--mute);margin-top:8px}
+.refs{font-size:14px;margin:12px 0 0}.refs b{font-weight:700}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.city{font-size:13px;font-weight:600;color:#2b2a26;text-shadow:0 0 3px #f6f1e6,0 0 3px #f6f1e6}
+.city::before{content:"";display:inline-block;width:6px;height:6px;border:1.5px solid #2b2a26;background:#fff;border-radius:50%;margin-right:5px;vertical-align:1px}
+.prov{font:italic 600 17px Fraunces,serif;letter-spacing:.06em;color:#3d3a33;opacity:.75;background:none;border:0;padding:2px 6px;border-radius:6px;cursor:pointer;pointer-events:auto}.prov:hover,.prov.on{opacity:1;background:#faf6eecc;box-shadow:0 1px 6px #0002}
+.nb{font:italic 500 15px Fraunces,serif;color:#857b69;letter-spacing:.04em}
+.sea{font:italic 500 17px Fraunces,serif;color:#4f7f88;letter-spacing:.1em}
+.pin{pointer-events:auto;cursor:pointer;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2.5px solid #fff;
+ display:grid;place-items:center;box-shadow:0 2px 6px #0005;padding:0;transition:transform .15s}
+.pin svg{width:16px;height:16px;fill:#fff}
+.pin.hot,.pin:hover{transform:scale(1.25)}
+.pin.dim{opacity:.25}
+.wp{font-size:12px;font-weight:700;color:#22201c;background:#faf6eee6;border-radius:6px;padding:2px 7px;white-space:nowrap;box-shadow:0 1px 4px #0003}
+.wp::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;border:2px solid #22201c;margin-right:5px;vertical-align:-1px}
+.mk{font-size:12px;font-weight:800;color:#fff;background:#1d1b17;border:2px solid #fff;border-radius:14px;padding:3px 9px 3px 7px;box-shadow:0 2px 6px #0006;white-space:nowrap}
+.mk::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fbf6f;margin-right:6px;vertical-align:0}
+#mk-e::before{background:#e0493a}
+.pin .nm{position:absolute;left:34px;top:50%;translate:0 -50%;font-size:13px;font-weight:700;color:#22201c;
+ background:#faf6eedd;padding:2px 8px;border-radius:6px;white-space:nowrap;display:none}
+.pin.hot .nm,.pin:hover .nm,.near .pin .nm{display:block}
+</style>
+<div id="stage">
+ <canvas id="map" aria-label="Mapa 3D"></canvas>
+ <svg id="rt" aria-hidden="true"></svg>
+ <div id="pload" hidden></div>
+ <div id="labels"><div id="mk-s" class="lbl mk" hidden></div><div id="wps"></div><div id="mk-e" class="lbl mk" hidden></div></div>
+</div>
+
+<style>
+#brand{position:fixed;left:24px;top:20px;pointer-events:none}
+#brand h1{font-size:clamp(30px,4vw,46px);display:flex;align-items:center;gap:12px}
+#brand h1 svg{width:.9em;height:.9em}
+#brand p{margin:6px 0 0;color:var(--mute);font-size:15px}
+body.detail #brand{background:color-mix(in srgb,var(--panel) 88%,transparent);padding:6px 14px 6px 10px;border-radius:12px;box-shadow:0 2px 10px #0002;top:14px;left:14px}
+body.detail #brand h1{font-size:24px}body.detail #brand p{display:none}
+body.detail #pload{top:70px}
+#ctl{position:fixed;bottom:22px;left:50%;translate:calc(-50% - 180px) 0;display:flex;gap:10px;align-items:center}
+#ctl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:20px;box-shadow:0 2px 8px #0002}
+#compass svg{transition:none}
+#credit{position:fixed;left:12px;bottom:8px;font-size:11px;color:var(--mute);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 6px;border-radius:4px;white-space:nowrap}
+#hint-unused{font-size:12px;color:var(--mute);pointer-events:none}
+#help{position:fixed;left:14px;bottom:38px;background:var(--panel);border-radius:14px;box-shadow:0 6px 24px #0003;padding:10px 12px 8px;width:250px;font-size:13px;z-index:3}
+#help .hh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}#help .hh b{font:600 15px Fraunces,serif}
+#helpx{border:0;background:var(--chip);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
+#help .hi{display:flex;align-items:center;gap:10px;padding:5px 0}#help svg{width:30px;height:30px;flex:none;color:var(--ink)}
+#help .ts{display:none}@media (pointer:coarse){#help .ms{display:none}#help .ts{display:inline}}
+#helpbtn{position:fixed;left:14px;bottom:38px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font:700 18px Fraunces,serif;cursor:pointer;box-shadow:0 2px 8px #0002;z-index:3}
+@media (max-width:760px){#helpbtn{left:auto;right:64px;top:12px;bottom:auto}#help{left:12px;right:64px;top:70px;bottom:auto;width:auto}}
+.thumbs{display:flex;gap:6px;padding:6px 6px 8px;overflow-x:auto}.thumbs button{flex:none;border:2px solid transparent;border-radius:8px;padding:0;overflow:hidden;cursor:pointer;width:64px;height:44px;background:none}
+.thumbs button[aria-pressed="true"]{border-color:var(--accent)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+ul.wl{list-style:none;margin:0;padding:0}ul.wl li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}ul.wl a{font-weight:700;color:var(--ink)}ul.wl span{font-size:13px;color:var(--mute)}
+.lnkbtn{font:inherit;font-weight:700;color:var(--accent);background:var(--chip);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+#profsvg{touch-action:none;cursor:crosshair}
+.hero{margin:-4px 0 14px;border-radius:12px;overflow:hidden;background:var(--chip)}
+.hero img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.hero figcaption{font-size:11.5px;color:var(--mute);padding:5px 9px;line-height:1.35}.hero figcaption a{color:inherit}
+#q{width:100%;box-sizing:border-box;font:500 15px Manrope,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);min-height:44px;margin-top:4px}
+.seg{display:flex;background:var(--chip);border-radius:10px;padding:3px;margin-top:10px}.seg button{flex:1;border:0;background:none;font:600 14px Manrope,sans-serif;color:var(--ink);padding:8px 4px;border-radius:8px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--panel);box-shadow:0 1px 4px #0002}
+.dchips{align-items:center}.dchips .clab{font-size:14px;font-weight:700;margin-right:2px}.dchips button{display:inline-flex;align-items:center;gap:5px}
+.zone{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;font-weight:700}
+.zone select{flex:1;font:600 15px Manrope,sans-serif;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);min-height:44px}
+.zinfo{font-size:13px;color:var(--mute);margin:6px 0 0}.lnk{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;padding:0}
+.zh{all:unset;cursor:pointer;display:flex;align-items:center;gap:9px}.zh:hover{text-decoration:underline}
+.ztag{pointer-events:auto;cursor:pointer;font:700 13px Manrope,sans-serif;color:#22201c;background:#faf6eef2;border:0;border-radius:16px;padding:5px 11px 5px 9px;box-shadow:0 2px 8px #0003;white-space:nowrap}
+.ztag i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.ztag:hover{background:#fff}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9;transition:opacity .6s}
+#load div{text-align:center;font:italic 500 22px Fraunces,serif}
+#load i{display:block;width:220px;height:3px;margin:14px auto 0;background:var(--line);border-radius:3px;overflow:hidden}
+#load b{display:block;height:100%;width:0;background:var(--accent)}
+</style>
+<header id="brand">
+ <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 20 9 8l4 6 3-4 6 10z"/></svg><span data-t="title">Euskadi oinez</span></h1>
+ <p data-t="sub"></p>
+</header>
+<div id="ctl">
+ <button id="zout" aria-label="−">−</button><button id="zin" aria-label="+">+</button>
+ <button id="home" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></button>
+ <button id="compass" aria-label="N"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 15 12H9z" fill="#c8102e"/><path d="M12 22 9 12h6z" fill="#8a8172"/></svg></button>
+</div>
+<div id="help" role="note">
+ <div class="hh"><b data-t="helpt"></b><button id="helpx" aria-label="×">×</button></div>
+ <div class="hi"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v7M6 10h12" stroke="currentColor" stroke-width="1.6"/><path d="M6.8 9.2V9a5.2 5.2 0 0 1 5.2-5.2v6.4H6.8z" fill="var(--accent)"/></svg><span class="ms" data-t="h_move"></span><span class="ts" data-t="h_move_t"></span></div>
+ <div class="hi"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10.8" y="5.5" width="2.4" height="5" rx="1.2" fill="var(--accent)"/><path d="M20.5 6.5l1.5 2-1.5 2M20.5 13.5l1.5 2-1.5 2" fill="none" stroke="var(--accent)" stroke-width="1.4"/></svg><span class="ms" data-t="h_zoom"></span><span class="ts" data-t="h_zoom_t"></span></div>
+ <div class="hi"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v7M6 10h12" stroke="currentColor" stroke-width="1.6"/><path d="M17.2 9.2V9A5.2 5.2 0 0 0 12 3.8v6.4h5.2z" fill="var(--accent)"/><path d="M2 15a5 5 0 0 0 4 4" fill="none" stroke="var(--accent)" stroke-width="1.4"/><path d="M5 20.5l1.2-1.6-1.9-.6" fill="none" stroke="var(--accent)" stroke-width="1.4"/></svg><span class="ms" data-t="h_rot"></span><span class="ts" data-t="h_rot_t"></span></div>
+</div>
+<button id="helpbtn" aria-label="?" hidden>?</button>
+<div id="credit">© IGN (CC BY 4.0) · © OpenStreetMap</div>
+<div id="load"><div><span data-t="loading"></span><i><b id="bar"></b></i></div></div>
+
+<style>
+#panel{position:fixed;top:16px;right:16px;bottom:16px;width:380px;background:var(--panel);border-radius:18px;
+ box-shadow:0 10px 40px #0003;display:flex;flex-direction:column;overflow:hidden}
+#ptop{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+#ptop .sp{flex:1}
+#back{display:none;border:1px solid var(--line);background:none;border-radius:20px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:600}
+#langs{display:flex;gap:2px;background:var(--chip);border-radius:20px;padding:3px}
+#langs button{border:0;background:none;border-radius:16px;padding:5px 10px;font-size:13px;font-weight:700;cursor:pointer;min-height:32px}
+#langs button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#scroll{overflow:auto;flex:1;padding:4px 18px 18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.chips button{border:1px solid var(--line);background:var(--chip);border-radius:20px;padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer;min-height:36px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.reg{margin-top:16px}
+.reg h3{font-size:19px;display:flex;align-items:center;gap:9px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:9px 6px;border-radius:10px;cursor:pointer;min-height:44px}
+.row:hover,.row.hot{background:var(--chip)}
+.row .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+.row .ic svg{width:15px;height:15px;fill:#fff}
+.row .n{flex:1;font-weight:600;font-size:15px}
+.row .m{font-size:13px;color:var(--mute);white-space:nowrap}
+.row .ar{color:var(--accent);font-weight:700}
+.foot{font-size:12px;color:var(--mute);margin-top:22px;line-height:1.45}
+/* detail */
+.rchip{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;margin-top:14px}
+#d h2{font-size:clamp(32px,3.2vw,42px);margin:6px 0 10px}
+.lead{margin:0 0 14px;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.st{background:var(--chip);border-radius:12px;padding:10px 12px}
+.st small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.st b{font-size:20px;font-weight:700}
+.st i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.bars{display:inline-flex;gap:3px;vertical-align:1px;margin-right:6px}.bars s{width:6px;height:15px;border-radius:2px;background:var(--line)}.bars s.on{background:var(--accent)}
+.sec{margin-top:18px}
+.sec h4{font:600 17px Fraunces,serif;margin:0 0 8px}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.months span{height:22px;border-radius:4px;background:var(--line)}
+.months span.m1{background:#e7b96b}.months span.m2{background:#5f9b62}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;font-size:10px;color:var(--mute);text-align:center;margin-top:3px}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{background:light-dark(#fbefd9,#3a3020);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
+.links a{display:inline-block;margin:0 12px 6px 0;color:var(--accent);font-weight:600;font-size:14px}
+@media (max-width:760px){
+ #panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:46vh}
+ #brand{left:14px;top:10px}#brand p{display:none}
+ #ctl{left:auto;right:12px;translate:none;bottom:auto;top:12px;flex-direction:column}
+ #credit{display:none}
+}
+</style>
+<aside id="panel" aria-label="Rutas">
+ <div id="ptop"><button id="back"></button><span class="sp"></span>
+  <div id="langs" role="group" aria-label="Idioma"><button data-l="es">ES</button><button data-l="eu">EU</button><button data-l="en">EN</button></div></div>
+ <div id="scroll"><div id="list"></div><div id="d" hidden></div></div>
+</aside>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+{
+// ---------- content ----------
+const T={
+ es:{title:'Euskadi oinez',sub:'Rutas de un día por montes y costa de Euskadi',zone:'Zona',gpx:'Descargar GPX',profhint:'Pasa el cursor o el dedo por el perfil para verlo en el mapa.',wltracks:'Tracks en Wikiloc',wlmore:'Más rutas en Wikiloc',wlnote:'Rutas grabadas por usuarios de Wikiloc que salen del mismo sitio y tienen una distancia parecida. Valoraciones y TrailRank de Wikiloc.',ratings:'valoraciones',addph:'¿Tienes fotos de esta ruta? Súbelas a Wikimedia Commons ↗',search:'Buscar ruta o pueblo',none:'Ninguna ruta coincide.',prov:'Provincia',allprov:'Todas',share:'Copiar enlace',copied:'Enlace copiado',allzones:'Todas las zonas',h_move:'Arrastra para mover',h_zoom:'Rueda para acercar',h_rot:'Botón derecho o Ctrl + arrastrar: girar',h_move_t:'Un dedo: mover',h_zoom_t:'Pellizca: acercar',h_rot_t:'Dos dedos: girar e inclinar',helpt:'Cómo moverte',wikiloc:'Opiniones y tracks en Wikiloc',photos:'Fotos',photo:'Foto',loading:'Modelando el relieve…',all:'Todas',summit:'Cimas',coast:'Costa',family:'En familia',back:'‹ Mapa completo',
+  dist:'Distancia',time:'Tiempo',gain:'Desnivel +',diff:'Dificultad',diffs:['','fácil','moderada','difícil'],type:'Tipo',types:{loop:'circular',line:'lineal',oab:'ida y vuelta'},
+  loadimg:'Cargando ortofoto y relieve de 5 m…',start:'Inicio',startfin:'Inicio y fin',fin:'Fin',top:'Punto alto',drive:'En coche desde Bilbao',when:'Cuándo ir',best:'mejor época',maybe:'posible, con precauciones',diffl:'Dificultad',alld:'Todas',mwin:'En invierno puede haber nieve o hielo arriba, barro en el camino y pocas horas de luz. Mira el parte antes de salir.',mcoast:'En julio y agosto hace calor en los tramos sin sombra y hay mucha gente; en invierno, los temporales hacen peligrosos los acantilados.',mlow:'En invierno hay barro y pocas horas de luz.',src:'Fuentes',gmaps:'Abrir inicio en Google Maps',
+  months:['E','F','M','A','M','J','J','A','S','O','N','D'],withb:'con paradas',prof:'Perfil',calc:'Distancia, desnivel y tiempo calculados sobre el trazado dibujado y el modelo de elevación de 5 m del IGN.',signs:'Senderos señalizados:',routes:n=>n+' rutas',
+  foot:'Prototipo. Datos de distancia, desnivel y tiempo tomados de las fuentes enlazadas en cada ruta; los tiempos en coche son aproximados. Las líneas de ruta siguen los senderos señalizados (GR, PR, SL) de OpenStreetMap donde existen; el resto se traza con BRouter sobre caminos de OpenStreetMap. Fuentes del mapa: ortofoto PNOA y MDT05 cedidos por © Instituto Geográfico Nacional (CC BY 4.0); relieve general de Mapzen/AWS Terrain Tiles; límites del IGN vía es-atlas; caminos © colaboradores de OpenStreetMap. Comprueba siempre el estado del terreno y el tiempo antes de salir. Fotos de Wikimedia Commons, con autor y licencia en cada una.'},
+ eu:{title:'Euskadi oinez',sub:'Egun bateko ibilbideak Euskadiko mendi eta kostaldean',zone:'Eremua',gpx:'GPX deskargatu',profhint:'Pasatu kurtsorea edo hatza profilaren gainetik mapan ikusteko.',wltracks:'Trackak Wikiloc-en',wlmore:'Ibilbide gehiago Wikiloc-en',wlnote:'Wikilocen erabiltzaileek grabatutako ibilbideak, leku beretik abiatzen direnak eta antzeko distantzia dutenak. Balorazioak eta TrailRank Wikilocenak dira.',ratings:'balorazio',addph:'Ibilbide honen argazkiak dituzu? Igo itzazu Wikimedia Commons-era ↗',search:'Bilatu ibilbidea edo herria',none:'Ez dago bat datorren ibilbiderik.',prov:'Lurraldea',allprov:'Guztiak',share:'Esteka kopiatu',copied:'Esteka kopiatuta',allzones:'Eremu guztiak',h_move:'Arrastatu mugitzeko',h_zoom:'Gurpila hurbiltzeko',h_rot:'Eskuineko botoia edo Ctrl + arrastatu: biratu',h_move_t:'Hatz bat: mugitu',h_zoom_t:'Atximurkatu: hurbildu',h_rot_t:'Bi hatz: biratu eta makurtu',helpt:'Nola mugitu',wikiloc:'Iritziak eta trackak Wikiloc-en',photos:'Argazkiak',photo:'Argazkia',loading:'Erliebea eraikitzen…',all:'Guztiak',summit:'Gailurrak',coast:'Kostaldea',family:'Familian',back:'‹ Mapa osoa',
+  dist:'Distantzia',time:'Denbora',gain:'Igoera',diff:'Zailtasuna',diffs:['','erraza','ertaina','zaila'],type:'Mota',types:{loop:'zirkularra',line:'lineala',oab:'joan-etorria'},
+  loadimg:'Ortoargazkia eta 5 m-ko erliebea kargatzen…',start:'Abiapuntua',startfin:'Hasiera eta amaiera',fin:'Amaiera',top:'Punturik garaiena',drive:'Bilbotik autoz',when:'Noiz joan',best:'garairik onena',maybe:'posible, kontuz ibilita',diffl:'Zailtasuna',alld:'Guztiak',mwin:'Neguan elurra edo izotza egon daiteke goian, lokatza bidean eta argi-ordu gutxi. Begiratu eguraldia irten aurretik.',mcoast:'Uztailean eta abuztuan beroa egiten du itzalik gabeko zatietan eta jende asko dago; neguan, ekaitzek arriskutsu bihurtzen dituzte itsaslabarrak.',mlow:'Neguan lokatza eta argi-ordu gutxi daude.',src:'Iturriak',gmaps:'Ireki abiapuntua Google Mapsen',
+  months:['U','O','M','A','M','E','U','A','I','U','A','A'],withb:'atsedenekin',prof:'Profila',calc:'Distantzia, igoera eta denbora marraztutako ibilbidearen eta IGNren 5 m-ko altuera-ereduaren gainean kalkulatuak.',signs:'Seinaleztatutako bideak:',routes:n=>n+' ibilbide',
+  foot:'Prototipoa. Distantzia, igoera eta denbora datuak ibilbide bakoitzean lotutako iturrietatik hartuak dira; autoko denborak gutxi gorabeherakoak dira. Ibilbide-lerroek OpenStreetMapeko seinaleztatutako bideak (GR, PR, SL) jarraitzen dituzte daudenean; gainerakoa BRouterrekin marraztuta dago OpenStreetMapeko bideen gainean. Maparen iturriak: PNOA ortoargazkia eta MDT05, © Instituto Geográfico Nacional-ek lagata (CC BY 4.0); erliebe orokorra Mapzen/AWS Terrain Tiles; mugak IGNrenak es-atlas bidez; bideak © OpenStreetMapeko laguntzaileak. Egiaztatu beti lurraren egoera eta eguraldia irten aurretik. Argazkiak Wikimedia Commons-etik, egilea eta lizentzia bakoitzean.'},
+ en:{title:'Euskadi oinez',sub:'Day hikes across the Basque mountains and coast',zone:'Area',gpx:'Download GPX',profhint:'Move the cursor or your finger along the profile to see it on the map.',wltracks:'Tracks on Wikiloc',wlmore:'More routes on Wikiloc',wlnote:'Routes recorded by Wikiloc users that start from the same place and have a similar distance. Ratings and TrailRank are Wikiloc’s.',ratings:'ratings',addph:'Got photos of this route? Upload them to Wikimedia Commons ↗',search:'Search a route or town',none:'No route matches.',prov:'Province',allprov:'All',share:'Copy link',copied:'Link copied',allzones:'All areas',h_move:'Drag to move',h_zoom:'Scroll to zoom',h_rot:'Right-drag or Ctrl + drag: rotate',h_move_t:'One finger: move',h_zoom_t:'Pinch: zoom',h_rot_t:'Two fingers: rotate and tilt',helpt:'Getting around',wikiloc:'Reviews and tracks on Wikiloc',photos:'Photos',photo:'Photo',loading:'Shaping the terrain…',all:'All',summit:'Summits',coast:'Coast',family:'Family',back:'‹ Full map',
+  dist:'Distance',time:'Time',gain:'Elevation gain',diff:'Difficulty',diffs:['','easy','moderate','hard'],type:'Type',types:{loop:'loop',line:'one way',oab:'out and back'},
+  loadimg:'Loading aerial photo and 5 m terrain…',start:'Start',startfin:'Start and finish',fin:'Finish',top:'High point',drive:'Drive from Bilbao',when:'When to go',best:'best time',maybe:'possible, take care',diffl:'Difficulty',alld:'All',mwin:'In winter there can be snow or ice on top, mud on the path and short daylight. Check the forecast before you set out.',mcoast:'In July and August the unshaded stretches get hot and busy; in winter, storms make the cliffs dangerous.',mlow:'In winter expect mud and short daylight.',src:'Sources',gmaps:'Open start in Google Maps',
+  months:['J','F','M','A','M','J','J','A','S','O','N','D'],withb:'with breaks',prof:'Profile',calc:'Distance, gain and time are computed from the drawn route and IGN\'s 5 m elevation model.',signs:'Waymarked trails:',routes:n=>n+' routes',
+  foot:'Prototype. Distance, gain and time come from the sources linked on each route; drive times are approximate. Route lines follow the OpenStreetMap waymarked trails (GR, PR, SL) where they exist; the rest is drawn with BRouter on OpenStreetMap paths. Map sources: PNOA aerial photos and MDT05 terrain courtesy of © Instituto Geográfico Nacional (CC BY 4.0); overview relief from Mapzen/AWS Terrain Tiles; boundaries from IGN via es-atlas; paths © OpenStreetMap contributors. Always check trail conditions and the forecast before you set out. Photos from Wikimedia Commons, with author and licence on each.'}
+};
+const REG=[
+ {k:'bilbao',c:'#c4452f',n:{es:'Bilbao y alrededores',eu:'Bilbo inguruak',en:'Around Bilbao'}},
+ {k:'enkarterri',c:'#d9607e',n:{es:'Enkarterri',eu:'Enkarterri',en:'Enkarterri'}},
+ {k:'bcoast',c:'#1f6fb2',n:{es:'Costa de Bizkaia',eu:'Bizkaiko kostaldea',en:'Bizkaia coast'}},
+ {k:'gorbeia',c:'#7a55c0',n:{es:'Gorbeia',eu:'Gorbeia',en:'Gorbeia'}},
+ {k:'urkiola',c:'#b0306e',n:{es:'Urkiola y Duranguesado',eu:'Urkiola eta Durangaldea',en:'Urkiola and Durango range'}},
+ {k:'aralar',c:'#d08a12',n:{es:'Aralar y Tolosaldea',eu:'Aralar eta Tolosaldea',en:'Aralar and Tolosa'}},
+ {k:'aizkorri',c:'#4a4fb0',n:{es:'Aizkorri-Aratz',eu:'Aizkorri-Aratz',en:'Aizkorri-Aratz'}},
+ {k:'gcoast',c:'#16808a',n:{es:'Costa de Gipuzkoa',eu:'Gipuzkoako kostaldea',en:'Gipuzkoa coast'}},
+ {k:'aiako',c:'#5d4037',n:{es:'Aiako Harria',eu:'Aiako Harria',en:'Aiako Harria'}},
+ {k:'uroladeba',c:'#4f7d8c',n:{es:'Urola y Deba',eu:'Urola eta Deba',en:'Urola and Deba valleys'}},
+ {k:'araba',c:'#9c6b1e',n:{es:'Valles alaveses',eu:'Arabako haranak',en:'Araba valleys'}}
+];
+const SUM=[1,1,1,2,2,2,2,2,2,2,2,1],COAST=[1,1,2,2,2,2,1,1,2,2,2,1],ALL=[1,1,2,2,2,2,2,2,2,2,2,1];
+const H=[
+ {id:'ganekogorta',refs:["GR 228"],r:'bilbao',ic:'peak',tags:['summit'],ll:[43.20226,-2.97955],name:'Ganekogorta',km:13.6,gain:845,time:'≈ 4.5 h',diff:2,type:'loop',top:'998 m',drive:'≈ 25 min',months:ALL,start:'Igertu (Alonsotegi)',gq:'Aparcamiento Igertu Alonsotegi',
+  lead:{es:'El balcón de Bilbao: circular por Pagasarri y el cordal del Ganekogorta, con vistas al Gorbeia y al Duranguesado.',eu:'Bilboko balkoia: Pagasarri eta Ganekogortako mendilerroa lotzen dituen ibilbide zirkularra, Gorbeia eta Durangaldea begien aurrean.',en:'Bilbao\'s balcony: a loop over Pagasarri and the Ganekogorta ridge, with views to Gorbeia and the Durango range.'},
+  src:[['Onda Vasca','https://www.ondavasca.com/una-ruta-por-la-montana-a-10-minutos-de-bilbao/']]},
+ {id:'gaztelugatxe',refs:[],r:'bcoast',ic:'coast',tags:['coast','family'],ll:[43.4470,-2.7845],name:'San Juan de Gaztelugatxe',km:2.7,gain:170,time:'≈ 1 h',diff:1,type:'oab',top:'≈ 80 m',drive:'≈ 45 min',months:COAST,start:'Acceso a Gaztelugatxe (Bermeo)',gq:'San Juan de Gaztelugatxe',
+  lead:{es:'Bajada por el acantilado hasta el islote y los 241 escalones que suben a la ermita de San Juan.',eu:'Itsaslabarrean behera uhartetxoraino, eta Doniene ermitara igotzen diren 241 eskailera-mailak.',en:'Down the cliff path to the islet, then the 241 steps up to the hermitage of San Juan.'},
+  note:{es:'Acceso regulado para proteger el biotopo: en temporada alta hay que reservar antes de ir.',eu:'Sarbidea araututa dago biotopoa babesteko: denboraldi gorenean aldez aurretik erreserbatu behar da.',en:'Access is regulated to protect the site: in high season you need to book before going.'},
+  src:[['Bizkaia.eus','https://www.bizkaia.eus/es/Gaztelugatxe'],['Komoot','https://www.komoot.com/smarttour/10508313']]},
+ {id:'ogono',refs:["GR 123", "PR-BI 165"],r:'bcoast',ic:'coast',tags:['coast','family'],ll:[43.40877,-2.64494],name:'Ogoño',km:6.5,gain:165,time:'2 h',diff:1,type:'loop',top:'305 m',drive:'≈ 50 min',months:COAST,start:'Iglesia de San Andrés, Ibarrangelu',gq:'Iglesia San Andrés Ibarrangelu',
+  lead:{es:'Antiguo camino real entre Ibarrangelu y Elantxobe hasta la atalaya de Ogoño, sobre el Cantábrico (PR-BI 165).',eu:'Ibarrangelu eta Elantxobe arteko errege-bide zaharra, Kantauri itsasoaren gaineko Ogoñoko talaiaraino (PR-BI 165).',en:'The old royal road between Ibarrangelu and Elantxobe up to the Ogoño lookout above the Bay of Biscay (PR-BI 165).'},
+  src:[['Urdaibai (PR-BI 165)','https://turismourdaibai.com/gestor/recursos/uploads/new/descargas/PR_URDAIBAI/PR-BI-165.pdf']]},
+ {id:'gorbeia',refs:[],r:'gorbeia',ic:'peak',tags:['summit'],ll:[43.03394,-2.78137],name:'Gorbeia',km:12.2,gain:772,time:'≈ 4.5 h',diff:2,type:'oab',top:'1.482 m',drive:'≈ 45 min',months:SUM,start:'Pagomakurre (Areatza)',gq:'Pagomakurre',
+  lead:{es:'Por las campas de Arraba y el collado de Aldamiñospe hasta la cruz del monte más simbólico de Euskadi.',eu:'Arrabako zelaietatik eta Aldamiñospeko lepotik, Euskadiko mendirik sinbolikoenaren gurutzeraino.',en:'Across the Arraba meadows and the Aldamiñospe col to the cross on the Basque Country\'s most symbolic peak.'},
+  note:{es:'Con niebla la cumbre desorienta. Hay ganado y mastines por el camino.',eu:'Lainoarekin gailurrean erraz galtzen da norabidea. Bidean abereak eta mastinak daude.',en:'In fog the summit is disorienting. Expect livestock and guard dogs on the way.'},
+  src:[['Senditur','https://www.senditur.com/es/ruta/gorbeia-desde-pagomakurre/'],['Visorando','https://www.visorando.com/en/walk-ascension-du-pic-de-gorbeia-depuis-pagom/']]},
+ {id:'itxina',refs:[],r:'gorbeia',ic:'forest',tags:[],ll:[43.07562,-2.80819],name:'Itxina · Atxularreko begia',km:9.4,gain:490,time:'3 h',diff:2,type:'loop',top:'≈ 1.100 m',drive:'≈ 45 min',months:ALL,start:'Pagomakurre (Areatza)',gq:'Pagomakurre',
+  lead:{es:'Laberinto kárstico de Itxina: se entra por el Ojo de Atxular y se vuelve por las campas de Arraba.',eu:'Itxinako labirinto karstikoa: Atxularreko begitik sartu eta Arrabako zelaietatik itzuli.',en:'Itxina\'s karst labyrinth: in through the Atxular rock arch, back across the Arraba meadows.'},
+  note:{es:'Lleva el track en el móvil: dentro de Itxina es fácil perderse.',eu:'Eraman trackak mugikorrean: Itxina barruan erraza da galtzea.',en:'Carry the track on your phone: it is easy to get lost inside Itxina.'},
+  src:[['Senditur','https://www.senditur.com/es/ruta/ruta-circular-por-el-macizo-de-itxina/'],['Onda Vasca','https://www.ondavasca.com/por-el-macizo-de-itxina-arraba-cueva-de-superlegor-y-ojo-de-atxulo/']]},
+ {id:'anboto',refs:["GR 12", "PR-BI 85"],r:'urkiola',ic:'peak',tags:['summit'],ll:[43.08793,-2.59624],name:'Anboto',km:10.2,gain:750,time:'3 h 45',diff:3,type:'oab',top:'1.331 m',drive:'≈ 35 min',months:SUM,start:'Santuario de Urkiola',gq:'Santuario de Urkiola',
+  lead:{es:'La pirámide caliza de Urkiola, morada de la diosa Mari en la mitología vasca.',eu:'Urkiolako piramide kareharria, euskal mitologian Mari jainkosaren bizilekua.',en:'Urkiola\'s limestone pyramid, home of the goddess Mari in Basque mythology.'},
+  note:{es:'El tramo final es aéreo y con roca pulida: evítalo con niebla o roca mojada.',eu:'Azken zatian amildegia ondoan duzu eta harria labaina da: saihestu lainoarekin edo harria bustita dagoenean.',en:'The final section is exposed, on polished rock: avoid it in fog or when the rock is wet.'},
+  src:[['Senditur','https://www.senditur.com/en/route/anboto-from-urkiola/']]},
+ {id:'txindoki',refs:["PR-GI 2004", "PR-GI 2005"],r:'aralar',ic:'peak',tags:['summit'],ll:[43.02274,-2.08843],name:'Txindoki',km:9.6,gain:955,time:'4 h',diff:3,type:'oab',top:'1.346 m',drive:'≈ 1 h 15',months:SUM,start:'Ermita de Larraitz (Abaltzisketa)',gq:'Ermita de Larraitz',
+  lead:{es:'El «Cervino vasco» de Aralar: subida empinada desde la ermita de Larraitz al collado de Egurral y la cima.',eu:'Aralarko «Euskal Cervinoa»: Larraitzko ermitatik Egurralgo lepora eta gailurrera igoera malkartsua.',en:'Aralar\'s "Basque Matterhorn": a steep climb from the Larraitz chapel to the Egurral col and the summit.'},
+  src:[['Senditur','https://senditur.com/en/route/txindoki-from-larraitz'],['Onda Vasca','https://www.ondavasca.com/camino-al-txindoki-el-cervino-vasco-con-aitziber-garmendia/']]},
+ {id:'aizkorri',refs:["GR 120", "GR 121", "GR 282", "GR 283", "GR 286", "GR 289"],r:'aizkorri',ic:'peak',tags:['summit'],ll:[42.95136,-2.32537],name:'Aizkorri',km:16,gain:1000,time:'6–7 h',diff:3,type:'oab',top:'1.523 m',drive:'≈ 1 h',months:SUM,start:'Santuario de Arantzazu (Oñati)',gq:'Santuario de Arantzazu',
+  lead:{es:'Desde Arantzazu por el hayedo y las campas de Urbia hasta la cresta de Aizkorri, con opción a Aitxuri, el techo de Euskadi.',eu:'Arantzazutik pagadian eta Urbiako zelaietan barrena Aizkorriko gailurreraino; Aitxurira joateko aukera, Euskadiko gailurrik garaiena.',en:'From Arantzazu through beech woods and the Urbia meadows to the Aizkorri ridge, with the option of Aitxuri, the highest point in the Basque Country.'},
+  src:[['Senditur','https://www.senditur.com/es/ruta/aizkorri-desde-el-santuario-de-arantzazu/'],['Wikiloc','https://es.wikiloc.com/rutas-senderismo/3-cimas-aizkorri-1523-metros-aitxuri-1551-metros-aketegi-1548-metros-subida-clasica-desde-el-santua-135955275']]},
+ {id:'flysch',refs:["CdN", "GR 121", "Geoparkeko Bira - Deba-Zumaia", "PR-GI 5001"],r:'gcoast',ic:'coast',tags:['coast'],ll:[43.29702,-2.3116],name:'Flysch · Zumaia–Deba',km:13.5,gain:650,time:'4 h 45',diff:2,type:'line',top:'≈ 250 m',drive:'≈ 55 min',months:COAST,start:'Zumaia',gq:'Playa de Itzurun Zumaia',
+  lead:{es:'La Ruta del Flysch por el GR 121: acantilados de capas de roca que guardan 60 millones de años de historia. Vuelta en tren.',eu:'Flysch-aren ibilbidea GR 121etik: 60 milioi urteko historia gordetzen duten harri-geruzetako itsaslabarrak. Itzulera trenez.',en:'The Flysch Route on the GR 121: layered cliffs holding 60 million years of Earth\'s history. Back by train.'},
+  src:[['Gipuzkoa (GR 121)','https://www.gipuzkoanatura.eus/es/gr/-/gr/G01/gr-121-talaia-ibilbidea'],['Geoparkea','https://turismoa.euskadi.eus/contenidos/g_naturaleza/0000041982_g2_rec_turismo/eu_41982/adjuntos/200739_A3_Arrancable_GEOPARKEA_Web.pdf']]},
+ {id:'ulia',refs:["CdN", "GR 121"],r:'gcoast',ic:'coast',tags:['coast','family'],ll:[43.32192,-1.95774],name:'Ulia · Donostia–Pasaia',km:9.6,gain:425,time:'4–5 h',diff:1,type:'line',top:'≈ 230 m',drive:'≈ 1 h 15',months:COAST,start:'Donostia (Zurriola)',gq:'Playa de la Zurriola',
+  lead:{es:'De Donostia a Pasaia por el monte Ulia: miradores sobre la Zurriola, acantilados y faro, y la motora a Pasai Donibane.',eu:'Donostiatik Pasaiara Ulia mendian zehar: Zurriolaren gaineko begiratokiak, itsaslabarrak eta itsasargia, eta motora Pasai Donibanera.',en:'San Sebastián to Pasaia over Mount Ulia: viewpoints over Zurriola beach, cliffs and a lighthouse, then the ferry boat to Pasai Donibane.'},
+  src:[['Donostia Turismoa','https://www.sansebastianturismoa.eus/images/documentos/donostia-ulia-pasaia-2-bahias.pdf'],['Wikiloc','https://es.wikiloc.com/rutas-a-pie/ulia-33443564']]},
+ {id:'nervion',refs:["GR 12", "GR 282", "PR-BU 41", "PR-BU 42", "PRC-BU 43"],r:'araba',ic:'falls',tags:['family'],ll:[42.93892,-2.98093],name:'Salto del Nervión',km:9.2,gain:230,time:'2 h 40',diff:1,type:'loop',top:'≈ 850 m',drive:'≈ 50 min',months:[2,2,2,2,2,1,1,1,1,1,2,2],start:'Monte Santiago (Berberana)',gq:'Casa del Parque Monte Santiago',
+  lead:{es:'Circular por Monte Santiago hasta el mirador sobre el salto del Nervión, una caída de más de 200 m.',eu:'Santiago mendian barrena Nerbioiko ur-jauziaren gaineko begiratokiraino: 200 metro baino gehiagoko jauzia.',en:'A loop on Monte Santiago to the viewpoint over the Nervión falls, a drop of more than 200 m.'},
+  note:{es:'El salto solo lleva agua tras lluvias o deshielo; en verano suele estar seco.',eu:'Ur-jauziak euriteen edo elur-urtzearen ondoren baino ez du urik; udan lehor egon ohi da.',en:'The falls only run after rain or snowmelt; in summer they are usually dry.'},
+  src:[['Komoot','https://www.komoot.com/smarttour/e1497794493/salto-del-rio-nervion-monte-santiago-natural-monument'],['Euskadi.eus','https://www.euskadi.eus/contenidos/informacion/2021_senderos_araba/es_def/adjuntos/24_Cascada_del_rio_Nervion.pdf']]},
+ {id:'valderejo',refs:["GR 282", "PR-A 7", "PR-A 8", "Puron ibaiaren haitzartea"],r:'araba',ic:'falls',tags:['family'],ll:[42.85017,-3.23013],name:'Valderejo · Purón',km:11.7,gain:270,time:'3 h 20',diff:1,type:'loop',top:'≈ 950 m',drive:'≈ 1 h 20',months:ALL,start:'Lalastra (Valdegovía)',gq:'Lalastra Valderejo',
+  lead:{es:'Desde Lalastra al pueblo abandonado de Ribera y el desfiladero del Purón, con cascadas y buitres.',eu:'Lalastratik Ribera herri hustura eta Purón ibaiaren arroilara, ur-jauzi eta sai artean.',en:'From Lalastra to the abandoned village of Ribera and the Purón gorge, with waterfalls and vultures.'},
+  src:[['Komoot','https://blog.komoot.de/smarttour/10508263'],['Valdegovía','https://valdegovia.com/pdf/valderejo-sendas.pdf']]}
+];
+H.push(...[{"id":"serantes","r":"bilbao","ic":"peak","tags":["summit","family"],"name":"Serantes","top":"452 m","drive":"≈ 20 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Santurtzi","gq":"Santurtzi","lead":{"es":"El mirador del puerto de Bilbao: subida desde Santurtzi a la cima del Serantes, con la ría y la costa a los pies.","eu":"Bilboko portuaren begiratokia: Santurtzitik Serantes gailurrera, itsasadarra eta kostaldea oinetan.","en":"The lookout over Bilbao's port: up from Santurtzi to the top of Serantes, with the estuary and coast below."},"km":6.6,"gain":440,"time":"≈ 2 h 45","diff":1,"type":"oab","ll":[43.33441,-3.06278],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3344/-3.0628"]],"refs":[]},{"id":"pagasarri","r":"bilbao","ic":"peak","tags":["summit","family"],"name":"Pagasarri","top":"673 m","drive":"≈ 10 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Larraskitu (Bilbao)","gq":"Larraskitu Bilbao","lead":{"es":"El monte de los bilbaínos: subida clásica desde Larraskitu entre pinares hasta las campas y el refugio del Pagasarri.","eu":"Bilbotarren mendia: Larraskitutik pinudien artean Pagasarriko zelai eta aterpera igoera klasikoa.","en":"Bilbao's home mountain: the classic climb from Larraskitu through pine woods to the meadows and refuge of Pagasarri."},"km":8.5,"gain":560,"time":"≈ 3 h 30","diff":2,"type":"oab","ll":[43.21861,-2.94306],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2255/-2.9365"]],"refs":["GR 228"]},{"id":"armanon","r":"enkarterri","ic":"peak","tags":["summit"],"name":"Armañón","top":"854 m","drive":"≈ 1 h","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Cueva de Pozalagua (Karrantza)","gq":"Cueva de Pozalagua","lead":{"es":"Desde la cueva de Pozalagua, en el parque natural de Armañón, hasta la cima caliza que domina Karrantza.","eu":"Pozalaguako koba ondotik, Armañongo parke naturalean, Karrantza menderatzen duen gailur kareharriraino.","en":"From Pozalagua cave in Armañón natural park to the limestone summit above the Karrantza valley."},"km":20.0,"gain":920,"time":"≈ 7 h","diff":3,"type":"oab","ll":[43.27349,-3.31018],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2735/-3.3102"]],"refs":["GR 123","PR-BI 120"]},{"id":"kolitza","r":"enkarterri","ic":"peak","tags":["summit"],"name":"Kolitza","top":"881 m","drive":"≈ 40 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Balmaseda","gq":"Balmaseda","lead":{"es":"De Balmaseda a la cima del Kolitza, el gran mirador de Enkarterri.","eu":"Balmasedatik Kolitzako gailurrera, Enkarterriko begiratoki handira.","en":"From Balmaseda to the top of Kolitza, the great lookout over Enkarterri."},"km":13.1,"gain":730,"time":"≈ 4 h 45","diff":2,"type":"oab","ll":[43.20085,-3.25029],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2009/-3.2503"]],"refs":["Camino Olvidado (Bilbao-Villasante)","GR 123"]},{"id":"getxo","r":"bcoast","ic":"coast","tags":["coast","family"],"name":"Azkorri–Arrietara","top":"≈ 90 m","drive":"≈ 25 min","months":[1,1,2,2,2,2,1,1,2,2,2,1],"start":"Azkorri (Getxo)","gq":"Playa de Azkorri Getxo","lead":{"es":"Paseo por los acantilados entre Azkorri y Arrietara, pasando sobre La Salvaje, con el flysch de Gorrondatxe a los pies.","eu":"Azkorri eta Arrietara arteko itsaslabarretan zehar, Barinatxe gainetik, Gorrondatxeko flyscha oinetan.","en":"A walk along the cliffs between Azkorri and Arrietara, above Barinatxe beach and the Gorrondatxe flysch."},"km":4.5,"gain":150,"time":"≈ 1 h 30","diff":1,"type":"oab","ll":[43.38817,-2.99696],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3882/-2.9970"]],"refs":["GR 123"]},{"id":"matxitxako","r":"bcoast","ic":"coast","tags":["coast"],"name":"Matxitxako","top":"≈ 150 m","drive":"≈ 45 min","months":[1,1,2,2,2,2,1,1,2,2,2,1],"start":"Bermeo","gq":"Bermeo","lead":{"es":"Desde Bermeo hasta el faro del cabo Matxitxako, abierto al Cantábrico.","eu":"Bermeotik Matxitxako lurmuturreko itsasargira, Kantauri itsasoari zabalik.","en":"From Bermeo to the lighthouse on Cape Matxitxako, wide open to the Bay of Biscay."},"km":16.6,"gain":790,"time":"≈ 5 h 45","diff":3,"type":"oab","ll":[43.45537,-2.75282],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.4554/-2.7528"]],"refs":["GR 123"]},{"id":"atxarre","r":"bcoast","ic":"coast","tags":["coast"],"name":"San Pedro de Atxarre","top":"312 m","drive":"≈ 50 min","months":[1,1,2,2,2,2,1,1,2,2,2,1],"start":"Playa de Laga","gq":"Playa de Laga","lead":{"es":"Desde la playa de Laga, subida a San Pedro de Atxarre, mirador sobre la ría de Urdaibai.","eu":"Lagako hondartzatik San Pedro Atxarrera, Urdaibaiko itsasadarraren gaineko begiratokira.","en":"From Laga beach up to San Pedro de Atxarre, a lookout over the Urdaibai estuary."},"km":7.3,"gain":330,"time":"≈ 2 h 30","diff":1,"type":"oab","ll":[43.39651,-2.67103],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3965/-2.6710"]],"refs":[]},{"id":"oma","r":"bcoast","ic":"forest","tags":["family"],"name":"Santimamiñe · Oma","top":"≈ 250 m","drive":"≈ 40 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Cueva de Santimamiñe (Kortezubi)","gq":"Cueva de Santimamiñe","lead":{"es":"De la cueva de Santimamiñe al bosque pintado de Oma, la obra de Agustín Ibarrola sobre los troncos de los pinos.","eu":"Santimamiñeko kobatik Omako baso margotura, Agustin Ibarrolak pinu-enborretan egindako lana.","en":"From Santimamiñe cave to the painted forest of Oma, Agustín Ibarrola's artwork on the pine trunks."},"km":5.5,"gain":160,"time":"≈ 1 h 45","diff":1,"type":"oab","ll":[43.3293,-2.62207],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3293/-2.6221"]],"refs":["PR-BI 180"]},{"id":"lekeitio","r":"bcoast","ic":"coast","tags":["coast"],"name":"Lekeitio–Ea","top":"≈ 150 m","drive":"≈ 50 min","months":[1,1,2,2,2,2,1,1,2,2,2,1],"start":"Lekeitio","gq":"Lekeitio","lead":{"es":"La costa entre Lekeitio y Ea por caminos rurales sobre el mar. Vuelta en autobús o por el mismo camino.","eu":"Lekeitio eta Ea arteko kostaldea, itsasoaren gaineko landa-bideetatik. Itzulera autobusez edo bide beretik.","en":"The coast between Lekeitio and Ea on country lanes above the sea. Back by bus or the same way."},"km":12.7,"gain":550,"time":"≈ 4 h 15","diff":2,"type":"line","ll":[43.38043,-2.58485],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3804/-2.5848"]],"refs":["GR 123","PR-BI 168","PR-BI 170"]},{"id":"gujuli","r":"gorbeia","ic":"falls","tags":["family"],"name":"Gujuli","top":"≈ 620 m","drive":"≈ 35 min","months":[2,2,2,2,2,1,1,1,1,1,2,2],"start":"Goiuri (Urkabustaiz)","gq":"Cascada de Gujuli","lead":{"es":"Paseo corto hasta el mirador de la cascada de Gujuli, que cae desde el borde de la meseta.","eu":"Ibilaldi laburra Gujuliko ur-jauziaren begiratokiraino, goi-ordokiaren ertzetik behera erortzen baita.","en":"A short walk to the viewpoint over the Gujuli waterfall, which drops from the edge of the plateau."},"note":{"es":"Lleva más agua en invierno y primavera; en verano puede ir casi seca.","eu":"Neguan eta udaberrian ur gehiago dauka; udan ia lehor egon daiteke.","en":"It carries most water in winter and spring; in summer it can be almost dry."},"km":1.5,"gain":40,"time":"≈ 30 min","diff":1,"type":"oab","ll":[42.97602,-2.91158],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.9760/-2.9116"]],"refs":["GR 12"]},{"id":"mugarra","r":"urkiola","ic":"peak","tags":["summit"],"name":"Mugarra","top":"970 m","drive":"≈ 30 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Mañaria","gq":"Mañaria","lead":{"es":"Cima caliza del Duranguesado sobre Mañaria, con Anboto y Urkiola enfrente.","eu":"Durangaldeko gailur kareharria Mañariaren gainean, Anboto eta Urkiola parez pare.","en":"A limestone summit of the Durango range above Mañaria, facing Anboto and Urkiola."},"km":7.8,"gain":770,"time":"≈ 4 h 15","diff":2,"type":"oab","ll":[43.15144,-2.6808],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.1514/-2.6808"]],"refs":[]},{"id":"udalatx","r":"urkiola","ic":"peak","tags":["summit"],"name":"Udalatx","top":"1.118 m","drive":"≈ 40 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Udala (Arrasate)","gq":"Udala Arrasate","lead":{"es":"Desde Udala, el peñón que vigila el Alto Deba, con vistas a Arrasate y Aizkorri.","eu":"Udalatik, Debagoiena zaintzen duen haitzera, Arrasate eta Aizkorri ikusgai.","en":"From Udala to the crag guarding the upper Deba valley, with Arrasate and Aizkorri in view."},"km":6.5,"gain":680,"time":"≈ 3 h 45","diff":2,"type":"oab","ll":[43.09001,-2.51368],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.0900/-2.5137"]],"refs":[]},{"id":"oiz","r":"urkiola","ic":"peak","tags":["summit"],"name":"Oiz","top":"1.026 m","drive":"≈ 30 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Garai","gq":"Garai Bizkaia","lead":{"es":"Desde Garai al Oiz, el monte de los aerogeneradores entre Durangaldea y Lea-Artibai.","eu":"Garaitik Oizera, haize-errotadun mendira, Durangaldea eta Lea-Artibai artean.","en":"From Garai to Oiz, the wind-turbine mountain between the Durango and Lea-Artibai districts."},"km":16.4,"gain":840,"time":"≈ 5 h 45","diff":3,"type":"oab","ll":[43.2276,-2.59139],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2310/-2.5970"]],"refs":["GR 229"]},{"id":"ausa","r":"aralar","ic":"peak","tags":["summit"],"name":"Ausa Gaztelu","top":"901 m","drive":"≈ 1 h 15","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Larraitz (Abaltzisketa)","gq":"Larraitz Abaltzisketa","lead":{"es":"Alternativa más suave al Txindoki desde Larraitz: Ausa Gaztelu, una peña con vistas al Txindoki y al Goierri.","eu":"Larraitztik Txindokiren aukera samurragoa: Ausa Gaztelu, Txindoki eta Goierri ikusgai dituen haitza.","en":"A gentler alternative to Txindoki from Larraitz: Ausa Gaztelu, a rocky top facing Txindoki and the Goierri."},"km":9.4,"gain":490,"time":"≈ 3 h 15","diff":1,"type":"oab","ll":[43.01554,-2.11604],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.0155/-2.1160"]],"refs":["PR-GI 2004","PR-GI 2005"]},{"id":"uzturre","r":"aralar","ic":"peak","tags":["summit"],"name":"Uzturre","top":"730 m","drive":"≈ 1 h","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Tolosa","gq":"Tolosa","lead":{"es":"Subida desde Tolosa al Uzturre, el mirador de la villa.","eu":"Tolosatik Uzturrera, herriaren begiratokira.","en":"Up from Tolosa to Uzturre, the town's lookout hill."},"km":9.8,"gain":740,"time":"≈ 4 h 15","diff":2,"type":"oab","ll":[43.15394,-2.04741],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.1539/-2.0474"]],"refs":["ES20a","GR 285","PR-Gi 115"]},{"id":"sanadrian","r":"aizkorri","ic":"forest","tags":["family"],"name":"San Adrián","top":"≈ 1.000 m","drive":"≈ 1 h 10","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Otzaurte (Zegama)","gq":"Otzaurte Zegama","lead":{"es":"La calzada y el túnel natural de San Adrián, paso histórico del Camino de Santiago bajo Aizkorri.","eu":"San Adriango galtzada eta tunel naturala, Aizkorri azpiko Done Jakue bideko igarobide historikoa.","en":"The old paved road and natural rock tunnel of San Adrián, a historic pass of the Way of St James below Aizkorri."},"km":10.9,"gain":620,"time":"≈ 4 h","diff":2,"type":"oab","ll":[42.93527,-2.31556],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.9353/-2.3156"]],"refs":["ES20a","GR 12","GR 282","GR 283","PR-GI 3010","PR-Gi 3009"]},{"id":"urbia","r":"aizkorri","ic":"forest","tags":["family"],"name":"Urbia","top":"≈ 1.150 m","drive":"≈ 1 h","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Santuario de Arantzazu (Oñati)","gq":"Santuario de Arantzazu","lead":{"es":"De Arantzazu a las campas de Urbia por el hayedo; en verano hay fonda y se elabora queso en las txabolas.","eu":"Arantzazutik Urbiako zelaietara pagadian barrena; udan ostatua dago eta txaboletan gazta egiten da.","en":"From Arantzazu through beech woods to the Urbia meadows; in summer the inn is open and shepherds make cheese in their huts."},"km":9.5,"gain":470,"time":"≈ 3 h 15","diff":1,"type":"oab","ll":[42.9617,-2.35472],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.9617/-2.3547"]],"refs":["GR 120","GR 121","GR 282","GR 283","GR 286","GR 289"]},{"id":"jaizkibel","r":"gcoast","ic":"coast","tags":["coast"],"name":"Jaizkibel","top":"≈ 545 m","drive":"≈ 1 h 20","months":[1,1,2,2,2,2,1,1,2,2,2,1],"start":"Pasai Donibane","gq":"Pasai Donibane","lead":{"es":"Travesía del GR 121 por la cresta del Jaizkibel, de Pasai Donibane a Hondarribia, sobre los acantilados.","eu":"GR 121eko zeharkaldia Jaizkibelgo mendi-bizkarretik, Pasai Donibanetik Hondarribira, itsaslabarren gainetik.","en":"The GR 121 traverse along the Jaizkibel ridge from Pasai Donibane to Hondarribia, high above the sea cliffs."},"km":15.6,"gain":620,"time":"≈ 5 h 15","diff":3,"type":"line","ll":[43.34527,-1.85597],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3453/-1.8560"]],"refs":["CdN","GR 11","GR 121"]},{"id":"getaria","r":"gcoast","ic":"coast","tags":["coast","family"],"name":"Getaria–Zarautz","top":"≈ 50 m","drive":"≈ 55 min","months":[1,1,2,2,2,2,1,1,2,2,2,1],"start":"Getaria","gq":"Getaria","lead":{"es":"Entre Getaria y Zarautz junto al mar, con los viñedos de txakoli en las laderas.","eu":"Getaria eta Zarautz artean itsas ertzetik, txakolin-mahastiak maldetan.","en":"Between Getaria and Zarautz along the sea, with txakoli vineyards on the slopes."},"km":4.7,"gain":30,"time":"≈ 1 h 15","diff":1,"type":"line","ll":[43.28349,-2.17235],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2835/-2.1723"]],"refs":["CdN","GR 121"]},{"id":"pagoeta","r":"gcoast","ic":"forest","tags":["family"],"name":"Pagoeta","top":"714 m","drive":"≈ 55 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Iturraran (Aia)","gq":"Jardín Botánico de Iturraran","lead":{"es":"Desde el jardín botánico de Iturraran, en el parque natural de Pagoeta, por hayedos hacia la cima.","eu":"Iturrarango lorategi botanikotik, Pagoetako parke naturalean, pagadietan barrena gailurrerantz.","en":"From the Iturraran botanical garden in Pagoeta natural park, up through beech woods towards the summit."},"km":10.9,"gain":750,"time":"≈ 4 h 30","diff":2,"type":"oab","ll":[43.22675,-2.17171],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2360/-2.1870"]],"refs":["GR 35","PR-GI 4002","PR-Gi 4001","SL-GI 4003","SL-Gi 4001"]},{"id":"mendizorrotz","r":"gcoast","ic":"coast","tags":["coast","summit"],"name":"Mendizorrotz","top":"416 m","drive":"≈ 1 h 15","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Igeldo (Donostia)","gq":"Igeldo","lead":{"es":"Desde Igeldo por el cordal costero hasta el Mendizorrotz, con Donostia a un lado y el mar al otro.","eu":"Igeldotik kostaldeko mendi-bizkarrean Mendizorrotzeraino, Donostia alde batean eta itsasoa bestean.","en":"From Igeldo along the coastal ridge to Mendizorrotz, with San Sebastián on one side and the sea on the other."},"km":7.7,"gain":190,"time":"≈ 2 h 15","diff":1,"type":"oab","ll":[43.29785,-2.06694],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2978/-2.0669"]],"refs":[]},{"id":"aiako","r":"aiako","ic":"peak","tags":["summit"],"name":"Aiako Harria","top":"809 m","drive":"≈ 1 h 30","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Alto de Elurretxe (Oiartzun)","gq":"Alto de Elurretxe","lead":{"es":"Las agujas de granito de Aiako Harria: subida corta y empinada desde Elurretxe a Irumugarrieta, su punto más alto.","eu":"Aiako Harriko granitozko orratzak: Elurretxetik Irumugarrietara igoera labur eta aldapatsua, punturik garaienera.","en":"The granite spires of Aiako Harria: a short, steep climb from Elurretxe to Irumugarrieta, the highest point."},"note":{"es":"Tramo final rocoso en el que se usan las manos: evítalo con roca mojada.","eu":"Azken zatia harritsua da eta eskuak erabili behar dira: saihestu harria bustita dagoenean.","en":"The final section is rocky and needs your hands: avoid it when the rock is wet."},"km":3.4,"gain":320,"time":"≈ 1 h 45","diff":2,"type":"oab","ll":[43.28687,-1.78349],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2869/-1.7835"]],"refs":["GR 121","GR 285","PR-GI 1010","SL-GI 1005"]},{"id":"adarra","r":"aiako","ic":"peak","tags":["summit"],"name":"Adarra","top":"≈ 815 m","drive":"≈ 1 h 15","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Urnieta","gq":"Urnieta","lead":{"es":"Desde Urnieta al Adarra, cima de pastos con restos megalíticos y vistas a Donostia.","eu":"Urnietatik Adarrara, megalito-aztarnak dituen larre-gailurrera, Donostia ikusgai.","en":"From Urnieta to Adarra, a grassy summit with megalithic remains and views to San Sebastián."},"km":16.6,"gain":1000,"time":"≈ 6 h 15","diff":3,"type":"oab","ll":[43.20659,-1.96144],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2205/-1.9575"]],"refs":[]},{"id":"tolono","r":"araba","ic":"peak","tags":["summit"],"name":"Toloño","top":"1.272 m","drive":"≈ 1 h 20","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Labastida","gq":"Labastida Álava","lead":{"es":"Desde Labastida a la sierra de Toloño, balcón sobre las viñas de Rioja Alavesa y el Ebro.","eu":"Labastidatik Toloñoko mendilerrora, Arabako Errioxako mahastien eta Ebroren gaineko balkoia.","en":"From Labastida up the Toloño range, a balcony over the Rioja Alavesa vineyards and the Ebro."},"km":11.0,"gain":740,"time":"≈ 4 h 30","diff":2,"type":"oab","ll":[42.62286,-2.764],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.6229/-2.7640"]],"refs":["PR-A 79","PR-LR 51"]},{"id":"laguardia","r":"araba","ic":"forest","tags":["family"],"name":"Laguardia · Carralogroño","top":"≈ 630 m","drive":"≈ 1 h 20","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Laguardia","gq":"Laguardia Álava","lead":{"es":"Paseo llano desde Laguardia a la laguna de Carralogroño, refugio de aves entre viñedos.","eu":"Guardiatik Carralogroñoko aintzirara ibilbide laua, mahastien arteko hegaztien babeslekua.","en":"A flat walk from Laguardia to the Carralogroño lagoon, a bird refuge among the vineyards."},"km":9.8,"gain":140,"time":"≈ 2 h 45","diff":1,"type":"oab","ll":[42.54285,-2.56635],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.5429/-2.5663"]],"refs":["GR 120","GR 38"]},{"id":"izki","r":"araba","ic":"forest","tags":["family"],"name":"Izki","top":"≈ 1.000 m","drive":"≈ 1 h","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Korres","gq":"Korres Álava","lead":{"es":"De Korres a Arlucea por el parque natural de Izki, un gran bosque de marojos.","eu":"Korrestik Arluzeara Izkiko parke naturalean barrena, ametz-baso handi batean.","en":"From Korres to Arlucea through Izki natural park, a large forest of Pyrenean oak."},"km":12.7,"gain":480,"time":"≈ 4 h","diff":2,"type":"line","ll":[42.72721,-2.54318],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.7272/-2.5432"]],"refs":[]},{"id":"salburua","r":"araba","ic":"forest","tags":["family"],"name":"Salburua","top":"≈ 515 m","drive":"≈ 45 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Ataria (Vitoria-Gasteiz)","gq":"Ataria Vitoria","lead":{"es":"Desde el centro Ataria por los humedales de Salburua, en el Anillo Verde de Vitoria-Gasteiz; buen sitio para ver aves.","eu":"Ataria zentrotik Salburuko hezeguneetan barrena, Gasteizko Eraztun Berdean; hegaztiak ikusteko leku ona.","en":"From the Ataria centre through the Salburua wetlands on Vitoria-Gasteiz's Green Belt; a good place to watch birds."},"km":5.4,"gain":10,"time":"≈ 1 h 15","diff":1,"type":"oab","ll":[42.85439,-2.62611],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.8544/-2.6261"]],"refs":["AV"]},{"id":"anana","r":"araba","ic":"forest","tags":["family"],"name":"Añana · Arreo","top":"≈ 700 m","drive":"≈ 50 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Salinas de Añana","gq":"Valle Salado de Añana","lead":{"es":"Del Valle Salado de Añana, con sus eras de sal, al lago de Arreo.","eu":"Gesaltzako Gatz Haranetik, bere gatz-larrainekin, Arreoko lakura.","en":"From the Añana Salt Valley and its salt pans to Lake Arreo."},"km":7.9,"gain":190,"time":"≈ 2 h 15","diff":1,"type":"oab","ll":[42.7773,-2.98959],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.7773/-2.9896"]],"refs":["Camino de las Asturias","GR 1","SL-A 35","SL-A 36"]}]);
+H.push(...[{"id":"sollube","r":"bcoast","ic":"peak","tags":["summit"],"name":"Sollube","top":"684 m","drive":"≈ 40 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Bakio","gq":"Bakio","lead":{"es":"De la playa de Bakio a la cima del Sollube, con San Juan de Gaztelugatxe y la costa de Bermeo a la vista.","eu":"Bakioko hondartzatik Sollube gailurrera, Gaztelugatxe eta Bermeoko kostaldea begi-bistan.","en":"From Bakio beach to the top of Sollube, looking over Gaztelugatxe and the coast around Bermeo."},"km":19.7,"gain":920,"time":"≈ 6 h 45","diff":3,"type":"oab","ll":[43.37099,-2.76377],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3710/-2.7638"]],"refs":[]},{"id":"bizkargi","r":"bilbao","ic":"peak","tags":["summit"],"name":"Bizkargi","top":"563 m","drive":"≈ 20 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Larrabetzu","gq":"Larrabetzu","lead":{"es":"Desde Larrabetzu hasta la ermita de la cima del Bizkargi, entre pinares y caseríos.","eu":"Larrabetzutik Bizkargi gailurreko ermitara, pinudi eta baserrien artean.","en":"From Larrabetzu to the chapel on top of Bizkargi, past pine plantations and farmhouses."},"km":12.1,"gain":510,"time":"≈ 4 h","diff":2,"type":"oab","ll":[43.27547,-2.74062],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2755/-2.7406"]],"refs":["CdN","GR 280","PR-BI 254"]},{"id":"alluitz","r":"urkiola","ic":"peak","tags":["summit"],"name":"Alluitz","top":"1.034 m","drive":"≈ 35 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Atxarte (Abadiño)","gq":"Atxarte Abadiño","lead":{"es":"Subida corta y empinada desde el valle de Atxarte a la cresta caliza del Alluitz, frente al Anboto.","eu":"Atxarteko haranetik Alluitzeko kareharrizko gailurrera igoera labur eta aldapatsua, Anbotoren aurrean.","en":"A short, steep climb from the Atxarte valley to the limestone ridge of Alluitz, facing Anboto."},"km":6.8,"gain":720,"time":"≈ 3 h 45","diff":2,"type":"oab","ll":[43.11009,-2.62394],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.1101/-2.6239"]],"refs":["PR-BI 85","PR-BI 86"]},{"id":"ganguren","r":"bilbao","ic":"forest","tags":["summit"],"name":"Ganguren","top":"≈ 470 m","drive":"≈ 15 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Derio","gq":"Derio","lead":{"es":"Desde Derio al cordal del Ganguren, el balcón sobre Bilbao y el valle de Txorierri.","eu":"Deriotik Ganguren mendilerrora, Bilbo eta Txorierri haranaren gaineko balkoira.","en":"From Derio up to the Ganguren ridge, a balcony over Bilbao and the Txorierri valley."},"km":10.7,"gain":460,"time":"≈ 3 h 45","diff":2,"type":"oab","ll":[43.26044,-2.86577],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2604/-2.8658"]],"refs":[]},{"id":"eretza","r":"enkarterri","ic":"peak","tags":["summit"],"name":"Eretza","top":"≈ 880 m","drive":"≈ 30 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Güeñes","gq":"Güeñes","lead":{"es":"De Güeñes a la cima del Eretza, con el Kadagua a un lado y la ría de Bilbao al otro.","eu":"Gueñestik Eretza gailurrera, Kadagua alde batean eta Bilboko itsasadarra bestean.","en":"From Güeñes to the top of Eretza, with the Kadagua valley on one side and the Bilbao estuary on the other."},"km":15.9,"gain":1110,"time":"≈ 6 h 30","diff":3,"type":"oab","ll":[43.2315,-3.05228],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2315/-3.0523"]],"refs":["Camino Olvidado (Bilbao-Villasante)","PR-BI 106","PR-BI 107"]},{"id":"sopela","r":"bcoast","ic":"coast","tags":["coast","family"],"name":"Sopela–Plentzia","top":"≈ 120 m","drive":"≈ 25 min","months":[1,1,2,2,2,2,1,1,2,2,2,1],"start":"Arrietara (Sopela)","gq":"Playa de Arrietara Sopela","lead":{"es":"Por los acantilados de Sopela y Barrika hasta la playa de Plentzia. Vuelta en metro.","eu":"Sopela eta Barrikako itsaslabarretatik Plentziako hondartzaraino. Itzulera metroz.","en":"Along the cliffs of Sopela and Barrika to the beach at Plentzia. Back on the metro."},"km":8.7,"gain":240,"time":"≈ 2 h 45","diff":1,"type":"line","ll":[43.40518,-2.94786],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.4052/-2.9479"]],"refs":["GR 123","GR 280"]},{"id":"mundaka","r":"bcoast","ic":"coast","tags":["coast","family"],"name":"Mundaka–Bermeo","top":"≈ 60 m","drive":"≈ 45 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Mundaka","gq":"Mundaka","lead":{"es":"Paseo corto junto a la desembocadura de Urdaibai, de Mundaka al puerto de Bermeo.","eu":"Urdaibaiko bokale ondoan ibilaldi laburra, Mundakatik Bermeoko portura.","en":"A short walk along the mouth of the Urdaibai estuary, from Mundaka to the harbour at Bermeo."},"km":3.1,"gain":60,"time":"≈ 1 h","diff":1,"type":"line","ll":[43.41942,-2.72316],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.4194/-2.7232"]],"refs":["GR 123","GR 38"]},{"id":"ernio","r":"aralar","ic":"peak","tags":["summit"],"name":"Hernio","top":"1.075 m","drive":"≈ 35 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Iturriotz","gq":"Iturriotz Aia","lead":{"es":"Desde el collado de Iturriotz por las cruces hasta la cima del Hernio, monte de romerías.","eu":"Iturriozko lepotik gurutzeetan zehar Hernio gailurrera, erromeria-mendira.","en":"From the Iturriotz pass along the crosses to the top of Hernio, a mountain of pilgrimages."},"km":8.0,"gain":490,"time":"≈ 3 h","diff":1,"type":"oab","ll":[43.17026,-2.15276],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.1703/-2.1528"]],"refs":["ES20a","GR 285","GR 35","PR-GI 78"]},{"id":"erlo","r":"uroladeba","ic":"peak","tags":["summit"],"name":"Xoxote · Erlo","top":"1.026 m","drive":"≈ 45 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Santuario de Loiola (Azpeitia)","gq":"Santuario de Loyola","lead":{"es":"Del santuario de Loiola a las peñas del Xoxote y la cima del Erlo, sobre el valle del Urola.","eu":"Loiolako santutegitik Xoxoteko haitzetara eta Erlo gailurrera, Urola haranaren gainean.","en":"From the Loiola sanctuary to the crags of Xoxote and the top of Erlo, above the Urola valley."},"km":14.8,"gain":1010,"time":"≈ 6 h","diff":3,"type":"oab","ll":[43.20659,-2.28045],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2066/-2.2805"]],"refs":["GR 120","GR 285","GR 286","PR-Gi 214"]},{"id":"arno","r":"uroladeba","ic":"forest","tags":["summit"],"name":"Arno","top":"≈ 630 m","drive":"≈ 50 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Mutriku","gq":"Mutriku","lead":{"es":"Desde Mutriku al macizo de Arno por el encinar cantábrico que cubre sus calizas.","eu":"Mutrikutik Arno mendigunera haren kareharriak estaltzen dituen artadi kantauriarrean zehar.","en":"From Mutriku up to the Arno massif through the holm-oak forest that covers its limestone."},"km":17.5,"gain":940,"time":"≈ 6 h 15","diff":3,"type":"oab","ll":[43.27049,-2.39579],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2705/-2.3958"]],"refs":["CdN","GR 121","PR-GI 43","PR-Gi 22"]},{"id":"karakate","r":"uroladeba","ic":"peak","tags":["summit"],"name":"Karakate","top":"≈ 765 m","drive":"≈ 50 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Soraluze","gq":"Soraluze","lead":{"es":"De Soraluze a la cima herbosa del Karakate, con vistas al valle del Deba.","eu":"Soraluzetik Karakateko gailur belartsura, Deba haranera begira.","en":"From Soraluze to the grassy top of Karakate, looking down the Deba valley."},"km":12.9,"gain":740,"time":"≈ 4 h 45","diff":2,"type":"oab","ll":[43.19154,-2.40721],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.1915/-2.4072"]],"refs":["GR 285","PR-GI 94","PR-GI 94.1","PR-Gi 157"]},{"id":"kalamua","r":"uroladeba","ic":"peak","tags":["summit"],"name":"Kalamua","top":"≈ 770 m","drive":"≈ 45 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Elgoibar","gq":"Elgoibar","lead":{"es":"Desde Elgoibar a la cima del Kalamua, entre los valles de Elgoibar y Eibar.","eu":"Elgoibartik Kalamuako gailurrera, Elgoibar eta Eibar arteko haranen artean.","en":"From Elgoibar to the top of Kalamua, between the Elgoibar and Eibar valleys."},"km":11.2,"gain":750,"time":"≈ 4 h 30","diff":2,"type":"oab","ll":[43.2262,-2.45972],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2262/-2.4597"]],"refs":[]},{"id":"murumendi","r":"aralar","ic":"peak","tags":["summit"],"name":"Murumendi","top":"≈ 870 m","drive":"≈ 45 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Beasain","gq":"Beasain","lead":{"es":"De Beasain a la cima del Murumendi, uno de los montes que la leyenda vasca liga a Mari.","eu":"Beasaindik Murumendiko gailurrera, euskal kondairak Marirekin lotzen duen mendira.","en":"From Beasain to the top of Murumendi, one of the mountains Basque legend links to Mari."},"km":12.4,"gain":730,"time":"≈ 4 h 30","diff":2,"type":"oab","ll":[43.09145,-2.20255],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.0915/-2.2026"]],"refs":["ES20a","GR 35","PR-GI 54","PR-GI 55"]},{"id":"zarautz","r":"gcoast","ic":"coast","tags":["coast","family"],"name":"Zarautz–Orio","top":"≈ 120 m","drive":"≈ 30 min","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Zarautz","gq":"Zarautz","lead":{"es":"Tramo del Camino de Santiago de la costa entre Zarautz y Orio, entre viñedos de txakoli.","eu":"Kostaldeko Done Jakue bidearen zatia Zarautz eta Orio artean, txakolin-mahastien artean.","en":"A stretch of the coastal Camino de Santiago between Zarautz and Orio, past txakoli vineyards."},"km":6.0,"gain":120,"time":"≈ 1 h 45","diff":1,"type":"line","ll":[43.27605,-2.12726],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2760/-2.1273"]],"refs":["CdN","GR 121","GR 35","PR-GI 158","PR-GI 201"]},{"id":"saturraran","r":"uroladeba","ic":"coast","tags":["coast","family"],"name":"Mutriku–Saturraran","top":"≈ 80 m","drive":"≈ 50 min","months":[1,1,2,2,2,2,1,1,2,2,2,1],"start":"Mutriku","gq":"Mutriku","lead":{"es":"Paseo por la costa del flysch desde el puerto de Mutriku hasta la playa de Saturraran.","eu":"Flysch kostaldean zehar Mutrikuko portutik Saturrarango hondartzara.","en":"A walk along the flysch coast from Mutriku harbour to Saturraran beach."},"km":4.2,"gain":130,"time":"≈ 1 h 15","diff":1,"type":"line","ll":[43.32165,-2.41094],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3216/-2.4109"]],"refs":["GR 121","PR-Gi 22"]},{"id":"zumaia","r":"gcoast","ic":"coast","tags":["coast"],"name":"Getaria–Zumaia","top":"≈ 150 m","drive":"≈ 35 min","months":[1,1,2,2,2,2,1,1,2,2,2,1],"start":"Getaria","gq":"Getaria","lead":{"es":"De Getaria a Zumaia por el Camino de la costa, con la ermita de San Telmo y el flysch al final.","eu":"Getariatik Zumaiara kostaldeko bidetik, San Telmo ermita eta flyscha amaieran.","en":"From Getaria to Zumaia on the coastal Camino, ending at San Telmo chapel and the flysch."},"km":5.6,"gain":170,"time":"≈ 1 h 45","diff":1,"type":"line","ll":[43.29665,-2.25712],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2966/-2.2571"]],"refs":["CdN","GR 121","GR 286","PR-Gi 202"]},{"id":"txarlazo","r":"gorbeia","ic":"peak","tags":["summit"],"name":"Txarlazo","top":"≈ 930 m","drive":"≈ 45 min","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Orduña","gq":"Orduña","lead":{"es":"Desde Orduña al borde de la peña, con la Virgen de Txarlazo asomada al vacío sobre la ciudad.","eu":"Urduñatik haitz-ertzera, Txarlazoko Ama Birjina hiriaren gainean amildegira begira.","en":"From Orduña to the edge of the cliff, where the Virgin of Txarlazo looks down over the town."},"km":8.0,"gain":650,"time":"≈ 3 h 45","diff":2,"type":"oab","ll":[42.98188,-3.03721],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.9819/-3.0372"]],"refs":["GR 284"]},{"id":"kapildui","r":"araba","ic":"peak","tags":["summit"],"name":"Kapildui","top":"1.177 m","drive":"≈ 30 min (Gasteiz)","months":[1,1,1,2,2,2,2,2,2,2,2,1],"start":"Okina","gq":"Okina","lead":{"es":"Desde Okina por el valle del Ayuda a la cima del Kapildui, en los Montes de Vitoria.","eu":"Okinatik Ayuda haranetik Kapildui gailurrera, Gasteizko Mendietan.","en":"From Okina up the Ayuda valley to the top of Kapildui, in the Montes de Vitoria."},"km":14.2,"gain":510,"time":"≈ 4 h 30","diff":2,"type":"oab","ll":[42.76619,-2.53765],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.7662/-2.5377"]],"refs":["GR 38"]},{"id":"higer","r":"aiako","ic":"coast","tags":["coast","family"],"name":"Hondarribia · Higer","top":"≈ 60 m","drive":"≈ 1 h 15","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Hondarribia","gq":"Hondarribia","lead":{"es":"Del puerto de Hondarribia al faro del cabo Higer, donde termina la costa vasca peninsular.","eu":"Hondarribiko portutik Higer lurmuturreko itsasargira, penintsulako euskal kostaldearen amaierara.","en":"From the harbour at Hondarribia to the lighthouse on Cape Higer, at the eastern end of the Spanish Basque coast."},"km":8.7,"gain":100,"time":"≈ 2 h 30","diff":1,"type":"oab","ll":[43.3927,-1.78977],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3927/-1.7898"]],"refs":["GR 11","GR 121"]},{"id":"andatza","r":"gcoast","ic":"peak","tags":["summit"],"name":"Andatza","top":"≈ 560 m","drive":"≈ 1 h","months":[1,1,2,2,2,2,2,2,2,2,2,1],"start":"Usurbil","gq":"Usurbil","lead":{"es":"De Usurbil a la cima rocosa del Andatza, con el Oria a los pies y Donostia al fondo.","eu":"Usurbildik Andatzako gailur harritsura, Oria oinetan eta Donostia urrunean.","en":"From Usurbil to the rocky top of Andatza, with the Oria river below and Donostia in the distance."},"km":8.4,"gain":610,"time":"≈ 3 h 30","diff":2,"type":"oab","ll":[43.24683,-2.07556],"calc":true,"src":[["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.2468/-2.0756"]],"refs":[]}]);
+const WAY={"ganekogorta":[["Pagasarri",43.21894,-2.94282]],"ogono":[["Ogoño",43.40877,-2.64491],["Elantxobe",43.40298,-2.64039]],"gorbeia":[["Campas de Arraba",43.05351,-2.79063]],"itxina":[["Ojo de Atxular",43.07563,-2.8082],["Campas de Arraba",43.05351,-2.79063]],"anboto":[["Urkiolagirre",43.09173,-2.62639]],"flysch":[["Sakoneta",43.2968,-2.31115]],"ulia":[["Ulia",43.3221,-1.95768]],"nervion":[["Salto del Nervión",42.93897,-2.9813]],"valderejo":[["Ribera",42.85017,-3.23013]],"urbia":[["Urbia",42.9617,-2.35472]],"jaizkibel":[["Jaizkibel",43.34522,-1.85591]],"aizkorri":[["Urbia",42.96171,-2.35499]],"erlo":[["Xoxote",43.19985,-2.28651]]};
+const CITIES=[['Bilbao','Bilbo','Bilbao',43.263,-2.935],['San Sebastián','Donostia','San Sebastián',43.3183,-1.9812],['Vitoria-Gasteiz','Gasteiz','Vitoria-Gasteiz',42.8467,-2.6716],
+ ['Durango','Durango','Durango',43.170,-2.630],['Gernika','Gernika','Gernika',43.317,-2.678],['Tolosa','Tolosa','Tolosa',43.135,-2.078],
+ ['Arrasate','Arrasate','Arrasate',43.064,-2.490],['Amurrio','Amurrio','Amurrio',43.052,-3.000],['Laguardia','Guardia','Laguardia',42.553,-2.585],['Hondarribia','Hondarribia','Hondarribia',43.367,-1.795]];
+const AREAS=[['prov','BIZKAIA','BIZKAIA','BIZKAIA',43.205,-2.78],['prov','GIPUZKOA','GIPUZKOA','GIPUZKOA',43.10,-2.20],['prov','ÁLAVA','ARABA','ÁLAVA',42.74,-2.83],
+ ['nb','Cantabria','Kantabria','Cantabria',43.20,-3.40],['nb','Navarra','Nafarroa','Navarre',42.90,-1.86],['nb','Burgos','Burgos','Burgos',42.70,-3.33],['nb','La Rioja','Errioxa','La Rioja',42.47,-2.30],
+ ['sea','Mar Cantábrico','Bizkaiko golkoa','Bay of Biscay',43.52,-2.45]];
+const ICONS={peak:'<path d="M2 20 9 7l4 6 3-4 6 11z"/>',coast:'<path d="M2 15c3 0 3-2 6-2s3 2 6 2 3-2 6-2v3c-3 0-3 2-6 2s-3-2-6-2-3 2-6 2zM6 11l4-7 4 7z"/>',
+ falls:'<path d="M7 3h4v18H7zM13 3h4v10h-4zM4 19c2 0 3 2 4 2H3zM13 17c1-1 4-1 5 0v4h-5z"/>',forest:'<path d="M12 2 5 12h4l-5 7h7v3h2v-3h7l-5-7h4z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const regOf=k=>REG.find(r=>r.k===k);
+
+// ---------- state ----------
+let lang='es';try{const s=localStorage.getItem('eo-lang');if(T[s])lang=s;else if(/^eu/.test(navigator.language))lang='eu';else if(!/^es/.test(navigator.language))lang='en'}catch(e){}
+let filter='all',dfl='all',zone='all',prov='all',query='',current=null,PH={},WL={},PROV=null;
+fetch('wl.json').then(r=>r.ok?r.json():{}).then(j=>{WL=j;if(current)renderDetail(current)}).catch(()=>{});
+fetch('ph/index.json').then(r=>r.ok?r.json():{}).then(j=>{PH=j;if(current)renderDetail(current)}).catch(()=>{});
+
+// ---------- three ----------
+const canvas=document.getElementById('map');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1,0.5,2000);
+const controls=new OrbitControls(camera,canvas);
+Object.assign(controls,{mouseButtons:{LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE},touches:{ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE},keyPanSpeed:25,zoomSpeed:1.6,panSpeed:1.2,enableDamping:true,dampingFactor:.08,minDistance:2.5,maxDistance:330,maxPolarAngle:1.2,minPolarAngle:.05,screenSpacePanning:false,zoomToCursor:true});
+scene.add(new THREE.HemisphereLight(0xfffaf0,0xb8ad96,1.55));
+const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(-60,90,-50);scene.add(sun);
+controls.listenToKeyEvents(window);
+let EX=1.9;const bgU={value:new THREE.Vector3(.925,.894,.827)};
+const provU={value:null},pSelU={value:new THREE.Vector3(1,1,1)},pHovU={value:new THREE.Vector3()},pOnU={value:0},pBdU={value:1};
+const holeU={value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},bU={value:new THREE.Vector2(1,1)},sinkU={value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},sinkB={value:1};
+function terrainMat(tex){const m=new THREE.MeshLambertMaterial({map:tex});
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uBg:bgU,uHole:holeU,uB:bU,uSink:sinkU,uSinkB:sinkB,uProv:provU,uPSel:pSelU,uPHov:pHovU,uPOn:pOnU,uPBd:pBdU});
+  // under the detail patch the overview sinks out of sight, so the photo is never covered by the coarser relief
+  sh.vertexShader='varying vec3 vW;uniform vec4 uSink;uniform float uSinkB;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w0=modelMatrix*vec4(transformed,1.0);vec2 dd=min(w0.xz-uSink.xy,uSink.zw-w0.xz);transformed.y-=smoothstep(0.0,uSinkB,min(dd.x,dd.y))*0.45;}').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  sh.fragmentShader='uniform vec3 uBg;uniform vec4 uHole;uniform vec2 uB;varying vec3 vW;uniform sampler2D uProv;uniform vec3 uPSel;uniform vec3 uPHov;uniform float uPOn;uniform float uPBd;\n'+sh.fragmentShader
+   .replace('void main() {','void main() {\nif(vW.x>uHole.x&&vW.x<uHole.z&&vW.z>uHole.y&&vW.z<uHole.w)discard;')
+   .replace('#include <dithering_fragment>','if(uPOn>0.5){vec3 pm=texture2D(uProv,vW.xz/(2.0*uB)+0.5).rgb;float inE=clamp(pm.r+pm.g+pm.b,0.0,1.0);float sl=clamp(dot(pm,uPSel),0.0,1.0);vec3 c=gl_FragColor.rgb;float gy=dot(c,vec3(.3,.59,.11));gl_FragColor.rgb=mix(c,mix(c,vec3(gy),.65)*.86,(inE-sl));gl_FragColor.rgb+=clamp(dot(pm,uPHov),0.0,1.0)*vec3(.09,.08,.05);vec3 b3=1.0-smoothstep(vec3(0.0),vec3(.24),abs(pm-.5));float bd=max(b3.r,max(b3.g,b3.b));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.0,.98,.93),bd*.8*uPBd);}\nvec2 q=vW.xz/(2.0*uB)+0.5;float eg=smoothstep(0.0,0.09,min(min(q.x,1.0-q.x),min(q.y,1.0-q.y)));gl_FragColor.rgb=mix(uBg,gl_FragColor.rgb,eg);\n#include <dithering_fragment>')};
+ return m}
+function patchMat(tex){const m=new THREE.MeshLambertMaterial({map:tex,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+ m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','gl_FragColor.a*=smoothstep(0.0,0.14,min(min(vMapUv.x,1.0-vMapUv.x),min(vMapUv.y,1.0-vMapUv.y)));\n#include <dithering_fragment>')};return m}
+async function texFrom(url){const b=await (await fetch(url)).blob();const bmp=await createImageBitmap(b,{imageOrientation:'flipY'});
+ const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.needsUpdate=true;return t}
+async function heightsFrom(buf){const ib=await createImageBitmap(new Blob([buf],{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+ const oc=new OffscreenCanvas(ib.width,ib.height),cx=oc.getContext('2d',{willReadFrequently:true});cx.drawImage(ib,0,0);const px=cx.getImageData(0,0,ib.width,ib.height).data;
+ const d=new Int16Array(ib.width*ib.height);for(let i=0;i<d.length;i++)d[i]=px[i*4]*256+px[i*4+1]-1000;return {d,w:ib.width,h:ib.height}}
+function sampleGrid(G,px,py){let gx=Math.min(Math.max((px-G.ox)/G.s,0),G.w-1.001),gy=Math.min(Math.max((py-G.oy)/G.s,0),G.h-1.001);
+ const x0=gx|0,y0=gy|0,fx=gx-x0,fy=gy-y0,i=y0*G.w+x0,d=G.d;return (d[i]*(1-fx)+d[i+1]*fx)*(1-fy)+(d[i+G.w]*(1-fx)+d[i+G.w+1]*fx)*fy}
+// a mesh over part of a height grid: cols x rows cells from (c0,r0); grid cells are G.s overview px
+function gridMesh(G,c0,r0,cols,rows,mat){const K=meta.mPerPx/1000,cell=G.s*K;
+ const geo=new THREE.PlaneGeometry(cols*cell,rows*cell,cols,rows);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;
+ for(let r=0;r<=rows;r++)for(let c=0;c<=cols;c++)pos.setY(r*(cols+1)+c,G.d[(r0+r)*G.w+c0+c]/1000);
+ geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.scale.y=EX;
+ m.position.set((G.ox+c0*G.s)*K-meta.w*K/2+cols*cell/2,0,(G.oy+r0*G.s)*K-meta.h*K/2+rows*cell/2);return m}
+let GG=null,HDX=null,base=null,hdBlocks=[];
+function readBg(){const m=getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);if(m)bgU.value.set(m[0]/255,m[1]/255,m[2]/255)}
+readBg();new MutationObserver(readBg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readBg);let meta,heights,toXZ,elevAt;
+
+async function getBuf(url,onp){const r=await fetch(url);const tot=+r.headers.get('content-length')||0;const rd=r.body.getReader();const parts=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(got,tot)}const out=new Uint8Array(got);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out.buffer}
+
+async function boot(){
+ meta=await (await fetch('meta.json')).json();
+ const prog={a:[0,1.0e6],b:[0,0.5e6]};const upd=()=>{const g=prog.a[0]+prog.b[0],t=prog.a[1]+prog.b[1];document.getElementById('bar').style.width=Math.min(100,g/t*100)+'%'};
+ const rtP=fetch('routes.json').then(r=>r.json()).catch(()=>({}));
+ const [jb,hb]=await Promise.all([getBuf('relief.jpg',(g,t)=>{prog.a=[g,t||1.0e6];upd()}),getBuf('height.png',(g,t)=>{prog.b=[g,t||0.5e6];upd()})]);
+ {const g=await heightsFrom(hb);heights=g.d}
+ const {mw,mh,w,h,step,mPerPx}=meta,K=mPerPx/1000,N=2**meta.z*256;
+ const Wk=w*K,Hk=h*K;
+ toXZ=(lat,lon)=>{const px=(lon+180)/360*N-meta.x0*256-meta.cx;const s=Math.sin(lat*Math.PI/180);const py=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*N-meta.y0*256-meta.cy;return [px*K-Wk/2,py*K-Hk/2,px,py]};
+ GG={d:heights,w:mw,h:mh,s:step,ox:0,oy:0};bU.value.set(Wk/2,Hk/2);
+ elevAt=(px,py)=>{for(const G of PATCHES)if(px>G.ox&&py>G.oy&&px<G.ox+(G.w-1)*G.s&&py<G.oy+(G.h-1)*G.s)return sampleGrid(G,px,py);return sampleGrid(GG,px,py)};
+ const geo=new THREE.PlaneGeometry(Wk,Hk,mw-1,mh-1);geo.rotateX(-Math.PI/2);
+ const pos=geo.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,heights[i]/1000);
+ geo.computeVertexNormals();
+ const bmp=await createImageBitmap(new Blob([jb],{type:'image/jpeg'}),{imageOrientation:'flipY'});
+ const tex=new THREE.Texture(bmp);tex.flipY=false;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
+ base=new THREE.Mesh(geo,terrainMat(tex));base.scale.y=EX;scene.add(base);
+ // skirt below the edges so the plinth reads as a slab
+ bounds={x:Wk/2,z:Hk/2};
+ ROUTES=await rtP;drapeRoutes();
+ buildLabels();homeView(true);resize();applyLang();route();
+ loadHD();loadProv();
+ const L=document.getElementById('load');L.style.opacity=0;setTimeout(()=>L.remove(),650);
+ loop();
+}
+let bounds={x:1,z:1},ROUTES={},camKey='';
+function drapeRoutes(only){for(const hk of H){if(only&&hk!==only)continue;const c=ROUTES[hk.id];if(c)hk.r3=c.map(p=>{const [x,z,px,py]=toXZ(p[1],p[0]);return new THREE.Vector3(x,elevAt(px,py)/1000*EX+.012,z)})}}
+const PV=[['bi','Bizkaia'],['gi','Gipuzkoa'],['ar','Araba']];let PMASK=null;
+async function loadProv(){try{const b=await (await fetch('prov.png')).blob();const bmp=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+ const oc=new OffscreenCanvas(bmp.width,bmp.height),cx=oc.getContext('2d',{willReadFrequently:true});cx.drawImage(bmp,0,0);PMASK={d:cx.getImageData(0,0,bmp.width,bmp.height).data,w:bmp.width,h:bmp.height};
+ const t=new THREE.Texture(bmp);t.flipY=false;t.needsUpdate=true;provU.value=t;pOnU.value=1;for(const h of H){const c=ROUTES[h.id];h.pv=(c&&provAtLL([c[0][1],c[0][0]]))||provAtLL(h.ll)}if(!current)renderList()}catch(e){}}
+function provAtPx(px,py){if(!PMASK)return null;const i=Math.floor(px/meta.w*PMASK.w),j=Math.floor(py/meta.h*PMASK.h);if(i<0||j<0||i>=PMASK.w||j>=PMASK.h)return null;const o=(j*PMASK.w+i)*4,d=PMASK.d;
+ const m=Math.max(d[o],d[o+1],d[o+2]);if(m<128)return null;return m===d[o]?'bi':m===d[o+1]?'gi':'ar'}
+function provAtLL(ll){const r=toXZ(ll[0],ll[1]);return provAtPx(r[2],r[3])}
+const oneHot=k=>new THREE.Vector3(k==='bi'?1:0,k==='gi'?1:0,k==='ar'?1:0);
+const ray=new THREE.Raycaster(),mxy=new THREE.Vector2();let hovProv=null,downXY=null;
+function pickProv(e){if(!PMASK||current)return null;const r=canvas.getBoundingClientRect();mxy.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mxy,camera);
+ const hit=ray.intersectObjects(hdBlocks.length?hdBlocks:[base],false)[0];if(!hit)return null;const K=meta.mPerPx/1000;return provAtPx((hit.point.x+meta.w*K/2)/K,(hit.point.z+meta.h*K/2)/K)}
+function setHovProv(k){if(k===hovProv)return;hovProv=k;pHovU.value.copy(k?oneHot(k):new THREE.Vector3());canvas.style.cursor=k?'pointer':'';for(const it of items)if(it.kind==='prov')it.el.classList.toggle('on',it.pk===k||prov===it.pk)}
+canvas.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'){setHovProv(null);return}setHovProv(pickProv(e))});
+canvas.addEventListener('pointerleave',()=>setHovProv(null));
+canvas.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]});
+canvas.addEventListener('pointerup',e=>{if(!downXY||Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>6)return;const k=pickProv(e);if(k)setProv(prov===k?'all':k)});
+// choose a province: frame it, grey out the others and keep only its routes
+function setProv(k){prov=k;pSelU.value.copy(k==='all'?new THREE.Vector3(1,1,1):oneHot(k));if(zone!=='all'&&k!=='all'&&!H.some(h=>h.r===zone&&h.pv===k))zone='all';
+ for(const it of items)if(it.kind==='prov')it.el.classList.toggle('on',prov===it.pk);
+ if(current)location.hash='';renderList();dimPins();camKey='';$('scroll').scrollTop=0;
+ if(k==='all'){homeView(false);return}
+ const hs=H.filter(h=>h.pv===k&&h.p);if(!hs.length)return;const b=new THREE.Box3().setFromPoints(hs.map(h=>h.p));const c=b.getCenter(new THREE.Vector3());
+ flyTo(c,Math.min(260,b.getSize(new THREE.Vector3()).length()*1.05+30),.8,sph().theta)}
+function setEX(v){if(v===EX)return;EX=v;for(const o of [base,...hdBlocks,...patchMeshes])if(o)o.scale.y=v;drapeAll()}
+function drapeAll(){for(const it of items)if(it.ll)it.p.copy(P(...it.ll));drapeRoutes();camKey=''}
+// sharper overview (28 m) in 2x2 blocks, loaded after the first picture
+async function loadHD(){try{
+ HDX=await (await fetch('hd/index.json')).json();const g=HDX.global;
+ const G=await heightsFrom(await (await fetch('hd/g_h.png')).arrayBuffer());const s=g.step/2;const GH={...G,s,ox:0,oy:0};
+ const cols=g.bw/g.step,rows=g.bh/g.step,blocks=[];
+ for(let j=0;j<g.blocks[1];j++)for(let i=0;i<g.blocks[0];i++){const t=await texFrom(`hd/g_${i}_${j}.jpg`);blocks.push(gridMesh(GH,i*cols,j*rows,cols,rows,terrainMat(t)))}
+ for(const b of blocks)scene.add(b);hdBlocks=blocks;scene.remove(base);base.geometry.dispose();base.material.map.dispose();
+ GG=GH;drapeAll();if(current)openPatch(current)}catch(e){console.warn('HD relief not loaded',e)}}
+// 7 m relief around one hike, shown while its card is open
+const patchCache=new Map();let patchMeshes=[],patchFor=null,PATCHES=[];
+// two layers around the open hike: a wide one (~3.5 m/px, 'w') and a sharp one along the trail (~1.75 m/px, 'o')
+async function loadLayer(pre,key,id,offset){const P0=HDX[key][id];
+ const [t,buf]=await Promise.all([texFrom(`hd/${pre}_${id}.jpg`),fetch(`hd/${pre}_${id}_h.png`).then(r=>r.arrayBuffer())]);const G=await heightsFrom(buf);
+ const PG={...G,s:P0.w/(G.w-1),ox:P0.x,oy:P0.y};const mat=patchMat(t);mat.polygonOffsetFactor=-offset;mat.polygonOffsetUnits=-offset*2;
+ const mesh=gridMesh(PG,0,0,PG.w-1,PG.h-1,mat);mesh.renderOrder=offset;return {G:PG,mesh,P0}}
+async function openPatch(h){if(!HDX||patchFor===h.id)return;const L=[];if(HDX.wide&&HDX.wide[h.id])L.push(['w','wide',2]);if(HDX.ortho&&HDX.ortho[h.id])L.push(['o','ortho',4]);
+ if(!L.length)return;patchFor=h.id;const PL=document.getElementById('pload');
+ try{let e=patchCache.get(h.id);
+  if(!e){PL.textContent=T[lang].loadimg;PL.hidden=false;e=await Promise.all(L.map(([pre,key,off])=>loadLayer(pre,key,h.id,off)));patchCache.set(h.id,e);
+   if(patchCache.size>3){const [k,o]=patchCache.entries().next().value;if(k!==h.id){for(const x of o){x.mesh.geometry.dispose();x.mesh.material.map.dispose()}patchCache.delete(k)}}}
+  if(patchFor!==h.id)return;
+  for(const m of patchMeshes)scene.remove(m);patchMeshes=e.map(x=>x.mesh);for(const m of patchMeshes){m.scale.y=EX;scene.add(m)}
+  PATCHES=e.map(x=>x.G).reverse();   // sharpest first for elevation lookups
+  const P0=e[0].P0,K=meta.mPerPx/1000,x0=P0.x*K-meta.w*K/2,z0=P0.y*K-meta.h*K/2,ww=P0.w*K,hh=P0.h*K;holeU.value.set(x0+ww*.2,z0+hh*.2,x0+ww*.8,z0+hh*.8);sinkU.value.set(x0,z0,x0+ww,z0+hh);sinkB.value=Math.min(ww,hh)*.13;
+  drapeRoutes(h);h.p.copy(P(...h.ll));camKey=''}catch(err){console.warn('patch',err)}finally{if(patchFor===h.id||!patchFor)PL.hidden=true}}
+function closePatch(){document.getElementById('pload').hidden=true;patchFor=null;for(const m of patchMeshes)scene.remove(m);patchMeshes=[];PATCHES=[];holeU.value.set(1e9,1e9,-1e9,-1e9);sinkU.value.set(1e9,1e9,-1e9,-1e9);drapeAll()}
+const P=(lat,lon)=>{const [x,z,px,py]=toXZ(lat,lon);return new THREE.Vector3(x,elevAt(px,py)/1000*EX+.15,z)};
+
+// ---------- labels & pins ----------
+const LB=document.getElementById('labels');const items=[];
+function buildLabels(){
+ for(const a of AREAS){const pk=a[0]==='prov'?({BIZKAIA:'bi',GIPUZKOA:'gi','ÁLAVA':'ar'})[a[1]]:null;const el=document.createElement(pk?'button':'div');el.className='lbl '+a[0];if(pk){el.onclick=()=>setProv(prov===pk?'all':pk);el.onmouseenter=()=>setHovProv(pk);el.onmouseleave=()=>setHovProv(null)}LB.append(el);items.push({el,p:P(a[4],a[5]),ll:[a[4],a[5]],txt:a.slice(1,4),kind:a[0],pk})}
+ for(const c of CITIES){const el=document.createElement('div');el.className='lbl city';LB.append(el);items.push({el,p:P(c[3],c[4]),ll:[c[3],c[4]],txt:c.slice(0,3),kind:'city'})}
+ for(const r of REG){const hs=H.filter(h=>h.r===r.k);if(!hs.length)continue;const la=hs.reduce((a,h)=>a+h.ll[0],0)/hs.length,lo=hs.reduce((a,h)=>a+h.ll[1],0)/hs.length;
+  const b=document.createElement('button');b.className='lbl ztag';b.innerHTML=`<i style="background:${r.c}"></i><span></span>`;b.onclick=()=>setZone(r.k);LB.append(b);items.push({el:b,p:P(la,lo),ll:[la,lo],kind:'zone',r})}
+ for(const hk of H){const r=regOf(hk.r);const b=document.createElement('button');b.className='lbl pin';b.style.background=r.c;b.innerHTML=svg(hk.ic)+'<span class="nm"></span>';
+  b.addEventListener('click',()=>open(hk.id));b.addEventListener('mouseenter',()=>hot(hk.id,true));b.addEventListener('mouseleave',()=>hot(hk.id,false));
+  LB.append(b);hk.pin=b;hk.p=P(hk.ll[0],hk.ll[1]);items.push({el:b,p:hk.p,ll:hk.ll,kind:'pin',hk})}
+}
+const v=new THREE.Vector3();
+const RT=document.getElementById('rt');
+function routePath(pts,W,Hh){let d='',pen=false;for(const q of pts){v.copy(q).project(camera);if(v.z>1){pen=false;continue}
+ const x=((v.x+1)/2*W).toFixed(1),y=((1-v.y)/2*Hh).toFixed(1);d+=(pen?'L':'M')+x+' '+y;pen=true}return d}
+const MKS=document.getElementById('mk-s'),MKE=document.getElementById('mk-e');
+function placeMarks(W,Hh){const on=current&&current.r3;MKS.hidden=MKE.hidden=!on;document.getElementById('wps').hidden=!on;if(!on)return;
+ const put=(el,q)=>{v.copy(q).project(camera);const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh;el.style.display=v.z<1?'':'none';el.style.transform=`translate(${x}px,${y}px) translate(-12px,-50%)`};
+ put(MKS,current.r3[0]);const line=current.type==='line';MKE.hidden=!line;if(line)put(MKE,current.r3[current.r3.length-1]);
+ MKS.textContent=line?T[lang].start:T[lang].startfin;MKE.textContent=T[lang].fin;
+ const W2=document.getElementById('wps'),list=(WAY[current.id]||[]).filter(w=>Math.hypot(w[1]-current.ll[0],w[2]-current.ll[1])>0.002);
+ if(W2.dataset.id!==current.id){W2.dataset.id=current.id;W2.innerHTML=list.map(()=>'<div class="lbl wp"></div>').join('');[...W2.children].forEach((el,i)=>el.textContent=list[i][0])}
+ [...W2.children].forEach((el,i)=>{v.copy(P(list[i][1],list[i][2])).project(camera);const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh;el.style.display=v.z<1?'':'none';el.style.transform=`translate(${x}px,${y}px) translate(-6px,-50%)`})}
+// chevrons every ~70 px along the way out, so the walking direction reads at a glance
+let ARWC='#333';function arrows(pts,W,Hh,n){let out='',acc=35,prev=null;for(let i=0;i<n;i++){v.copy(pts[i]).project(camera);if(v.z>1){prev=null;continue}
+ const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh;if(prev){const dx=x-prev[0],dy=y-prev[1],L=Math.hypot(dx,dy);acc+=L;
+  if(acc>=70&&L>0.5){acc=0;out+=`<path class="arw" stroke="${ARWC}" d="M-5 -5.5L4 0L-5 5.5L-2.5 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(0)})"/>`}}prev=[x,y]}return out}
+let PDOT=-1;
+function placeRoutes(W,Hh){let out='';placeMarks(W,Hh);
+ if(current){if(current.r3){const d=routePath(current.r3,W,Hh),col=regOf(current.r).c,n=current.type==='oab'?Math.ceil(current.r3.length/2):current.r3.length;ARWC=col;out=`<path class="cas" d="${d}"/><path class="ln" stroke="${col}" d="${d}"/>`+arrows(current.r3,W,Hh,n);
+  if(PDOT>=0&&current.r3[PDOT]){v.copy(current.r3[PDOT]).project(camera);if(v.z<1)out+=`<circle class="pdot" r="7" stroke="${col}" cx="${((v.x+1)/2*W).toFixed(1)}" cy="${((1-v.y)/2*Hh).toFixed(1)}"/>`}}}
+ else for(const h of H){if(!h.r3||!shown(h))continue;out+=`<path class="faint${HOT===h.id?' hl':''}" stroke="${regOf(h.r).c}" d="${routePath(h.r3,W,Hh)}"/>`}
+ RT.innerHTML=out}
+function placeLabels(force){
+ const key=camera.position.toArray().map(n=>n.toFixed(3)).join()+controls.target.toArray().map(n=>n.toFixed(3)).join()+canvas.clientWidth+'x'+canvas.clientHeight+(current?current.id:'')+filter+dfl+zone+prov+query+HOT;
+ if(key===camKey&&!force)return;camKey=key;
+ placeRoutes(canvas.clientWidth,canvas.clientHeight);
+ const W=canvas.clientWidth,Hh=canvas.clientHeight,li=lang==='es'?0:lang==='eu'?1:2,d=camera.position.distanceTo(controls.target);
+ LB.classList.toggle('near',d<70);
+ for(const it of items){v.copy(it.p).project(camera);
+  const vis=v.z<1&&v.x>-1.1&&v.x<1.1&&v.y>-1.1&&v.y<1.1;
+  if(it.kind==='zone'){it.el.style.display='none'}
+  else if(it.kind==='nb'||it.kind==='prov'||it.kind==='sea'){const show=vis&&d>55;it.el.style.display=show?'':'none'}
+  else if(it.kind==='city'){it.el.style.display=vis&&d<260?'':'none'}
+  else it.el.style.display=vis?'':'none';
+  const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh;
+  if(it.kind==='pin')it.el.style.transform=`translate(${x}px,${y}px)`;
+  else if(it.kind==='city')it.el.style.transform=`translate(${x-6}px,${y-9}px)`;
+  else if(it.kind==='zone')it.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-180%)`;
+  else it.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
+ }
+}
+function labelText(){const li=lang==='es'?0:lang==='eu'?1:2;for(const it of items){if(it.kind==='zone')it.el.querySelector('span').textContent=it.r.n[lang];else if(it.kind!=='pin')it.el.textContent=it.txt[li];else it.el.querySelector('.nm').textContent=it.hk.name}}
+let HOT='';
+function hot(id,on){HOT=on?id:(HOT===id?'':HOT);camKey='';const hk=H.find(x=>x.id===id);hk.pin.classList.toggle('hot',on);document.querySelector(`.row[data-id="${id}"]`)?.classList.toggle('hot',on)}
+
+// ---------- camera ----------
+const HOME={t:new THREE.Vector3(-2,0,4),dist:225,polar:.78,az:0};
+let anim=null;
+function sph(){const o=camera.position.clone().sub(controls.target);const s=new THREE.Spherical().setFromVector3(o);return s}
+function flyTo(t,dist,polar,az,ms=1700){
+ const s0=sph(),t0=controls.target.clone();let da=az-s0.theta;da=Math.atan2(Math.sin(da),Math.cos(da));
+ const st=performance.now(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ anim=now=>{let k=red?1:Math.min(1,(now-st)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  // rise in the middle of the flight for long hops
+  const hop=Math.sin(Math.PI*e)*Math.min(80,t0.distanceTo(t)*.45);
+  controls.target.lerpVectors(t0,t,e);
+  const s=new THREE.Spherical(s0.radius+(dist-s0.radius)*e+hop,s0.phi+(polar-s0.phi)*e,s0.theta+da*e);
+  camera.position.setFromSpherical(s).add(controls.target);camera.lookAt(controls.target);if(k>=1)anim=null};
+}
+function homeView(now){if(now){camera.position.setFromSpherical(new THREE.Spherical(HOME.dist,HOME.polar,HOME.az)).add(HOME.t);controls.target.copy(HOME.t);controls.update()}else flyTo(HOME.t,HOME.dist,HOME.polar,HOME.az)}
+function zoom(f){const s=sph();flyTo(controls.target.clone(),Math.min(330,Math.max(10,s.radius*f)),s.phi,s.theta,450)}
+document.getElementById('zin').onclick=()=>zoom(.65);document.getElementById('zout').onclick=()=>zoom(1.5);
+document.getElementById('home').onclick=()=>{if(location.hash.length>1)location.hash='';else homeView(false)};
+document.getElementById('compass').onclick=()=>{const s=sph();flyTo(controls.target.clone(),s.radius,s.phi,0,700)};
+controls.addEventListener('start',()=>{anim=null;if(!helpSeen){helpSeen=true;setHelp(false)}});
+let helpSeen=false;try{helpSeen=localStorage.getItem('eo-help')==='1'}catch(e){}
+function setHelp(on){document.getElementById('help').hidden=!on;document.getElementById('helpbtn').hidden=on;if(!on){try{localStorage.setItem('eo-help','1')}catch(e){}}}
+setHelp(!helpSeen&&innerWidth>760);document.getElementById('helpx').onclick=()=>{helpSeen=true;setHelp(false)};document.getElementById('helpbtn').onclick=()=>setHelp(true);
+
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+ // keep the map's centre in the part of the screen the panel leaves free
+ const pr=document.getElementById('panel').getBoundingClientRect(),side=w>760;
+ const ox=side?(w-pr.left)/2:0,oy=side?0:(h-pr.top)/2*0.9;
+ camera.setViewOffset(w,h,ox,oy,w,h);camera.updateProjectionMatrix()}
+addEventListener('resize',resize);
+const comp=document.querySelector('#compass svg');
+function loop(){requestAnimationFrame(loop);
+ if(anim)anim(performance.now());else controls.update();
+ const t=controls.target;t.x=Math.max(-bounds.x,Math.min(bounds.x,t.x));t.z=Math.max(-bounds.z,Math.min(bounds.z,t.z));
+ comp.style.transform=`rotate(${-sph().theta}rad)`;pBdU.value=current?0:Math.min(1,Math.max(0,(sph().radius-25)/60));
+ renderer.render(scene,camera);placeLabels()}
+
+// ---------- panel ----------
+const $=id=>document.getElementById(id);
+function bars(n){return `<span class="bars">${[1,2,3].map(i=>`<s class="${i<=n?'on':''}"></s>`).join('')}</span>`}
+function fmtKm(x){return (lang==='en'?String(x):String(x).replace('.',','))+' km'}
+function fmtM(x){return '+'+(lang==='en'?x.toLocaleString('en'):x.toLocaleString('es'))+' m'}
+function renderList(){
+ const t=T[lang];const vis=H.filter(shown);const inP=h=>prov==='all'||h.pv===prov;
+ const zs=REG.filter(r=>H.some(h=>h.r===r.k&&inP(h)));const hasP=H.some(h=>h.pv);
+ $('list').innerHTML=`<input id="q" type="search" placeholder="${t.search}" value="${esc(query)}" autocomplete="off">`+
+ (hasP?`<div class="seg" role="group" aria-label="${t.prov}">${[['all',t.allprov],...PV].map(([k,n])=>`<button data-p="${k}" aria-pressed="${prov===k}">${n}</button>`).join('')}</div>`:'')+
+ `<label class="zone"><span>${t.zone}</span><select id="zsel"><option value="all">${t.allzones} (${H.filter(inP).length})</option>${zs.map(r=>`<option value="${r.k}"${zone===r.k?' selected':''}>${esc(r.n[lang])} (${H.filter(h=>h.r===r.k&&inP(h)).length})</option>`).join('')}</select></label>`+
+ `<div class="chips" role="group">${['all','summit','coast','family'].map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${t[f]}</button>`).join('')}</div>`+
+ `<div class="chips dchips" role="group" aria-label="${t.diffl}"><span class="clab">${t.diffl}</span>${['all',1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${String(d)===String(dfl)}">${d==='all'?t.alld:`${bars(d)}${t.diffs[d]}`}</button>`).join('')}</div>`+
+ `<p class="zinfo">${vis.length?t.routes(vis.length):t.none}${zone!=='all'||prov!=='all'||query||dfl!=='all'?` · <button class="lnk" id="zclear">${t.allzones}</button>`:''}</p><div id="rows">`+
+ REG.map(r=>{const hs=vis.filter(h=>h.r===r.k);if(!hs.length)return'';
+  return `<div class="reg"><h3><button class="zh" data-z="${r.k}"><span class="dot" style="background:${r.c}"></span>${esc(r.n[lang])}</button></h3>`+hs.map(h=>
+  `<button class="row" data-id="${h.id}"><span class="ic" style="background:${r.c}">${svg(h.ic)}</span><span class="n">${esc(h.name)}</span><span class="m">${fmtKm(h.km)} · ${t.diffs[h.diff]}</span><span class="ar">→</span></button>`).join('')+'</div>'}).join('')+
+ `</div><p class="foot">${esc(t.foot)}</p>`;
+ $('zsel').onchange=e=>setZone(e.target.value);$('zclear')&&($('zclear').onclick=()=>{query='';prov='all';dfl='all';pSelU.value.set(1,1,1);setZone('all')});
+ const q=$('q');q.oninput=()=>{query=q.value;const pos=q.selectionStart;renderList();dimPins();const q2=$('q');q2.focus();q2.setSelectionRange(pos,pos)};
+ $('list').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setProv(b.dataset.p));
+ $('list').querySelectorAll('.zh').forEach(b=>b.onclick=()=>setZone(b.dataset.z));
+ $('list').querySelectorAll('.chips button[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderList();dimPins();camKey=''});
+ $('list').querySelectorAll('.dchips button').forEach(b=>b.onclick=()=>{dfl=b.dataset.d;renderList();dimPins();camKey=''});
+ $('list').querySelectorAll('.row').forEach(b=>{b.onclick=()=>open(b.dataset.id);b.onmouseenter=()=>hot(b.dataset.id,true);b.onmouseleave=()=>hot(b.dataset.id,false)});
+}
+// pick an area: the camera frames its hikes and only they stay lit
+function setZone(z){zone=z;if(current){location.hash='';}renderList();dimPins();camKey='';$('scroll').scrollTop=0;
+ if(z==='all'){homeView(false);return}
+ const hs=H.filter(h=>h.r===z&&h.p);if(!hs.length)return;const b=new THREE.Box3().setFromPoints(hs.map(h=>h.p));const c=b.getCenter(new THREE.Vector3());
+ const rad=Math.max(5,b.getSize(new THREE.Vector3()).length()/2);flyTo(c,Math.min(220,rad*3.4+18),.82,sph().theta)}
+const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function shown(h){return (filter==='all'||h.tags.includes(filter))&&(dfl==='all'||h.diff===+dfl)&&(zone==='all'||h.r===zone)&&(prov==='all'||h.pv===prov)&&(!query||norm(h.name+' '+h.start+' '+regOf(h.r).n[lang]).includes(norm(query)))}
+function dimPins(){for(const h of H)h.pin?.classList.toggle('dim',!shown(h)&&!(current&&current.id===h.id))}
+let PROF=null;
+function profHover(e){const svg=e.currentTarget,r=svg.getBoundingClientRect(),P=PROF;if(!P)return;const sx=(e.clientX-r.left)/r.width*P.W;const k=Math.max(0,Math.min(P.km,(sx-P.L)/(P.W-P.L-4)*P.km));
+ let i=0;while(i<P.pts.length-1&&P.pts[i][0]<k)i++;PDOT=i;camKey='';const x=P.X(P.pts[i][0]);const cur=svg.querySelector('#pcur'),tip=svg.querySelector('#ptip');cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.setAttribute('visibility','visible');
+ tip.textContent=`${fmtKm(Math.round(P.pts[i][0]*10)/10)} · ${Math.round(P.pts[i][1])} m`;tip.setAttribute('x',x>P.W*0.6?x-6:x+6);tip.setAttribute('text-anchor',x>P.W*0.6?'end':'start');tip.setAttribute('visibility','visible')}
+function profOut(e){PDOT=-1;camKey='';e.currentTarget.querySelector('#pcur')?.setAttribute('visibility','hidden');e.currentTarget.querySelector('#ptip')?.setAttribute('visibility','hidden')}
+function profile(c,h){
+ const R=6371000,pts=[];let dist=0;for(let i=0;i<c.length;i++){if(i){const a=c[i-1],b=c[i];const dx=(b[0]-a[0])*Math.PI/180*R*Math.cos(b[1]*Math.PI/180),dy=(b[1]-a[1])*Math.PI/180*R;dist+=Math.hypot(dx,dy)}pts.push([dist/1000,c[i][2]])}
+ const km=dist/1000,lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1])),span=Math.max(hi-lo,60),W=340,Hh=110,L=50,B=18,T=8;
+ const X=k=>L+k/km*(W-L-4),Y=e=>T+(1-(e-lo)/span)*(Hh-T-B);
+ const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+ const col=regOf(h.r).c,step=km>12?4:km>6?2:1;let ticks='';for(let k=0;k<=km+.01;k+=step)ticks+=`<text x="${X(k)}" y="${Hh-4}" text-anchor="middle">${k} km</text>`;
+ PROF={pts,X,Y,km,L,W};
+ return `<svg id="profsvg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${Math.round(lo)}–${Math.round(hi)} m">
+ <line id="pcur" y1="${T}" y2="${Hh-B}" stroke="#22201c" stroke-width="1" visibility="hidden"/><text id="ptip" y="${T+8}" visibility="hidden" style="font-weight:700"></text>
+ <path d="${line}L${X(km)} ${Hh-B}L${L} ${Hh-B}Z" fill="${col}" opacity=".18"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2"/>
+ <text x="${L-4}" y="${Y(hi)+4}" text-anchor="end">${Math.round(hi)} m</text><text x="${L-4}" y="${Y(lo)}" text-anchor="end">${Math.round(lo)} m</text>${ticks}</svg>`}
+function renderDetail(h){
+ const t=T[lang],r=regOf(h.r);
+ const ph=PH[h.id]||[];
+ $('d').innerHTML=`${ph.length?`<figure class="hero"><img id="heroimg" src="ph/${esc(ph[0].f)}" alt="${esc(ph[0].alt||h.name)}" onerror="this.parentNode.remove()"><figcaption id="herocap"></figcaption>${ph.length>1?`<div class="thumbs">${ph.map((p,i)=>`<button data-i="${i}" aria-label="${esc(p.alt||h.name)}"${i?'':' aria-pressed="true"'}><img src="ph/${esc(p.f)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</figure>`:''}<div class="rchip"><span class="dot" style="background:${r.c}"></span>${esc(r.n[lang])}</div>
+ <h2>${esc(h.name)}</h2><p class="lead">${esc(h.lead[lang])}</p>
+ <div class="stats">
+  <div class="st"><small>${t.dist}</small><b>${fmtKm(h.km)}</b><i>${t.types[h.type]}</i></div>
+  <div class="st"><small>${t.time}</small><b>${esc(h.time)}</b><i>${t.withb}</i></div>
+  <div class="st"><small>${t.gain}</small><b>${fmtM(h.gain)}</b><i>${t.top}: ${esc(h.top)}</i></div>
+  <div class="st"><small>${t.diff}</small><b>${bars(h.diff)}${t.diffs[h.diff]}</b></div>
+ </div>
+ ${h.refs&&h.refs.length?`<p class="refs"><b>${t.signs}</b> ${esc(h.refs.join(' · '))}</p>`:''}
+ ${h.calc?`<p class="calc">${esc(t.calc)}</p>`:''}
+ ${h.note?`<div class="note">${esc(h.note[lang])}</div>`:''}
+ ${ROUTES[h.id]?`<div class="sec prof"><h4>${t.prof}</h4>${profile(ROUTES[h.id],h)}<p class="calc">${t.profhint}</p></div>`:''}
+ <div class="sec"><h4>${t.when}</h4><div class="months">${h.months.map(m=>`<span class="m${m}"></span>`).join('')}</div>
+  <div class="mlab">${t.months.map(m=>`<span>${m}</span>`).join('')}</div>
+  <div class="leg"><span><i style="background:#5f9b62"></i>${t.best}</span><span><i style="background:#e7b96b"></i>${t.maybe}</span></div>${h.months.includes(1)?`<p class="calc">${h.tags.includes('coast')?t.mcoast:h.tags.includes('summit')?t.mwin:t.mlow}</p>`:''}</div>
+ <div class="sec"><dl class="kv"><dt>${t.start}</dt><dd>${esc(h.start)}</dd><dt>${t.drive}</dt><dd>${esc(h.drive)}</dd></dl></div>
+ ${(WL[h.id]||[]).length?`<div class="sec"><h4>${t.wltracks}</h4><ul class="wl">${WL[h.id].map(w=>`<li><a href="https://es.wikiloc.com${esc(w.u)}" target="_blank" rel="noopener">${esc(w.n)} ↗</a><span>${fmtKm(w.km)} · +${w.up} m${w.nr?` · ★ ${String(w.r).replace('.',lang==='en'?'.':',')} (${w.nr} ${t.ratings})`:''}${w.tr?` · TrailRank ${w.tr}`:''}</span></li>`).join('')}</ul><p class="calc">${esc(t.wlnote)}</p></div>`:''}
+ <div class="sec links"><button class="lnkbtn" id="gpxbtn">${t.gpx} ↓</button><button class="lnkbtn" id="sharebtn">${t.share}</button><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.gq)}" target="_blank" rel="noopener">${t.gmaps} ↗</a><a href="https://www.google.com/search?q=${encodeURIComponent('site:wikiloc.com '+h.name.split(' · ')[0]+' '+h.start.split(' (')[0])}" target="_blank" rel="noopener">${(WL[h.id]||[]).length?t.wlmore:t.wikiloc} ↗</a><a href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">${t.addph}</a></div>
+ <div class="sec"><h4>${t.src}</h4><div class="links">${h.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])} ↗</a>`).join('')}</div></div>`;
+ const ps=document.getElementById('profsvg');if(ps){ps.onpointermove=profHover;ps.onpointerleave=profOut;ps.onpointerdown=profHover}
+ const cap=i=>{const p=ph[i];document.getElementById('herocap').innerHTML=`${t.photo}: <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.art||'Wikimedia Commons')}</a> · ${esc(p.lic)}`};
+ if(ph.length){cap(0);$('d').querySelectorAll('.thumbs button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const im=document.getElementById('heroimg');im.src='ph/'+ph[i].f;im.alt=ph[i].alt||h.name;cap(i);$('d').querySelectorAll('.thumbs button').forEach(x=>x.setAttribute('aria-pressed',x===b))})}
+ document.getElementById('gpxbtn').onclick=()=>gpx(h);
+ document.getElementById('sharebtn').onclick=e=>{const u=location.href;(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>{e.target.textContent=t.copied}).catch(()=>{prompt('',u)})};
+
+}
+// the drawn line as a GPX file, for the phone or the watch
+function gpx(h){const c=ROUTES[h.id];if(!c)return;const x=c.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt>`).join('\n');
+ const g=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Euskadi oinez" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(h.name)}</name><copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/</license></copyright></metadata><trk><name>${esc(h.name)}</name><trkseg>\n${x}\n</trkseg></trk></gpx>`;
+ // inside Claude the viewer saves through the downloads capability; on the site's own domain a plain link works
+ DL.then(d=>{if(d)return d.save({filename:h.id+'.gpx',data:g}).catch(()=>{});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([g],{type:'application/gpx+xml'}));a.download=h.id+'.gpx';document.body.append(a);a.click();a.remove()})}
+const DL=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
+function open(id){if(location.hash!=='#'+id)location.hash=id;else route()}
+function route(){
+ if(!toXZ)return; // boot() calls route() once the map is ready
+ const id=location.hash.slice(1),h=H.find(x=>x.id===id);
+ for(const x of H)x.pin?.classList.remove('hot');
+ document.body.classList.toggle('detail',!!h);
+ if(h){if(current&&current!==h)closePatch();current=h;setEX(1.3);openPatch(h);$('list').hidden=true;$('d').hidden=false;$('back').style.display='inline-block';renderDetail(h);$('scroll').scrollTop=0;h.pin.classList.add('hot');
+  const s=sph();let c=h.p.clone(),rad=3;
+  if(h.r3){const b=new THREE.Box3().setFromPoints(h.r3);b.getCenter(c);rad=Math.max(1.5,b.getSize(new THREE.Vector3()).length()/2)}
+  // look from the trailhead side, so the climb faces the camera
+  let az=s.theta;if(h.r3){const st=h.r3[0];const dx=st.x-c.x,dz=st.z-c.z;if(Math.hypot(dx,dz)>.3)az=Math.atan2(dx,dz)}
+  flyTo(c,Math.min(60,Math.max(9,rad*4.2)),.92,az)}
+ else{if(current)closePatch();current=null;setEX(1.9);$('list').hidden=false;$('d').hidden=true;$('back').style.display='none';renderList();if(meta)homeView(false)}
+ dimPins();
+}
+addEventListener('hashchange',route);
+$('back').onclick=()=>{location.hash=''};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&current)location.hash=''});
+function applyLang(){
+ const t=T[lang];document.documentElement.lang=lang;
+ document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
+ $('back').textContent=t.back;
+ document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+ labelText();if(current)renderDetail(current);else renderList();dimPins();
+}
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('eo-lang',lang)}catch(e){}applyLang()});
+document.querySelectorAll('[data-t]').forEach(el=>el.textContent=T[lang][el.dataset.t]);
+addEventListener('claude:export',e=>e.detail.setRows('#list',H.map(h=>({Route:h.name,Region:regOf(h.r).n.en,km:h.km,'Gain m':h.gain,Time:h.time,Difficulty:T.en.diffs[h.diff],Start:h.start}))));
+
+boot().catch(err=>{console.error('BOOT',err.stack);document.querySelector('#load div').textContent='No se pudo cargar el mapa: '+err.message});
+}
+</script>
+</body>
+</html>

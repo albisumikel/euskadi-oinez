@@ -1,0 +1,6 @@
+/hd/*
+  Cache-Control: public, max-age=604800
+/ph/*
+  Cache-Control: public, max-age=604800
+/vendor/*
+  Cache-Control: public, max-age=2592000
