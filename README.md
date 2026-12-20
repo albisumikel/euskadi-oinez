@@ -14,11 +14,9 @@ Mapa 3D de 60 rutas de senderismo de un día por Euskadi (Bizkaia, Gipuzkoa y Ar
   - `vendor/`: three.js.
 - `tools/`: scripts de Python con los que se generaron los datos (relieve, parches, enrutado por senderos señalizados, fotos).
 
-## Publicar en Cloudflare Pages
+## Publicar
 
-1. En Cloudflare: Workers & Pages → Create → Pages → Connect to Git → este repositorio.
-2. Framework preset: None. Build command: vacío. Build output directory: `site`.
-3. Save and Deploy. Cada `git push` a `main` vuelve a publicar la web.
+La web se publica en GitHub Pages con `.github/workflows/pages.yml`: cada `git push` a `main` sube la carpeta `site/`. GitHub Pages no depende de Cloudflare, así que no le afectan los bloqueos de LaLiga en días de partido.
 
 ## Probar en local
 
