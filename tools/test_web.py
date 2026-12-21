@@ -9,7 +9,7 @@ def need(cond, msg):
     if not cond: bad.append(msg)
 
 for f in ['index.html', '404.html', 'app.js', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'hd/index.json',
-          'meta.json', 'relief.jpg', 'height.png', 'prov.png', 'com.png', 'vendor/three.module.min.js', 'vendor/OrbitControls.js',
+          'meta.json', 'relief.jpg', 'height.png', 'prov.png', 'com.png', 'vendor/three.module.min.js', 'vendor/OrbitControls.js', 'vendor/lines/LineSegments2.js', 'vendor/lines/LineSegmentsGeometry.js', 'vendor/lines/LineMaterial.js',
           'sitemap.xml', 'robots.txt']:
     need(os.path.exists(f'{D}/{f}'), f'falta {f}')
 

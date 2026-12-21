@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { LineSegments2 } from './vendor/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from './vendor/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from './vendor/lines/LineMaterial.js';
 {
 // ---------- content ----------
 const T={
@@ -39,8 +42,8 @@ fetch('ph/index.json').then(r=>r.ok?r.json():{}).then(j=>{PH=j;if(current)render
 
 // ---------- three ----------
 const canvas=document.getElementById('map');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,stencil:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(30,1,0.5,2000);
 const controls=new OrbitControls(camera,canvas);
@@ -62,7 +65,8 @@ function terrainMat(tex){const m=new THREE.MeshLambertMaterial({map:tex});
 function patchMat(tex){const m=new THREE.MeshLambertMaterial({map:tex,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','gl_FragColor.a*=smoothstep(0.0,0.14,min(min(vMapUv.x,1.0-vMapUv.x),min(vMapUv.y,1.0-vMapUv.y)));\n#include <dithering_fragment>')};return m}
 async function texFrom(url){const b=await (await fetch(url)).blob();const bmp=await createImageBitmap(b,{imageOrientation:'flipY'});
- const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.needsUpdate=true;return t}
+ const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
+ renderer.initTexture(t);await new Promise(r=>requestAnimationFrame(r));return t}
 async function heightsFrom(buf){const ib=await createImageBitmap(new Blob([buf],{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
  const oc=new OffscreenCanvas(ib.width,ib.height),cx=oc.getContext('2d',{willReadFrequently:true});cx.drawImage(ib,0,0);const px=cx.getImageData(0,0,ib.width,ib.height).data;
  const d=new Int16Array(ib.width*ib.height);for(let i=0;i<d.length;i++)d[i]=px[i*4]*256+px[i*4+1]-1000;return {d,w:ib.width,h:ib.height}}
@@ -96,11 +100,11 @@ async function boot(){
  const pos=geo.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,heights[i]/1000);
  geo.computeVertexNormals();
  const bmp=await createImageBitmap(new Blob([jb],{type:'image/jpeg'}),{imageOrientation:'flipY'});
- const tex=new THREE.Texture(bmp);tex.flipY=false;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
+ const tex=new THREE.Texture(bmp);tex.flipY=false;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
  base=new THREE.Mesh(geo,terrainMat(tex));base.scale.y=EX;scene.add(base);
  // skirt below the edges so the plinth reads as a slab
  bounds={x:Wk/2,z:Hk/2};
- ROUTES=await rtP;drapeRoutes();drapeCom();
+ ROUTES=await rtP;drapeRoutes();drapeCom();buildBorders();buildRouteLines();
  buildLabels();homeView(true);resize();applyLang();route();
  loadHD();loadProv();loadCom();
  const L=document.getElementById('load');L.style.opacity=0;setTimeout(()=>L.remove(),650);
@@ -145,13 +149,13 @@ function flyCom(c){const pts=H.filter(h=>!h.of&&h.r===c.k&&h.p).map(h=>h.p);pts.
  const rad=Math.max(8,b.getSize(new THREE.Vector3()).length()/2);flyTo(ctr,Math.min(200,rad*3.2+24),.8,sph().theta)}
 function setEX(v){if(v===EX)return;EX=v;for(const o of [base,...hdBlocks,...patchMeshes])if(o)o.scale.y=v;drapeAll()}
 let EUS3=[];function drapeCom(){const K=meta.mPerPx/1000,X0=meta.w*K/2,Z0=meta.h*K/2;const ring=f=>{const a=[];for(let i=0;i<f.length;i+=2)a.push(new THREE.Vector3(f[i]*K-X0,elevAt(f[i],f[i+1])/1000*EX+.03,f[i+1]*K-Z0));a.push(a[0]);return a};EUS3=EUSLINE.map(ring);for(const c of COM)c.l3=(COMLINES[c.k]||[]).map(f=>{const a=[];for(let i=0;i<f.length;i+=2)a.push(new THREE.Vector3(f[i]*K-X0,elevAt(f[i],f[i+1])/1000*EX+.03,f[i+1]*K-Z0));a.push(a[0]);return a})}
-function drapeAll(){drapeCom();for(const it of items)if(it.ll)it.p.copy(P(...it.ll));drapeRoutes();camKey=''}
+function drapeAll(){drapeCom();buildBorders();for(const it of items)if(it.ll)it.p.copy(P(...it.ll));drapeRoutes();buildRouteLines();camKey=''}
 // sharper overview (28 m) in 2x2 blocks, loaded after the first picture
 async function loadHD(){try{
  HDX=await (await fetch('hd/index.json')).json();const g=HDX.global;
  const G=await heightsFrom(await (await fetch('hd/g_h.png')).arrayBuffer());const s=g.step/2;const GH={...G,s,ox:0,oy:0};
  const cols=g.bw/g.step,rows=g.bh/g.step,blocks=[];
- for(let j=0;j<g.blocks[1];j++)for(let i=0;i<g.blocks[0];i++){const t=await texFrom(`hd/g_${i}_${j}.jpg`);blocks.push(gridMesh(GH,i*cols,j*rows,cols,rows,terrainMat(t)))}
+ for(let j=0;j<g.blocks[1];j++)for(let i=0;i<g.blocks[0];i++){const t=await texFrom(`hd/g_${i}_${j}.jpg`);blocks.push(gridMesh(GH,i*cols,j*rows,cols,rows,terrainMat(t)));await new Promise(r=>requestAnimationFrame(r))}
  for(const b of blocks)scene.add(b);hdBlocks=blocks;scene.remove(base);base.geometry.dispose();base.material.map.dispose();
  GG=GH;drapeAll();if(current)openPatch(current)}catch(e){console.warn('HD relief not loaded',e)}}
 // 7 m relief around one hike, shown while its card is open
@@ -160,7 +164,8 @@ const patchCache=new Map();let patchMeshes=[],patchFor=null,PATCHES=[];
 const PACKS=new Map();
 // both detail layers of a route travel stacked in one JPEG and one PNG; hd/index.json says where each sits
 function pack(id){if(!PACKS.has(id))PACKS.set(id,Promise.all([`hd/p_${id}.jpg`,`hd/${HDX.pack[id].hf}.png`].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()}))));if(PACKS.size>4){const k=PACKS.keys().next().value;if(k!==id)PACKS.delete(k)}return PACKS.get(id)}
-async function cropTex(blob,[y,w,h]){const bmp=await createImageBitmap(blob,0,y,w,h,{imageOrientation:'flipY'});const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.needsUpdate=true;return t}
+async function cropTex(blob,[y,w,h]){const bmp=await createImageBitmap(blob,0,y,w,h,{imageOrientation:'flipY'});const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
+ renderer.initTexture(t);await new Promise(r=>requestAnimationFrame(r));return t}
 async function cropHeights(blob,[y,w,h]){const ib=await createImageBitmap(blob,0,y,w,h,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
  const oc=new OffscreenCanvas(w,h),cx=oc.getContext('2d',{willReadFrequently:true});cx.drawImage(ib,0,0);const px=cx.getImageData(0,0,w,h).data;
  const d=new Int16Array(w*h);for(let i=0;i<d.length;i++)d[i]=px[i*4]*256+px[i*4+1]-1000;return {d,w,h}}
@@ -209,30 +214,23 @@ let ARWC='#333';function arrows(pts,W,Hh,n){let out='',acc=35,prev=null;for(let 
   if(acc>=70&&L>0.5){acc=0;out+=`<path class="arw" stroke="${ARWC}" d="M-5 -5.5L4 0L-5 5.5L-2.5 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(0)})"/>`}}prev=[x,y]}return out}
 let PDOT=-1;
 function placeRoutes(W,Hh){let out='';placeMarks(W,Hh);
- if(!current){let sel='';for(const c of COM){if(!c.l3)continue;const d=c.l3.map(r=>routePath(r,W,Hh)).join('');if(c.k===zone)sel=`<path class="cbh" d="${d}"/><path class="cb sel" d="${d}"/>`;else out+=`<path class="cb" d="${d}"/>`}out+=sel;const ed=EUS3.map(r=>routePath(r,W,Hh)).join('');out+=`<path class="eush" d="${ed}"/><path class="eus" d="${ed}"/>`}
+ 
  if(current){if(current.r3){const g=grp(current),multi=g.length>1;let alt='';if(multi)g.forEach((x,i)=>{if(x!==current&&x.r3)alt+=`<path class="cas" style="stroke-width:6;opacity:.6" d="${routePath(x.r3,W,Hh)}"/><path class="faint alt" stroke="${GC[i]}" d="${routePath(x.r3,W,Hh)}"/>`});
   const d=routePath(current.r3,W,Hh),col=multi?GC[g.indexOf(current)]:regOf(current.r).c,n=current.type==='oab'?Math.ceil(current.r3.length/2):current.r3.length;ARWC=col;out=alt+`<path class="cas" d="${d}"/><path class="ln" stroke="${col}" d="${d}"/>`+arrows(current.r3,W,Hh,n);
   if(PDOT>=0&&current.r3[PDOT]){v.copy(current.r3[PDOT]).project(camera);if(v.z<1)out+=`<circle class="pdot" r="7" stroke="${col}" cx="${((v.x+1)/2*W).toFixed(1)}" cy="${((1-v.y)/2*Hh).toFixed(1)}"/>`}}}
- else for(const h of H){if(!h.r3||!shown(h))continue;out+=`<path class="faint${HOT===h.id?' hl':''}" stroke="${regOf(h.r).c}" d="${routePath(h.r3,W,Hh)}"/>`}
  RT.innerHTML=out}
 function placeLabels(force){
  const key=camera.position.toArray().map(n=>n.toFixed(3)).join()+controls.target.toArray().map(n=>n.toFixed(3)).join()+canvas.clientWidth+'x'+canvas.clientHeight+(current?current.id:'')+filter+dfl+zone+prov+query+HOT;
- if(key===camKey&&!force)return;camKey=key;
+ syncRouteLines();if(key===camKey&&!force)return;camKey=key;
  placeRoutes(canvas.clientWidth,canvas.clientHeight);
  const W=canvas.clientWidth,Hh=canvas.clientHeight,li=lang==='es'?0:lang==='eu'?1:2,d=camera.position.distanceTo(controls.target);
  LB.classList.toggle('near',d<70);LB.classList.toggle('far',!current&&zone==='all'&&d>=70);
  for(const it of items){v.copy(it.p).project(camera);
   const vis=v.z<1&&v.x>-1.1&&v.x<1.1&&v.y>-1.1&&v.y<1.1;
-  if(it.kind==='zone'){it.el.style.display='none'}
-  else if(it.kind==='com'){it.el.style.display=vis&&!current&&d<175&&d>16?'':'none'}
-  else if(it.kind==='nb'||it.kind==='prov'||it.kind==='sea'){const show=vis&&d>55;it.el.style.display=show?'':'none'}
-  else if(it.kind==='city'){it.el.style.display=vis&&d<260?'':'none'}
-  else it.el.style.display=vis?'':'none';
-  const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh;
-  if(it.kind==='pin')it.el.style.transform=`translate(${x}px,${y}px)`;
-  else if(it.kind==='city')it.el.style.transform=`translate(${x-6}px,${y-9}px)`;
-  else if(it.kind==='zone')it.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-180%)`;
-  else it.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
+  const k=it.kind;const on=k==='zone'?false:k==='com'?vis&&!current&&d<175&&d>16:(k==='nb'||k==='prov'||k==='sea')?vis&&d>55:k==='city'?vis&&d<260:vis;
+  if(it._on!==on){it._on=on;it.el.style.display=on?'':'none'}if(!on)continue;
+  const x=Math.round((v.x+1)/2*W*2)/2,y=Math.round((1-v.y)/2*Hh*2)/2;if(it._x===x&&it._y===y)continue;it._x=x;it._y=y;
+  it.el.style.transform=k==='pin'?`translate(${x}px,${y}px)`:k==='city'?`translate(${x-6}px,${y-9}px)`:`translate(${x}px,${y}px) translate(-50%,-50%)`;
  }
 }
 function labelText(){const li=lang==='es'?0:lang==='eu'?1:2;for(const it of items){if(it.kind==='com')it.el.textContent=it.c.n[lang];else if(it.kind!=='pin')it.el.textContent=it.txt[li];else it.el.querySelector('.nm').textContent=it.hk.name}}
@@ -265,7 +263,7 @@ let helpSeen=false;try{helpSeen=localStorage.getItem('eo-help')==='1'}catch(e){}
 function setHelp(on){document.getElementById('help').hidden=!on;document.getElementById('helpbtn').hidden=on;if(!on){try{localStorage.setItem('eo-help','1')}catch(e){}}}
 setHelp(!helpSeen&&innerWidth>760);document.getElementById('helpx').onclick=()=>{helpSeen=true;setHelp(false)};document.getElementById('helpbtn').onclick=()=>setHelp(true);
 
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(innerWidth<=760&&!$('help').hidden)setHelp(false);renderer.setSize(w,h,false);camera.aspect=w/h;
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;for(const m of LMATS)m.resolution.set(w,h);invalidate();if(innerWidth<=760&&!$('help').hidden)setHelp(false);renderer.setSize(w,h,false);camera.aspect=w/h;
  // keep the map's centre in the part of the screen the panel leaves free
  const pr=document.getElementById('panel').getBoundingClientRect(),side=w>760;
  const ox=side?(w-pr.left)/2:0,oy=side?0:(h-pr.top)/2*0.9;
@@ -274,11 +272,40 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(innerWidth
 let VO=null,VOT=null;function stepVO(){if(!VO||!VOT)return;const dx=VOT.ox-VO.ox,dy=VOT.oy-VO.oy;if(Math.abs(dx)<.5&&Math.abs(dy)<.5){if(dx||dy){VO.ox=VOT.ox;VO.oy=VOT.oy;camera.setViewOffset(VO.w,VO.h,VO.ox,VO.oy,VO.w,VO.h);camera.updateProjectionMatrix();camKey=''}return}VO.ox+=dx*.18;VO.oy+=dy*.18;camera.setViewOffset(VO.w,VO.h,VO.ox,VO.oy,VO.w,VO.h);camera.updateProjectionMatrix();camKey=''}
 addEventListener('resize',resize);
 const comp=document.querySelector('#compass svg');
+
+// ---------- district and Euskadi borders: drawn by the GPU, rebuilt only when the relief or the selection changes ----------
+const LMATS=[];let SREF=0;const lmat=(color,w,op)=>{SREF=SREF%254+1;const m=new LineMaterial({color,linewidth:w,transparent:true,opacity:op,depthTest:false,depthWrite:false,
+ stencilWrite:true,stencilRef:SREF,stencilFunc:THREE.NotEqualStencilFunc,stencilZPass:THREE.ReplaceStencilOp});m.resolution.set(canvas.clientWidth||1,canvas.clientHeight||1);LMATS.push(m);return m};
+const BORD={all:null,eus:[],sel:[]};
+const segsOf=rings=>{const a=[];for(const r of rings)for(let i=0;i<r.length-1;i++)a.push(r[i].x,r[i].y,r[i].z,r[i+1].x,r[i+1].y,r[i+1].z);return a};
+function lineObj(pos,mat,order){const g=new LineSegmentsGeometry();g.setPositions(pos);const o=new LineSegments2(g,mat);o.renderOrder=order;o.frustumCulled=false;scene.add(o);return o}
+function dropLines(list){for(const o of list){scene.remove(o);o.geometry.dispose()}list.length=0}
+function buildBorders(){if(BORD.all){scene.remove(BORD.all);BORD.all.geometry.dispose()}dropLines(BORD.eus);
+ BORD.all=lineObj(segsOf(COM.flatMap(c=>c.l3||[])),lmat(0xfffdf4,1.2,.6),10);
+ const e=segsOf(EUS3);BORD.eus.push(lineObj(e,lmat(0x2a2620,5,.22),11),lineObj(e,lmat(0xfffdf4,2.4,.95),12));selBorder();showBorders()}
+function selBorder(){dropLines(BORD.sel);const c=COM.find(x=>x.k===zone);if(!c||!c.l3)return;const p=segsOf(c.l3);
+ BORD.sel.push(lineObj(p,lmat(0x1d1b17,6,.35),13),lineObj(p,lmat(0xfffdf4,2.6,1),14));showBorders()}
+// overview trails: one GPU line per hike, built once; the camera moves for free
+const RL=new Map();
+function buildRouteLines(){for(const o of RL.values()){scene.remove(o);o.geometry.dispose()}RL.clear();
+ for(const h of H){if(!h.r3||h.of)continue;if(!h._lm)h._lm=lmat(new THREE.Color(regOf(h.r).c).lerp(new THREE.Color(0xffffff),.18),2,1);
+  const o=lineObj(segsOf([h.r3]),h._lm,20);o.visible=false;RL.set(h.id,o)}syncRouteLines(true)}
+let rlKey='';
+function syncRouteLines(force){const k=[!!current,filter,dfl,zone,prov,query,HOT,lang].join('|');if(k===rlKey&&!force)return;rlKey=k;
+ for(const h of H){const o=RL.get(h.id);if(!o)continue;o.visible=!current&&shown(h);const hot=HOT===h.id;o.material.linewidth=hot?4:2;o.renderOrder=hot?21:20}invalidate()}
+function showBorders(){const v=!current;if(BORD.all)BORD.all.visible=v;for(const o of [...BORD.eus,...BORD.sel])o.visible=v;invalidate()}
+// ---------- draw only when something changed: an idle map costs nothing ----------
+let dirty=3;function invalidate(){dirty=3}
+const lastCam=new THREE.Matrix4(),lastProj=new THREE.Matrix4();let lastState='';
+function renderIfNeeded(){camera.updateMatrixWorld();
+ const st=[cHovU.value,cSelU.value,cOnU.value,pOnU.value,pSelU.value.toArray(),pHovU.value.toArray(),bgU.value.toArray(),holeU.value.toArray(),sinkU.value.toArray(),EX,!!comU.value,!!provU.value,scene.children.length,canvas.width,canvas.height].join();
+ if(dirty>0||st!==lastState||!camera.matrixWorld.equals(lastCam)||!camera.projectionMatrix.equals(lastProj)){
+  renderer.render(scene,camera);lastCam.copy(camera.matrixWorld);lastProj.copy(camera.projectionMatrix);lastState=st;if(dirty>0)dirty--}}
 function loop(){requestAnimationFrame(loop);stepVO();
  if(anim)anim(performance.now());else controls.update();
  const t=controls.target;t.x=Math.max(-bounds.x,Math.min(bounds.x,t.x));t.z=Math.max(-bounds.z,Math.min(bounds.z,t.z));
  comp.style.transform=`rotate(${-sph().theta}rad)`;pBdU.value=0;
- renderer.render(scene,camera);placeLabels()}
+ renderIfNeeded();placeLabels()}
 
 // ---------- panel ----------
 const $=id=>document.getElementById(id);
@@ -493,10 +520,10 @@ function route(){
   // look from the trailhead side, so the climb faces the camera
   let az=s.theta;if(h.r3){const st=h.r3[0];const dx=st.x-ctr.x,dz=st.z-ctr.z;if(Math.hypot(dx,dz)>.3)az=Math.atan2(dx,dz)}
   flyTo(ctr,Math.min(60,Math.max(9,rad*4.2)),.92,az)}
- else{if(current)closePatch();current=null;setEX(1.9);zone=c?c.k:'all';cSelU.value=c?c.i:0;pSelU.value.copy(c||prov==='all'?new THREE.Vector3(1,1,1):oneHot(prov));
+ else{if(current)closePatch();current=null;setEX(1.9);zone=c?c.k:'all';cSelU.value=c?c.i:0;pSelU.value.copy(c||prov==='all'?new THREE.Vector3(1,1,1):oneHot(prov));selBorder();
   for(const it of items)if(it.kind==='com')it.el.classList.toggle('on',zone===it.c.k);
   $('list').hidden=false;$('d').hidden=true;if(c)renderCom(c);else if(id==='guia')renderGuide();else if(id==='recomienda')renderRec();else renderList();$('scroll').scrollTop=0;if(meta&&id!=='guia'&&id!=='recomienda'){if(c)flyCom(c);else frameProv()}}
- backBtn();dimPins();camKey='';if(typeof peek==='function')peek();
+ backBtn();dimPins();camKey='';showBorders();if(typeof peek==='function')peek();
  document.title=h?`${h.name}${h.lab?' · '+h.lab[lang]:''} · Euskadi oinez`:c?`${c.n[lang]} · Euskadi oinez`:id==='guia'?`${GUIDE.title[lang]} · Euskadi oinez`:id==='recomienda'?`${RT_[lang].t} · Euskadi oinez`:'Euskadi oinez';
 }
 addEventListener('hashchange',route);addEventListener('popstate',route);addEventListener('eo-nav',route);
