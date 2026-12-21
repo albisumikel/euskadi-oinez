@@ -130,8 +130,7 @@
     "art": "Mentxuwiki",
     "lic": "CC BY-SA 4.0"
    }
-  ],
-  "photos_pick": [8,9]
+  ]
  },
  "km": 7.3,
  "gain": 510,
@@ -251,5 +250,21 @@
  ],
  "status": {"level": "calculada", "share": 0.62},
  "refs": ["PR-A 85"],
- "drv": [100,125,55]
+ "drv": [100,125,55],
+ "photos": [
+  {
+   "f": "prueba-kripan_0.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Dolmen_%22Los_Llanos%22,_Crip%C3%A1n.jpg",
+   "art": "Mentxuwiki",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Prueba Avellanal · Dolmen \"Los Llanos\", Cripán"
+  },
+  {
+   "f": "prueba-kripan_1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Dolmen_Los_Llanos_(49268354093).jpg",
+   "art": "Ángel M. Felicísimo from Mérida, España",
+   "lic": "CC BY 2.0",
+   "alt": "Prueba Avellanal · Dolmen Los Llanos (49268354093)"
+  }
+ ]
 }
