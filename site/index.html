@@ -497,8 +497,15 @@ async function loadHD(){try{
 // 7 m relief around one hike, shown while its card is open
 const patchCache=new Map();let patchMeshes=[],patchFor=null,PATCHES=[];
 // two layers around the open hike: a wide one (~3.5 m/px, 'w') and a sharp one along the trail (~1.75 m/px, 'o')
+const PACKS=new Map();
+// both detail layers of a route travel stacked in one JPEG and one PNG; hd/index.json says where each sits
+function pack(id){if(!PACKS.has(id))PACKS.set(id,Promise.all([`hd/p_${id}.jpg`,`hd/${HDX.pack[id].hf}.png`].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()}))));if(PACKS.size>4){const k=PACKS.keys().next().value;if(k!==id)PACKS.delete(k)}return PACKS.get(id)}
+async function cropTex(blob,[y,w,h]){const bmp=await createImageBitmap(blob,0,y,w,h,{imageOrientation:'flipY'});const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.needsUpdate=true;return t}
+async function cropHeights(blob,[y,w,h]){const ib=await createImageBitmap(blob,0,y,w,h,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+ const oc=new OffscreenCanvas(w,h),cx=oc.getContext('2d',{willReadFrequently:true});cx.drawImage(ib,0,0);const px=cx.getImageData(0,0,w,h).data;
+ const d=new Int16Array(w*h);for(let i=0;i<d.length;i++)d[i]=px[i*4]*256+px[i*4+1]-1000;return {d,w,h}}
 async function loadLayer(pre,key,id,offset){const P0=HDX[key][id];
- const [t,buf]=await Promise.all([texFrom(`hd/${pre}_${id}.jpg`),fetch(`hd/${pre}_${id}_h.png`).then(r=>r.arrayBuffer())]);const G=await heightsFrom(buf);
+ const [jb,hb]=await pack(id),L=HDX.pack[id][pre];const [t,G]=await Promise.all([cropTex(jb,L.t),cropHeights(hb,L.h)]);
  const PG={...G,s:P0.w/(G.w-1),ox:P0.x,oy:P0.y};const mat=patchMat(t);mat.polygonOffsetFactor=-offset;mat.polygonOffsetUnits=-offset*2;
  const mesh=gridMesh(PG,0,0,PG.w-1,PG.h-1,mat);mesh.renderOrder=offset;return {G:PG,mesh,P0}}
 async function openPatch(h){const pk=h.of||h.id;if(!HDX||patchFor===pk)return;const L=[];if(HDX.wide&&HDX.wide[pk])L.push(['w','wide',2]);if(HDX.ortho&&HDX.ortho[pk])L.push(['o','ortho',4]);
@@ -622,7 +629,7 @@ const thumb=h=>{const p=(PH[h.of||h.id]||[])[0];return p?'ph/t/'+p.f:null};
 function cover(c){const hs=MAIN().filter(h=>h.r===c.k&&(PH[h.id]||[]).length).sort((a,b)=>PH[b.id].length-PH[a.id].length||b.gain-a.gain);return hs[0]?thumb(hs[0]):null}
 const filtering=()=>query||filter!=='all'||dfl!=='all';
 function card(h){const t=T[lang],c=regOf(h.r),im=thumb(h),nv=grp(h).length;
- return `<button class="rc" data-id="${h.id}" style="--c:${c.c}"><span class="th">${im?`<img src="${im}" alt="" loading="lazy">`:svg(h.ic)}</span><span>${zone==='all'?`<span class="cmn">${esc(c.n[lang])}</span>`:''}<h4>${esc(h.name)}</h4><span class="mm"><span>${fmtKm(h.km)}</span><span>${fmtM(h.gain)}</span><span>${esc(h.time)}</span><span>${bars(h.diff)}${t.diffs[h.diff]}</span></span>${nv>1?`<span class="vv">↟ ${t.access(nv)}</span>`:''}</span></button>`}
+ return `<button class="rc" data-id="${h.id}" style="--c:${c.c}"><span class="th">${im?`<img src="${im}" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('/t/','/')">`:svg(h.ic)}</span><span>${zone==='all'?`<span class="cmn">${esc(c.n[lang])}</span>`:''}<h4>${esc(h.name)}</h4><span class="mm"><span>${fmtKm(h.km)}</span><span>${fmtM(h.gain)}</span><span>${esc(h.time)}</span><span>${bars(h.diff)}${t.diffs[h.diff]}</span></span>${nv>1?`<span class="vv">↟ ${t.access(nv)}</span>`:''}</span></button>`}
 function filters(){const t=T[lang];return `<input id="q" type="search" placeholder="${t.search}" value="${esc(query)}" autocomplete="off" aria-label="${t.search}">`+
  `<div class="chips" role="group">${['all','summit','coast','family'].map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${t[f]}</button>`).join('')}</div>`+
  `<div class="chips dchips" role="group" aria-label="${t.diffl}"><span class="clab">${t.diffl}</span>${['all',1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${String(d)===String(dfl)}">${d==='all'?t.alld:`${bars(d)}${t.diffs[d]}`}</button>`).join('')}</div>`}
@@ -635,7 +642,7 @@ function renderList(){
  else{h+=`<div class="seg" role="group" aria-label="${t.prov}">${[['all',t.allprov],...PV].map(([k,n])=>`<button data-p="${k}" aria-pressed="${prov===k}">${n}</button>`).join('')}</div></section><div class="pad">`+
   PV.filter(([k])=>prov==='all'||prov===k).map(([k,n])=>{const cnt=c=>all.filter(h=>h.r===c.k).length;const cs=COM.filter(c=>c.p===k).sort((a,b)=>cnt(b)-cnt(a));const sz=sizes(cs.length);
    return `<div class="ph"><h3>${n}</h3><small>${t.ncomr(cs.length,cs.reduce((a,c)=>a+cnt(c),0))}</small></div><div class="bento">${cs.map((c,i)=>{const im=cover(c);
-    return `<button class="cc ${sz[i]}" data-c="${c.k}" style="--c:${c.c}">${im?`<img src="${im}" alt="" loading="lazy">`:''}<span class="cd"></span><span class="cn">${esc(c.n[lang])}</span><span class="cm">${t.routes(cnt(c))}</span></button>`}).join('')}</div>`}).join('')+'</div>'}
+    return `<button class="cc ${sz[i]}" data-c="${c.k}" style="--c:${c.c}">${im?`<img src="${im}" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('/t/','/')">`:''}<span class="cd"></span><span class="cn">${esc(c.n[lang])}</span><span class="cm">${t.routes(cnt(c))}</span></button>`}).join('')}</div>`}).join('')+'</div>'}
  $('list').innerHTML=h+`<p class="foot pad">${esc(t.foot)}</p>`;wire()}
 function renderCom(c){const t=T[lang],hs=MAIN().filter(h=>h.r===c.k),vis=hs.filter(shown),im=cover(c),pn=pname(c.p);
  $('list').innerHTML=`<header class="chero" style="--c:${c.c}">${im?`<img src="${im.replace('ph/t/','ph/')}" alt="">`:''}<div class="ov"><p class="kick">${pn} · ${t.routes(hs.length)}</p><h2 class="big">${esc(c.n[lang])}</h2></div></header>
@@ -674,7 +681,7 @@ function profile(c,h){
 function renderDetail(h){
  const t=T[lang],r=regOf(h.r),g=grp(h),pid=h.of||h.id;
  const ph=PH[pid]||[];$('d').className=ph.length?'':'nohero';
- $('d').innerHTML=`${ph.length?`<figure class="hero"><img id="heroimg" src="ph/${esc(ph[0].f)}" alt="${esc(ph[0].alt||h.name)}" onerror="this.parentNode.remove()"><figcaption id="herocap"></figcaption></figure>${ph.length>1?`<div class="thumbs">${ph.map((p,i)=>`<button data-i="${i}" aria-label="${esc(p.alt||h.name)}"${i?'':' aria-pressed="true"'}><img src="ph/t/${esc(p.f)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}`:''}<div class="pad">
+ $('d').innerHTML=`${ph.length?`<figure class="hero"><img id="heroimg" src="ph/${esc(ph[0].f)}" alt="${esc(ph[0].alt||h.name)}" onerror="this.parentNode.remove()"><figcaption id="herocap"></figcaption></figure>${ph.length>1?`<div class="thumbs">${ph.map((p,i)=>`<button data-i="${i}" aria-label="${esc(p.alt||h.name)}"${i?'':' aria-pressed="true"'}><img src="ph/t/${esc(p.f)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('/t/','/')"></button>`).join('')}</div>`:''}`:''}<div class="pad">
  <div class="head"><p class="kick"><a href="#c-${r.k}">${esc(r.n[lang])}</a> · ${pname(r.p)}</p><h2 class="big">${esc(h.name)}</h2></div><p class="lead">${esc(h.lead[lang])}</p>
  ${g.length>1?`<div class="vt"><h4>${t.ways(g.length)}</h4><div class="vtabs">${g.map((x,i)=>`<button data-v="${x.id}" aria-pressed="${x===h}"><b><i style="background:${GC[i]}"></i>${esc(lab(x))}</b><span>${fmtKm(x.km)} · ${fmtM(x.gain)} · ${t.diffs[x.diff]}</span></button>`).join('')}</div></div>`:''}
  <div class="stats">
