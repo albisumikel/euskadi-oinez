@@ -1,0 +1,99 @@
+# Prepara las rutas nuevas, construye la web y, solo en main, la publica en GitHub Pages.
+# Las ortofotos de detalle viven en la rama "assets" (sin historial pesado en main).
+# En cualquier otra rama hace lo mismo sin publicar, y guarda sus imágenes en assets-<rama>.
+name: Web
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['README.md', 'data/LEEME.md', '.github/ISSUE_TEMPLATE/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.guardar.outputs.sha }}
+      assets: ${{ steps.ramas.outputs.assets }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ramas
+        name: Rama de imágenes
+        run: |
+          if [ "$GITHUB_REF_NAME" = main ]; then A=assets; else A="assets-$(echo "$GITHUB_REF_NAME" | tr '/' '-')"; fi
+          echo "assets=$A" >> "$GITHUB_OUTPUT"
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          if git ls-remote --exit-code --heads origin "$A" >/dev/null; then B="$A"; else B=assets; fi
+          git clone --quiet --depth=1 --branch "$B" --single-branch "$URL" assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comprobar datos
+        run: python tools/build.py --check
+      - name: Preparar rutas nuevas
+        run: |
+          pip install --quiet numpy opencv-python-headless tifffile
+          python tools/nueva_ruta.py --hd assets/hd --report informe.txt || echo "FALLO=1" >> "$GITHUB_ENV"
+      - id: guardar
+        name: Guardar resultados
+        env:
+          ASSETS: ${{ steps.ramas.outputs.assets }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cd assets
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A && git commit --quiet -m "Ortofotos de detalle (${GITHUB_SHA::7})" && git push --quiet origin "HEAD:$ASSETS"
+          fi
+          cd ..
+          if grep -q '^## ' informe.txt 2>/dev/null; then cp informe.txt data/informe.txt; fi
+          git add data web
+          if [ -n "$(git status --porcelain data web)" ]; then
+            git commit --quiet -m "Rutas preparadas automáticamente [skip ci]" && git push --quiet origin "HEAD:$GITHUB_REF_NAME"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          { echo '```'; cat informe.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$FALLO" ]; then echo "::error::Alguna ruta no se pudo preparar: mira data/informe.txt"; exit 1; fi
+
+  construir:
+    needs: preparar
+    if: ${{ !cancelled() && needs.preparar.outputs.sha != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.preparar.outputs.sha }}
+      - name: Imágenes de detalle
+        run: git clone --quiet --depth=1 --branch "${{ needs.preparar.outputs.assets }}" --single-branch "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Construir
+        run: python tools/build.py --out dist --hd assets/hd
+      - name: Comprobar la web construida
+        run: python tools/test_web.py dist
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publicar:
+    needs: construir
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

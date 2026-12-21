@@ -1,0 +1,38 @@
+name: Ruta recomendada
+description: Una ruta de un día para añadir a Euskadi oinez (por ejemplo, una que llegó a rutas@euskadioinez.com)
+title: "Ruta: "
+labels: ["ruta nueva"]
+body:
+  - type: input
+    id: nombre
+    attributes: {label: Nombre de la ruta o cima}
+    validations: {required: true}
+  - type: input
+    id: comarca
+    attributes: {label: Comarca}
+  - type: input
+    id: salida
+    attributes: {label: Punto de salida}
+    validations: {required: true}
+  - type: input
+    id: track
+    attributes: {label: Enlace al track (Wikiloc, GPX…)}
+  - type: textarea
+    id: porque
+    attributes: {label: Por qué merece la pena}
+  - type: input
+    id: fecha
+    attributes: {label: Fecha en que se recorrió, placeholder: AAAA-MM-DD}
+    validations: {required: true}
+  - type: checkboxes
+    id: verificada
+    attributes:
+      label: Verificación
+      options:
+        - label: Quien la recomienda la ha recorrido hace poco y el camino está abierto, señalizado o fácil de seguir, sin tramos cortados ni peligrosos.
+          required: true
+  - type: dropdown
+    id: estado
+    attributes:
+      label: Estado
+      options: [Pendiente, En preparación, Publicada, Descartada]

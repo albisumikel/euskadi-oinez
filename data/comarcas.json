@@ -1,0 +1,279 @@
+[
+ {
+  "k": "bilbao",
+  "i": 1,
+  "p": "bi",
+  "c": "#c0533a",
+  "n": {"es": "Gran Bilbao", "eu": "Bilbo Handia", "en": "Greater Bilbao"},
+  "d": {
+   "es": "Los montes que rodean la ría, a un paso de la ciudad y con vistas sobre ella.",
+   "eu": "Itsasadarra inguratzen duten mendiak, hiritik gertu eta haren gainean begira.",
+   "en": "The hills around the estuary, close to the city and looking down on it."
+  },
+  "ll": [43.2742,-2.943]
+ },
+ {
+  "k": "mungialdea",
+  "i": 2,
+  "p": "bi",
+  "c": "#2f7fb8",
+  "n": {"es": "Mungialdea", "eu": "Mungialdea", "en": "Mungia area"},
+  "d": {
+   "es": "Costa de Bakio, Gorliz y Armintza, y los montes que la separan del interior.",
+   "eu": "Bakio, Gorliz eta Armintzako kostaldea, eta barnealdetik bereizten duten mendiak.",
+   "en": "The coast at Bakio, Gorliz and Armintza, and the hills behind it."
+  },
+  "ll": [43.3781,-2.8523]
+ },
+ {
+  "k": "busturialdea",
+  "i": 3,
+  "p": "bi",
+  "c": "#1f8a8a",
+  "n": {
+   "es": "Busturialdea-Urdaibai",
+   "eu": "Busturialdea-Urdaibai",
+   "en": "Busturialdea-Urdaibai"
+  },
+  "d": {
+   "es": "La reserva de Urdaibai: ría, encinares, acantilados y la costa de Bermeo.",
+   "eu": "Urdaibaiko biosfera-erreserba: itsasadarra, artadiak, itsaslabarrak eta Bermeoko kostaldea.",
+   "en": "The Urdaibai reserve: estuary, holm-oak woods, cliffs and the coast at Bermeo."
+  },
+  "ll": [43.3282,-2.6656]
+ },
+ {
+  "k": "leaartibai",
+  "i": 4,
+  "p": "bi",
+  "c": "#3b6fa0",
+  "n": {"es": "Lea-Artibai", "eu": "Lea-Artibai", "en": "Lea-Artibai"},
+  "d": {
+   "es": "Los valles del Lea y el Artibai, entre Lekeitio, Ondarroa y Markina.",
+   "eu": "Lea eta Artibai ibaien haranak, Lekeitio, Ondarroa eta Markina artean.",
+   "en": "The Lea and Artibai valleys, between Lekeitio, Ondarroa and Markina."
+  },
+  "ll": [43.2802,-2.509]
+ },
+ {
+  "k": "durangaldea",
+  "i": 5,
+  "p": "bi",
+  "c": "#7a4fa0",
+  "n": {"es": "Duranguesado", "eu": "Durangaldea", "en": "Durango area"},
+  "d": {
+   "es": "Las crestas calizas de Urkiola y los montes que rodean Durango.",
+   "eu": "Urkiolako kareharrizko gailurrak eta Durango inguratzen duten mendiak.",
+   "en": "The limestone ridges of Urkiola and the hills around Durango."
+  },
+  "ll": [43.1521,-2.5969]
+ },
+ {
+  "k": "arratia",
+  "i": 6,
+  "p": "bi",
+  "c": "#4e7d3a",
+  "n": {"es": "Arratia-Nervión", "eu": "Arratia-Nerbioi", "en": "Arratia-Nervión"},
+  "d": {
+   "es": "La vertiente norte del Gorbeia, Itxina y la sierra que cierra Orduña.",
+   "eu": "Gorbeiaren iparraldeko magala, Itxina eta Urduña ixten duen mendilerroa.",
+   "en": "The north side of Gorbeia, Itxina and the ridge above Orduña."
+  },
+  "ll": [43.116,-2.7946]
+ },
+ {
+  "k": "enkarterri",
+  "i": 7,
+  "p": "bi",
+  "c": "#8a6a2f",
+  "n": {"es": "Encartaciones", "eu": "Enkarterri", "en": "Enkarterri"},
+  "d": {
+   "es": "El extremo occidental de Bizkaia: valles verdes, Armañón y montes hacia Cantabria.",
+   "eu": "Bizkaiko mendebaldeko muturra: haran berdeak, Armañon eta Kantabriarako mendiak.",
+   "en": "The far west of Bizkaia: green valleys, Armañón and hills towards Cantabria."
+  },
+  "ll": [43.2362,-3.1572]
+ },
+ {
+  "k": "donostialdea",
+  "i": 8,
+  "p": "gi",
+  "c": "#d07a2a",
+  "n": {"es": "Donostialdea", "eu": "Donostialdea", "en": "San Sebastián area"},
+  "d": {
+   "es": "Los montes que rodean Donostia, de Jaizkibel a Mendizorrotz y el Adarra.",
+   "eu": "Donostia inguratzen duten mendiak, Jaizkibeletik Mendizorrotzera eta Adarrara.",
+   "en": "The hills around San Sebastián, from Jaizkibel to Mendizorrotz and Adarra."
+  },
+  "ll": [43.2562,-1.9762]
+ },
+ {
+  "k": "bidasoa",
+  "i": 9,
+  "p": "gi",
+  "c": "#b04a6a",
+  "n": {"es": "Bidasoa", "eu": "Bidasoa", "en": "Bidasoa"},
+  "d": {
+   "es": "Irun y Hondarribia, entre la bahía de Txingudi y las Peñas de Aia.",
+   "eu": "Irun eta Hondarribia, Txingudiko badiaren eta Aiako Harriaren artean.",
+   "en": "Irun and Hondarribia, between Txingudi bay and the Peñas de Aia."
+  },
+  "ll": [43.3362,-1.8141]
+ },
+ {
+  "k": "urolakosta",
+  "i": 10,
+  "p": "gi",
+  "c": "#2a9a8a",
+  "n": {"es": "Urola Costa", "eu": "Urola Kosta", "en": "Urola Coast"},
+  "d": {
+   "es": "La costa del flysch entre Zarautz y Zumaia, y los montes de Azpeitia.",
+   "eu": "Flyscharen kostaldea Zarautz eta Zumaia artean, eta Azpeitiko mendiak.",
+   "en": "The flysch coast between Zarautz and Zumaia, and the hills of Azpeitia."
+  },
+  "ll": [43.1701,-2.2536]
+ },
+ {
+  "k": "debabarrena",
+  "i": 11,
+  "p": "gi",
+  "c": "#5a7ab0",
+  "n": {"es": "Bajo Deba", "eu": "Debabarrena", "en": "Lower Deba"},
+  "d": {
+   "es": "De Mutriku y Deba al interior de Eibar, Elgoibar y Soraluze.",
+   "eu": "Mutriku eta Debatik Eibar, Elgoibar eta Soraluzeko barnealdera.",
+   "en": "From Mutriku and Deba inland to Eibar, Elgoibar and Soraluze."
+  },
+  "ll": [43.2602,-2.3634]
+ },
+ {
+  "k": "debagoiena",
+  "i": 12,
+  "p": "gi",
+  "c": "#9a5a3a",
+  "n": {"es": "Alto Deba", "eu": "Debagoiena", "en": "Upper Deba"},
+  "d": {
+   "es": "Arantzazu, Oñati y Arrasate, a los pies de Aizkorri y Udalatx.",
+   "eu": "Arantzazu, Oñati eta Arrasate, Aizkorri eta Udalatxen oinetan.",
+   "en": "Arantzazu, Oñati and Arrasate, below Aizkorri and Udalatx."
+  },
+  "ll": [43.0237,-2.4458]
+ },
+ {
+  "k": "goierri",
+  "i": 13,
+  "p": "gi",
+  "c": "#6a8a3a",
+  "n": {"es": "Goierri", "eu": "Goierri", "en": "Goierri"},
+  "d": {
+   "es": "La parte alta de Gipuzkoa, entre Aizkorri, Aralar y Murumendi.",
+   "eu": "Gipuzkoako goialdea, Aizkorri, Aralar eta Murumendi artean.",
+   "en": "The upland heart of Gipuzkoa, between Aizkorri, Aralar and Murumendi."
+  },
+  "ll": [43.0237,-2.2453]
+ },
+ {
+  "k": "tolosaldea",
+  "i": 14,
+  "p": "gi",
+  "c": "#a07a2a",
+  "n": {"es": "Tolosaldea", "eu": "Tolosaldea", "en": "Tolosaldea"},
+  "d": {
+   "es": "Tolosa y los valles que suben hacia la sierra de Aralar.",
+   "eu": "Tolosa eta Aralar mendilerrora igotzen diren haranak.",
+   "en": "Tolosa and the valleys that climb towards the Aralar range."
+  },
+  "ll": [43.1321,-2.0613]
+ },
+ {
+  "k": "ayala",
+  "i": 15,
+  "p": "ar",
+  "c": "#5a8a6a",
+  "n": {"es": "Ayala", "eu": "Aiaraldea", "en": "Ayala"},
+  "d": {
+   "es": "El norte de Araba: Laudio, Amurrio y Artziniega, bajo la Sierra Salvada.",
+   "eu": "Arabako iparraldea: Laudio, Amurrio eta Artziniega, Gibijo mendilerroaren azpian.",
+   "en": "Northern Álava: Laudio, Amurrio and Artziniega, below the Sierra Salvada."
+  },
+  "ll": [43.098,-3.0528]
+ },
+ {
+  "k": "gorbeialdea",
+  "i": 16,
+  "p": "ar",
+  "c": "#3a7a5a",
+  "n": {"es": "Estribaciones del Gorbea", "eu": "Gorbeialdea", "en": "Gorbeia foothills"},
+  "d": {
+   "es": "La cara alavesa del Gorbeia, sus hayedos y los embalses de Zadorra.",
+   "eu": "Gorbeiaren Arabako aldea, bere pagadiak eta Zadorrako urtegiak.",
+   "en": "The Álava side of Gorbeia, its beech woods and the Zadorra reservoirs."
+  },
+  "ll": [42.9775,-2.8331]
+ },
+ {
+  "k": "llanada",
+  "i": 17,
+  "p": "ar",
+  "c": "#b08a3a",
+  "n": {"es": "Llanada Alavesa", "eu": "Arabako Lautada", "en": "Álava Plains"},
+  "d": {
+   "es": "La llanada al este de Gasteiz, cerrada al norte por Aratz y Elgea y al sur por Entzia.",
+   "eu": "Gasteiz ekialdeko lautada, iparraldean Aratzek eta Elgeak eta hegoaldean Entziak itxia.",
+   "en": "The plain east of Vitoria, closed by Aratz and Elgea to the north and Entzia to the south."
+  },
+  "ll": [42.879,-2.4458]
+ },
+ {
+  "k": "vitoria",
+  "i": 18,
+  "p": "ar",
+  "c": "#8a5a7a",
+  "n": {"es": "Vitoria-Gasteiz", "eu": "Gasteiz", "en": "Vitoria-Gasteiz"},
+  "d": {
+   "es": "El anillo verde y los Montes de Vitoria, al alcance de la ciudad.",
+   "eu": "Eraztun berdea eta Gasteizko Mendiak, hiritik eskura.",
+   "en": "The green belt and the Montes de Vitoria, within reach of the city."
+  },
+  "ll": [42.8367,-2.693]
+ },
+ {
+  "k": "anana",
+  "i": 19,
+  "p": "ar",
+  "c": "#a06a4a",
+  "n": {"es": "Añana", "eu": "Añana", "en": "Añana"},
+  "d": {
+   "es": "Valderejo, las salinas de Añana y las sierras del oeste de Araba.",
+   "eu": "Valderejo, Añanako gatzagak eta Arabako mendebaldeko mendilerroak.",
+   "en": "Valderejo, the Añana salt valley and the ranges of western Álava."
+  },
+  "ll": [42.8307,-2.9869]
+ },
+ {
+  "k": "montana",
+  "i": 20,
+  "p": "ar",
+  "c": "#6a6aa0",
+  "n": {"es": "Montaña Alavesa", "eu": "Arabako Mendialdea", "en": "Álava Highlands"},
+  "d": {
+   "es": "Izki, los montes de Iturrieta y la vertiente norte de la sierra de Cantabria.",
+   "eu": "Izki, Iturrietako mendiak eta Kantauri mendilerroaren iparraldeko magala.",
+   "en": "Izki, the Iturrieta hills and the north side of the Sierra de Cantabria."
+  },
+  "ll": [42.7278,-2.4129]
+ },
+ {
+  "k": "rioja",
+  "i": 21,
+  "p": "ar",
+  "c": "#9a3a4a",
+  "n": {"es": "Rioja Alavesa", "eu": "Arabako Errioxa", "en": "Rioja Alavesa"},
+  "d": {
+   "es": "Viñedos y pueblos amurallados bajo la sierra de Cantabria.",
+   "eu": "Mahastiak eta herri harresituak Kantauri mendilerroaren azpian.",
+   "en": "Vineyards and walled villages below the Sierra de Cantabria."
+  },
+  "ll": [42.548,-2.5722]
+ }
+]

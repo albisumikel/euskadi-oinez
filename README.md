@@ -1,36 +1,46 @@
 # Euskadi oinez
 
-Mapa 3D de 60 rutas de senderismo de un día por Euskadi (Bizkaia, Gipuzkoa y Araba), en castellano, euskera e inglés.
+Rutas de senderismo de un día por Euskadi sobre un mapa 3D: https://euskadioinez.com
 
-## Estructura
+## Cómo está organizado
 
-- `site/` es la web tal cual se sirve: un solo `index.html` con el código, más los datos y las imágenes. No necesita compilarse.
-  - `routes.json`: trazado de cada ruta (lon, lat, altitud).
-  - `relief.jpg`, `height.png`, `meta.json`: relieve general.
-  - `hd/`: relieve en alta y, por ruta, ortofoto y modelo de 5 m (`o_` detalle, `w_` entorno).
-  - `ph/`: fotos de Wikimedia Commons; `ph/index.json` guarda autor y licencia de cada una.
-  - `wl.json`: tracks de Wikiloc enlazados a cada ruta.
-  - `prov.png`: máscara de provincias para resaltarlas en el mapa.
-  - `vendor/`: three.js.
-- `tools/`: scripts de Python con los que se generaron los datos (relieve, parches, enrutado por senderos señalizados, fotos).
+```
+data/          las rutas (una por archivo), las comarcas y las líneas del mapa  → ver data/LEEME.md
+web/           la página: index.html (plantilla), app.js, app.css, fotos, relieve general, fuentes, three.js
+tools/         build.py construye la web · nueva_ruta.py prepara rutas nuevas · test_web.py comprueba la web construida
+.github/       la acción que lo hace todo y la plantilla para recomendaciones
+```
+
+Las ortofotos y el relieve de detalle de cada ruta (unos 3 MB por ruta) no están en esta rama: viven en la rama **`assets`**, para que el historial de `main` no crezca con cada imagen. La acción las junta al publicar.
 
 ## Publicar
 
-La web se publica en GitHub Pages con `.github/workflows/pages.yml`: cada `git push` a `main` sube la carpeta `site/`. GitHub Pages no depende de Cloudflare, así que no le afectan los bloqueos de LaLiga en días de partido.
+Todo cambio que llega a `main` pasa por la acción **Web**:
 
-## Probar en local
+1. comprueba los datos (`tools/build.py --check`); si hay un error, no publica nada y la web sigue como estaba;
+2. prepara las rutas nuevas (`tools/nueva_ruta.py`) y guarda el resultado en `main` y en `assets`;
+3. construye la web con una página por ruta y por comarca, `sitemap.xml` y `robots.txt`;
+4. comprueba la web construida (`tools/test_web.py`): páginas, fotos, ortofotos y sintaxis;
+5. la publica en GitHub Pages.
+
+En cualquier otra rama hace los pasos 1 a 4 sin publicar. Sirve para probar cambios grandes: crea una rama, súbela y mira si la acción sale en verde.
+
+## Probar en tu ordenador
 
 ```
-cd site
-python3 -m http.server 8000
+git clone --depth=1 --branch assets https://github.com/albisumikel/euskadi-oinez ../assets
+python3 tools/build.py --out dist --hd ../assets/hd
+python3 tools/test_web.py dist
+python3 -m http.server 8000 --directory dist
 ```
 
-y abrir http://localhost:8000
+y abre http://localhost:8000.
 
-## Fuentes y licencias
+## Datos y licencias
 
-- Ortofoto PNOA y MDT05: © Instituto Geográfico Nacional (CC BY 4.0).
-- Senderos y caminos: © colaboradores de OpenStreetMap (ODbL). Enrutado con BRouter.
-- Relieve general: Mapzen / AWS Terrain Tiles.
-- Fotos: Wikimedia Commons, con autor y licencia en cada una.
-- Tracks y valoraciones enlazados: Wikiloc (solo enlaces).
+- Relieve y ortofotos: © Instituto Geográfico Nacional (PNOA, MDT05/MDT25), CC BY 4.0.
+- Caminos y senderos: © colaboradores de OpenStreetMap, ODbL. Trazados calculados con BRouter.
+- Tiempos en coche: OSRM sobre OpenStreetMap.
+- Fotos: Wikimedia Commons; cada una con su autor y licencia en la propia ficha.
+- Fuentes tipográficas: Fraunces y Manrope (SIL Open Font License), servidas desde la propia web.
+- Contorno de provincias para el relieve: es-atlas (MIT).

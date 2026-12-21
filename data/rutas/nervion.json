@@ -1,0 +1,127 @@
+{
+ "id": "nervion",
+ "r": "ayala",
+ "name": "Salto del Nervión",
+ "ic": "falls",
+ "tags": ["family"],
+ "type": "loop",
+ "top": "≈ 850 m",
+ "ll": [42.93892,-2.98093],
+ "start": "Monte Santiago (Berberana)",
+ "gq": "Casa del Parque Monte Santiago",
+ "months": [2,2,2,2,2,1,1,1,1,1,2,2],
+ "lead": {
+  "es": "Circular por Monte Santiago hasta el mirador sobre el salto del Nervión, una caída de más de 200 m.",
+  "eu": "Santiago mendian barrena Nerbioiko ur-jauziaren gaineko begiratokiraino: 200 metro baino gehiagoko jauzia.",
+  "en": "A loop on Monte Santiago to the viewpoint over the Nervión falls, a drop of more than 200 m."
+ },
+ "note": {
+  "es": "El salto solo lleva agua tras lluvias o deshielo; en verano suele estar seco.",
+  "eu": "Ur-jauziak euriteen edo elur-urtzearen ondoren baino ez du urik; udan lehor egon ohi da.",
+  "en": "The falls only run after rain or snowmelt; in summer they are usually dry."
+ },
+ "refs": ["GR 12","GR 282","PR-BU 41","PR-BU 42","PRC-BU 43"],
+ "src": [
+  ["Komoot","https://www.komoot.com/smarttour/e1497794493/salto-del-rio-nervion-monte-santiago-natural-monument"],
+  ["Euskadi.eus","https://www.euskadi.eus/contenidos/informacion/2021_senderos_araba/es_def/adjuntos/24_Cascada_del_rio_Nervion.pdf"]
+ ],
+ "km": 9.2,
+ "gain": 230,
+ "time": "≈ 2 h 45",
+ "diff": 1,
+ "drv": [70,130,75],
+ "status": {"level": "oficial", "share": 1.0},
+ "way": [["Salto del Nervión",42.93897,-2.9813]],
+ "photos": [
+  {
+   "f": "nervion.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Salto_del_Nervion_0001.jpg",
+   "art": "Dieglop",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Salto del Nervion 0001"
+  },
+  {
+   "f": "nervion_1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Salto_del_R%C3%ADo_Nervi%C3%B3n.jpg",
+   "art": "Hibiscus7",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Salto del Río Nervión"
+  }
+ ],
+ "wikiloc": [
+  {
+   "u": "/rutas-senderismo/berberana-burgos-monte-santiago-y-salto-del-nervion-90443888",
+   "n": "Berberana (Burgos): monte Santiago y Salto del Nervión",
+   "km": 8.9,
+   "up": 203,
+   "r": 5.0,
+   "nr": 4,
+   "tr": 89
+  },
+  {
+   "u": "/rutas-senderismo/el-salto-del-nervion-monte-santiago-senda-del-cortado-lobera-cueva-de-los-paules-monumento-nat-fuen-165475531",
+   "n": "EL SALTO DEL NERVIÓN-MONTE SANTIAGO-SENDA DEL CORTADO-LOBERA…",
+   "km": 7.7,
+   "up": 202,
+   "r": 5.0,
+   "nr": 3,
+   "tr": 91
+  },
+  {
+   "u": "/rutas-senderismo/senda-del-pastoreo-mirador-esquina-ruben-el-castillete-mirador-salto-del-nervion-cueva-de-las-paule-12835115",
+   "n": "Senda del Pastoreo-Mirador Esquina Rubén-El Castillete-Mirad…",
+   "km": 8.2,
+   "up": 294,
+   "r": 4.0,
+   "nr": 4,
+   "tr": 86
+  }
+ ],
+ "track": [
+  [-3.00077,42.94108,840],
+  [-3.00054,42.94112,834],
+  [-3.00053,42.94103,833],
+  [-3.00036,42.9411,833],
+  [-3.00026,42.94104,833],
+  [-3.0003,42.94095,835],
+  [-3.00018,42.94104,832],
+  [-2.99979,42.94108,839],
+  [-2.99897,42.94034,838],
+  [-2.99855,42.94005,837],
+  [-2.99692,42.93976,841],
+  [-2.9927,42.93874,833],
+  [-2.99013,42.93846,828],
+  [-2.98813,42.93856,829],
+  [-2.98676,42.93798,832],
+  [-2.98439,42.93665,827],
+  [-2.9841,42.9367,826],
+  [-2.98343,42.93718,824],
+  [-2.98271,42.93841,824],
+  [-2.98237,42.93884,825],
+  [-2.98184,42.93932,825],
+  [-2.98152,42.93899,814],
+  [-2.98093,42.93892,650],
+  [-2.98152,42.93899,814],
+  [-2.98184,42.93932,825],
+  [-2.98237,42.93884,825],
+  [-2.98271,42.93841,824],
+  [-2.98343,42.93718,824],
+  [-2.9841,42.9367,826],
+  [-2.98439,42.93665,827],
+  [-2.98676,42.93798,832],
+  [-2.98813,42.93856,829],
+  [-2.99013,42.93846,828],
+  [-2.9927,42.93874,833],
+  [-2.99692,42.93976,841],
+  [-2.99855,42.94005,837],
+  [-2.99897,42.94034,838],
+  [-2.99979,42.94108,839],
+  [-3.00018,42.94104,832],
+  [-3.0003,42.94095,835],
+  [-3.00026,42.94104,833],
+  [-3.00036,42.9411,833],
+  [-3.00053,42.94103,833],
+  [-3.00054,42.94112,834],
+  [-3.00077,42.94108,840]
+ ]
+}

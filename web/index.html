@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es"<!--HTMLATTR-->>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--HEAD-->
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div id="stage">
+ <canvas id="map" aria-label="Mapa 3D"></canvas>
+ <svg id="rt" aria-hidden="true"></svg>
+ <div id="pload" hidden></div>
+ <div id="labels"><div id="mk-s" class="lbl mk" hidden></div><div id="wps"></div><div id="mk-e" class="lbl mk" hidden></div></div>
+</div>
+
+<header id="brand" role="link" tabindex="0">
+ <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 20 9 8l4 6 3-4 6 10z"/></svg><span data-t="title">Euskadi oinez</span></h1>
+ <p data-t="sub"></p>
+</header>
+<div id="ctl">
+ <button id="zout" aria-label="−">−</button><button id="zin" aria-label="+">+</button>
+ <button id="home" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></button>
+ <button id="compass" aria-label="N"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 15 12H9z" fill="#c8102e"/><path d="M12 22 9 12h6z" fill="#8a8172"/></svg></button>
+</div>
+<div id="help" role="note">
+ <div class="hh"><b data-t="helpt"></b><button id="helpx" aria-label="×">×</button></div>
+ <div class="hi"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v7M6 10h12" stroke="currentColor" stroke-width="1.6"/><path d="M6.8 9.2V9a5.2 5.2 0 0 1 5.2-5.2v6.4H6.8z" fill="var(--accent)"/></svg><span class="ms" data-t="h_move"></span><span class="ts" data-t="h_move_t"></span></div>
+ <div class="hi"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10.8" y="5.5" width="2.4" height="5" rx="1.2" fill="var(--accent)"/><path d="M20.5 6.5l1.5 2-1.5 2M20.5 13.5l1.5 2-1.5 2" fill="none" stroke="var(--accent)" stroke-width="1.4"/></svg><span class="ms" data-t="h_zoom"></span><span class="ts" data-t="h_zoom_t"></span></div>
+ <div class="hi"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v7M6 10h12" stroke="currentColor" stroke-width="1.6"/><path d="M17.2 9.2V9A5.2 5.2 0 0 0 12 3.8v6.4h5.2z" fill="var(--accent)"/><path d="M2 15a5 5 0 0 0 4 4" fill="none" stroke="var(--accent)" stroke-width="1.4"/><path d="M5 20.5l1.2-1.6-1.9-.6" fill="none" stroke="var(--accent)" stroke-width="1.4"/></svg><span class="ms" data-t="h_rot"></span><span class="ts" data-t="h_rot_t"></span></div>
+</div>
+<button id="helpbtn" aria-label="?" hidden>?</button>
+<div id="credit">© IGN (CC BY 4.0) · © OpenStreetMap</div>
+<div id="load"><div><span data-t="loading"></span><i><b id="bar"></b></i></div></div>
+
+<aside id="panel" aria-label="Rutas"><button id="grab" aria-label="Panel" aria-expanded="true"><i></i></button><button id="peek"><b id="peekt"></b><span id="peeks"></span></button>
+ <div id="ptop"><button id="back" class="glass"></button><span class="sp"></span>
+  <button id="theme" class="glass" aria-label="Tema"></button><div id="langs" class="glass" role="group" aria-label="Idioma"><button data-l="es">ES</button><button data-l="eu">EU</button><button data-l="en">EN</button></div></div>
+ <div id="scroll"><div id="list"><!--LIST--></div><div id="d" hidden></div></div>
+</aside>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script src="data.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
