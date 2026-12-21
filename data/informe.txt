@@ -1,0 +1,24 @@
+1 rutas pendientes
+## prueba-kripan
+   trazado (brouter): 7.3 km, +510 m, ≈ 3 h, dificultad 2, cima 1.163 m
+   AVISO: cerca del objetivo hay un punto a 1189 m y la ruta solo llega a 1163 m: revisa el último punto
+   señalización: 62% sobre senderos marcados ['PR-A 85'] -> calculada
+   en coche: Bilbao 100 min, Donostia 125 min, Vitoria 55 min
+   ortofoto de detalle: 2048x4352 px, 1.9 MB
+   16 fotos candidatas en Commons: elige las buenas en input.photos_pick (números desde 0)
+     0: File:Angostina, rótulo de entrada a la localidad.jpg · https://commons.wikimedia.org/wiki/File:Angostina,_r%C3%B3tulo_de_entrada_a_la_localidad.jpg
+     1: File:Atril edo Kantorea, Okongo Andra Marin.jpg · https://commons.wikimedia.org/wiki/File:Atril_edo_Kantorea,_Okongo_Andra_Marin.jpg
+     2: File:Bernedo - Bernedo - Tagzania - 1786371976693.jpg · https://commons.wikimedia.org/wiki/File:Bernedo_-_Bernedo_-_Tagzania_-_1786371976693.jpg
+     3: File:Bolera, Ermita de Nuestra Señora de Okón.jpg · https://commons.wikimedia.org/wiki/File:Bolera,_Ermita_de_Nuestra_Se%C3%B1ora_de_Ok%C3%B3n.jpg
+     4: File:Camino de la Ermita de Nuestra Señora de Okón.jpg · https://commons.wikimedia.org/wiki/File:Camino_de_la_Ermita_de_Nuestra_Se%C3%B1ora_de_Ok%C3%B3n.jpg
+     5: File:Campas, Ermita de Nuestra Señora de Okón.jpg · https://commons.wikimedia.org/wiki/File:Campas,_Ermita_de_Nuestra_Se%C3%B1ora_de_Ok%C3%B3n.jpg
+     6: File:Castillo de Bernedo.jpg · https://commons.wikimedia.org/wiki/File:Castillo_de_Bernedo.jpg
+     7: File:Castillo de Bernedo (24212).jpg · https://commons.wikimedia.org/wiki/File:Castillo_de_Bernedo_(24212).jpg
+     8: File:Dolmen "Los Llanos", Cripán.jpg · https://commons.wikimedia.org/wiki/File:Dolmen_%22Los_Llanos%22,_Crip%C3%A1n.jpg
+     9: File:Dolmen Los Llanos (49268354093).jpg · https://commons.wikimedia.org/wiki/File:Dolmen_Los_Llanos_(49268354093).jpg
+     10: File:Dolmen Los Llanos (49268814366).jpg · https://commons.wikimedia.org/wiki/File:Dolmen_Los_Llanos_(49268814366).jpg
+     11: File:Erretaula, Okongo Andra Mari.jpg · https://commons.wikimedia.org/wiki/File:Erretaula,_Okongo_Andra_Mari.jpg
+     12: File:Fuente, Ermita de Nuestra Señora de Okón.jpg · https://commons.wikimedia.org/wiki/File:Fuente,_Ermita_de_Nuestra_Se%C3%B1ora_de_Ok%C3%B3n.jpg
+     13: File:Fuente de la Sarrea, Bernedo.jpg · https://commons.wikimedia.org/wiki/File:Fuente_de_la_Sarrea,_Bernedo.jpg
+     14: File:Fuente de la Sarrea, Bernedo (11608).jpg · https://commons.wikimedia.org/wiki/File:Fuente_de_la_Sarrea,_Bernedo_(11608).jpg
+     15: File:Iglesia de Santa Coloma, Angostina 3.jpg · https://commons.wikimedia.org/wiki/File:Iglesia_de_Santa_Coloma,_Angostina_3.jpg
