@@ -36,7 +36,7 @@ const regOf=k=>REG.find(r=>r.k===k);
 
 // ---------- state ----------
 let lang='es';try{const s=localStorage.getItem('eo-lang');if(T[s])lang=s;else if(/^eu/.test(navigator.language))lang='eu';else if(!/^es/.test(navigator.language))lang='en'}catch(e){}
-let filter='all',dfl='all',zone='all',prov='all',query='',current=null,PH={},WL={},PROV=null;
+let filter='all',dfl='all',dur='all',car='all',typ='all',zone='all',prov='all',query='',current=null,PH={},WL={},PROV=null;
 fetch('wl.json').then(r=>r.ok?r.json():{}).then(j=>{WL=j;if(current)renderDetail(current)}).catch(()=>{});
 fetch('ph/index.json').then(r=>r.ok?r.json():{}).then(j=>{PH=j;if(current)renderDetail(current)}).catch(()=>{});
 
@@ -220,7 +220,7 @@ function placeRoutes(W,Hh){let out='';placeMarks(W,Hh);
   if(PDOT>=0&&current.r3[PDOT]){v.copy(current.r3[PDOT]).project(camera);if(v.z<1)out+=`<circle class="pdot" r="7" stroke="${col}" cx="${((v.x+1)/2*W).toFixed(1)}" cy="${((1-v.y)/2*Hh).toFixed(1)}"/>`}}}
  RT.innerHTML=out}
 function placeLabels(force){
- const key=camera.position.toArray().map(n=>n.toFixed(3)).join()+controls.target.toArray().map(n=>n.toFixed(3)).join()+canvas.clientWidth+'x'+canvas.clientHeight+(current?current.id:'')+filter+dfl+zone+prov+query+HOT;
+ const key=camera.position.toArray().map(n=>n.toFixed(3)).join()+controls.target.toArray().map(n=>n.toFixed(3)).join()+canvas.clientWidth+'x'+canvas.clientHeight+(current?current.id:'')+filter+dfl+dur+car+typ+zone+prov+query+HOT;
  syncRouteLines();if(key===camKey&&!force)return;camKey=key;
  placeRoutes(canvas.clientWidth,canvas.clientHeight);
  const W=canvas.clientWidth,Hh=canvas.clientHeight,li=lang==='es'?0:lang==='eu'?1:2,d=camera.position.distanceTo(controls.target);
@@ -291,7 +291,7 @@ function buildRouteLines(){for(const o of RL.values()){scene.remove(o);o.geometr
  for(const h of H){if(!h.r3||h.of)continue;if(!h._lm)h._lm=lmat(new THREE.Color(regOf(h.r).c).lerp(new THREE.Color(0xffffff),.18),2,1);
   const o=lineObj(segsOf([h.r3]),h._lm,20);o.visible=false;RL.set(h.id,o)}syncRouteLines(true)}
 let rlKey='';
-function syncRouteLines(force){const k=[!!current,filter,dfl,zone,prov,query,HOT,lang].join('|');if(k===rlKey&&!force)return;rlKey=k;
+function syncRouteLines(force){const k=[!!current,filter,dfl,dur,car,typ,zone,prov,query,HOT,lang].join('|');if(k===rlKey&&!force)return;rlKey=k;
  for(const h of H){const o=RL.get(h.id);if(!o)continue;o.visible=!current&&shown(h);const hot=HOT===h.id;o.material.linewidth=hot?4:2;o.renderOrder=hot?21:20}invalidate()}
 function showBorders(){const v=!current;if(BORD.all)BORD.all.visible=v;for(const o of [...BORD.eus,...BORD.sel])o.visible=v;invalidate()}
 // ---------- draw only when something changed: an idle map costs nothing ----------
@@ -314,9 +314,9 @@ const PATHS=document.documentElement.dataset.paths==='1';
 const ROOT=new URL('.',document.baseURI).pathname;
 function keyFromPath(p){const r=p.startsWith(ROOT)?p.slice(ROOT.length):p;let m;
  if((m=r.match(/^rutas\/([a-z0-9-]+)\/?$/)))return m[1];if((m=r.match(/^comarcas\/([a-z0-9-]+)\/?$/)))return 'c-'+m[1];
- if((m=r.match(/^(guia|recomienda)\/?$/)))return m[1];return ''}
+ if((m=r.match(/^(guia|recomienda|legal)\/?$/)))return m[1];return ''}
 function navUrl(key){if(!PATHS)return '#'+key;if(!key)return ROOT;if(key.startsWith('c-'))return ROOT+'comarcas/'+key.slice(2)+'/';
- if(key==='guia'||key==='recomienda')return ROOT+key+'/';return ROOT+'rutas/'+key+'/'}
+ if(key==='guia'||key==='recomienda'||key==='legal')return ROOT+key+'/';return ROOT+'rutas/'+key+'/'}
 function curKey(){if(!PATHS)return decodeURIComponent(location.hash.slice(1));return keyFromPath(location.pathname)}
 if(PATHS&&location.hash.length>1){const k=decodeURIComponent(location.hash.slice(1));history.replaceState(null,'',navUrl(k))} // old #links
 function nav(key){if(PATHS){if(curKey()===key)return;history.pushState(null,'',navUrl(key));dispatchEvent(new Event('eo-nav'))}else location.hash=key}
@@ -378,6 +378,47 @@ const RT_={
  es:{t:'Recomienda una ruta',dek:'¿Conoces una ruta de un día que debería estar aquí? Cuéntanosla. Solo añadimos rutas que alguien ha recorrido hace poco, así que antes de enviarla comprueba que el camino sigue abierto.',cta:'Recomienda una ruta',name:'Nombre de la ruta o cima',com:'Comarca',start:'Punto de salida',track:'Enlace al track (Wikiloc, GPX…)',why:'Por qué merece la pena',date:'Fecha en que la recorriste',verify:'He recorrido este camino recientemente y he comprobado que está abierto, señalizado o fácil de seguir, y sin tramos cortados ni peligrosos.',you:'Tu nombre (opcional)',send:'Preparar correo',sent:'Se abrirá tu programa de correo con el mensaje listo para enviar a',must:'Marca la casilla de verificación y pon la fecha.',fix:'Avisar de un cambio en esta ruta',fixs:'Cambio en la ruta',fixb:'Describe qué has encontrado (camino cortado, marcas borradas, fuente seca...) y la fecha en que pasaste por ahí:'},
  eu:{t:'Gomendatu ibilbide bat',dek:'Hemen egon beharko lukeen egun bateko ibilbide bat ezagutzen duzu? Kontaiguzu. Duela gutxi norbaitek egindako ibilbideak bakarrik gehitzen ditugu; beraz, bidali aurretik egiaztatu bidea irekita dagoela.',cta:'Gomendatu ibilbide bat',name:'Ibilbidearen edo gailurraren izena',com:'Eskualdea',start:'Abiapuntua',track:'Trackaren esteka (Wikiloc, GPX…)',why:'Zergatik merezi duen',date:'Noiz egin zenuen',verify:'Bide hau duela gutxi egin dut eta egiaztatu dut irekita dagoela, seinaleztatuta edo jarraitzeko erraza, eta itxitako edo arriskutsuko zatirik gabe.',you:'Zure izena (aukerakoa)',send:'Prestatu mezua',sent:'Zure posta-programa irekiko da, mezua honi bidaltzeko prest:',must:'Markatu egiaztapen-laukia eta jarri data.',fix:'Ibilbide honetako aldaketa baten berri eman',fixs:'Aldaketa ibilbidean',fixb:'Azaldu zer aurkitu duzun (bidea itxita, markak ezabatuta, iturria lehor...) eta noiz igaro zinen:'},
  en:{t:'Recommend a route',dek:'Know a day hike that should be here? Tell us about it. We only add routes someone has walked recently, so before sending it please check the path is still open.',cta:'Recommend a route',name:'Route or summit name',com:'District',start:'Starting point',track:'Link to the track (Wikiloc, GPX…)',why:'Why it is worth it',date:'Date you walked it',verify:'I have walked this path recently and checked that it is open, waymarked or easy to follow, with no closed or dangerous sections.',you:'Your name (optional)',send:'Prepare email',sent:'Your email app will open with the message ready to send to',must:'Tick the verification box and add the date.',fix:'Report a change on this route',fixs:'Change on route',fixb:'Describe what you found (path closed, markings gone, spring dry...) and the date you were there:'}};
+// ---------- legal notice and privacy ----------
+const LEGAL={upd:'2026-12-21',
+ es:{t:'Aviso legal y privacidad',dek:'Qué es esta web, hasta dónde llega su información y qué datos se tratan cuando la usas.',link:'Aviso legal y privacidad',s:[
+  ['Información orientativa','Las rutas, distancias, desniveles, tiempos, trazados y previsiones de esta web son orientativos. Muchos trazados son estimaciones hechas con OpenStreetMap y el relieve, y el terreno cambia: caminos cerrados, desprendimientos, obras, vallas o ganado. Antes de salir, compara la ruta con otras fuentes, mira la previsión de la cima y decide según tu experiencia, tu forma física y el material que llevas.'],
+  ['Tu responsabilidad en el monte','Andar por el monte tiene riesgos. Cada persona es responsable de su seguridad y de la de quienes la acompañan. Euskadi oinez no se hace responsable de los daños, accidentes o pérdidas que puedan derivarse del uso de esta información. En caso de emergencia, llama al 112.'],
+  ['Propiedad y normas','Algunas rutas cruzan fincas privadas, pastos o espacios protegidos con normas propias. Respeta cierres, señales y temporadas de caza, y deja todo como lo encontraste.'],
+  ['Quién está detrás','Euskadi oinez es un proyecto personal, sin ánimo de lucro y sin publicidad. Para avisar de un error o pedir que retiremos algo, escribe a {MAIL}.'],
+  ['Datos que tratamos','No hay cuentas de usuario, no usamos cookies propias ni publicidad. {STATS}La web está alojada en GitHub Pages, que, como cualquier servidor, registra la dirección IP de cada visita. Las tipografías están alojadas en la propia web, así que no se pide nada a Google.'],
+  ['Previsión del tiempo','Al abrir una ruta, tu navegador pide la previsión a Open-Meteo enviando las coordenadas de la ruta. Open-Meteo recibe también tu dirección IP, como cualquier petición en internet. No le enviamos ningún dato tuyo.'],
+  ['Recomendaciones por correo','El formulario «Recomienda una ruta» no envía nada por sí mismo: abre tu programa de correo con el mensaje preparado. Solo recibimos lo que tú decidas enviar a {MAIL}, y lo usamos para valorar la ruta y responderte. Puedes pedir en cualquier momento que borremos tu mensaje y tus datos escribiendo a esa misma dirección.'],
+  ['Enlaces a otras webs','Los enlaces a Wikiloc, Google Maps, Wikimedia Commons y otras webs llevan a servicios con sus propias condiciones y políticas de privacidad.'],
+  ['Fuentes y licencias','Ortofoto PNOA y modelos del terreno © Instituto Geográfico Nacional (CC BY 4.0). Caminos y senderos © colaboradores de OpenStreetMap (ODbL). Previsión meteorológica de Open-Meteo (CC BY 4.0). Fotos de Wikimedia Commons, con autor y licencia en cada una. Los textos son propios.']],
+  stats:'Contamos las visitas con Cloudflare Web Analytics, que no usa cookies ni sigue a nadie entre webs. ',upd:'Última actualización:'},
+ eu:{t:'Lege-oharra eta pribatutasuna',dek:'Zer den webgune hau, bere informazioa noraino iristen den eta erabiltzen duzunean zer datu tratatzen diren.',link:'Lege-oharra eta pribatutasuna',s:[
+  ['Informazio orientagarria','Webgune honetako ibilbideak, distantziak, desnibelak, denborak, trazadurak eta iragarpenak orientagarriak dira. Trazadura asko OpenStreetMaparekin eta erliebearekin egindako estimazioak dira, eta lurra aldatu egiten da: bide itxiak, luiziak, obrak, hesiak edo abereak. Irten aurretik, alderatu ibilbidea beste iturri batzuekin, begiratu gailurreko iragarpena eta erabaki zure esperientziaren, sasoiaren eta daramazun materialaren arabera.'],
+  ['Zure ardura mendian','Mendian ibiltzeak arriskuak ditu. Pertsona bakoitza da bere segurtasunaren eta laguntzen dutenen segurtasunaren arduraduna. Euskadi oinez ez da informazio hau erabiltzeak eragin ditzakeen kalte, istripu edo galeren erantzule. Larrialdietan, deitu 112ra.'],
+  ['Jabetza eta arauak','Ibilbide batzuek finka pribatuak, larreak edo arau propioak dituzten babestutako guneak zeharkatzen dituzte. Errespetatu itxiturak, seinaleak eta ehiza-garaiak, eta utzi dena aurkitu duzun bezala.'],
+  ['Nor dago atzean','Euskadi oinez proiektu pertsonala da, irabazi-asmorik eta publizitaterik gabea. Akats baten berri emateko edo zerbait kentzeko eskatzeko, idatzi {MAIL} helbidera.'],
+  ['Tratatzen ditugun datuak','Ez dago erabiltzaile-konturik, eta ez dugu cookie propiorik ez publizitaterik erabiltzen. {STATS}Webgunea GitHub Pages-en dago ostatatuta, eta edozein zerbitzarik bezala bisita bakoitzaren IP helbidea erregistratzen du. Letra-tipoak webgunean bertan daude, beraz ez zaio ezer eskatzen Googleri.'],
+  ['Eguraldi-iragarpena','Ibilbide bat irekitzean, zure nabigatzaileak iragarpena eskatzen dio Open-Meteori ibilbidearen koordenatuak bidaliz. Open-Meteok zure IP helbidea ere jasotzen du, interneteko edozein eskaeratan bezala. Ez diogu zure daturik bidaltzen.'],
+  ['Gomendioak posta bidez','«Gomendatu ibilbide bat» inprimakiak ez du ezer bidaltzen berez: zure posta-programa irekitzen du mezua prestatuta. Zuk {MAIL} helbidera bidaltzea erabakitzen duzuna baino ez dugu jasotzen, eta ibilbidea baloratzeko eta erantzuteko erabiltzen dugu. Edozein unetan eska dezakezu zure mezua eta datuak ezabatzeko, helbide berera idatziz.'],
+  ['Beste webguneetarako estekak','Wikiloc, Google Maps, Wikimedia Commons eta beste webgune batzuetarako estekek beren baldintzak eta pribatutasun-politikak dituzten zerbitzuetara eramaten dute.'],
+  ['Iturriak eta lizentziak','PNOA ortoargazkia eta lur-ereduak © Instituto Geográfico Nacional (CC BY 4.0). Bideak eta bidezidorrak © OpenStreetMapeko laguntzaileak (ODbL). Eguraldi-iragarpena Open-Meteorena (CC BY 4.0). Argazkiak Wikimedia Commons-etik, egilea eta lizentzia bakoitzean. Testuak geureak dira.']],
+  stats:'Bisitak Cloudflare Web Analytics-ekin zenbatzen ditugu; ez du cookierik erabiltzen eta ez du inor jarraitzen webguneen artean. ',upd:'Azken eguneratzea:'},
+ en:{t:'Legal notice and privacy',dek:'What this site is, how far its information goes and what data is handled when you use it.',link:'Legal notice and privacy',s:[
+  ['For guidance only','Routes, distances, climbs, times, lines and forecasts on this site are a guide. Many lines are estimates drawn from OpenStreetMap and the relief, and the ground changes: closed paths, rockfalls, works, fences or livestock. Before you go, compare the route with other sources, check the summit forecast and decide based on your experience, fitness and gear.'],
+  ['Your responsibility in the hills','Walking in the hills has risks. Everyone is responsible for their own safety and that of the people with them. Euskadi oinez accepts no liability for damage, accidents or losses arising from the use of this information. In an emergency, call 112.'],
+  ['Land and rules','Some routes cross private land, pastures or protected areas with their own rules. Respect gates, signs and hunting seasons, and leave everything as you found it.'],
+  ['Who runs it','Euskadi oinez is a personal, non-profit project with no advertising. To report a mistake or ask us to remove something, write to {MAIL}.'],
+  ['Data we handle','There are no user accounts, and we use no cookies of our own and no advertising. {STATS}The site is hosted on GitHub Pages, which, like any server, logs the IP address of each visit. Fonts are served from this site, so nothing is requested from Google.'],
+  ['Weather forecast','When you open a route, your browser asks Open-Meteo for the forecast, sending the route’s coordinates. Open-Meteo also receives your IP address, as with any request on the internet. We send it no data about you.'],
+  ['Recommendations by email','The “Recommend a route” form sends nothing by itself: it opens your email program with the message ready. We only receive what you choose to send to {MAIL}, and use it to assess the route and reply to you. You can ask us at any time to delete your message and details by writing to the same address.'],
+  ['Links to other sites','Links to Wikiloc, Google Maps, Wikimedia Commons and other sites lead to services with their own terms and privacy policies.'],
+  ['Sources and licences','PNOA aerial photos and terrain models © Instituto Geográfico Nacional (CC BY 4.0). Paths and trails © OpenStreetMap contributors (ODbL). Weather forecast by Open-Meteo (CC BY 4.0). Photos from Wikimedia Commons, with author and licence on each. The texts are our own.']],
+  stats:'We count visits with Cloudflare Web Analytics, which uses no cookies and does not follow anyone across sites. ',upd:'Last updated:'}};
+function renderLegal(){const g=LEGAL[lang],m=`<a href="mailto:${MAIL}">${MAIL}</a>`;
+ const fill=x=>esc(x).replace(/\{MAIL\}/g,m).replace('{STATS}',EO.STATS?esc(g.stats):'');
+ $('list').innerHTML=`<section class="intro pad"><p class="kick">Euskadi oinez</p><h2 class="big">${g.t}</h2><p class="dek">${g.dek}</p></section>
+ <div class="pad legal">${g.s.map(([h,p])=>`<section><h3>${esc(h)}</h3><p>${fill(p)}</p></section>`).join('')}
+ <p class="calc">${g.upd} ${new Date(LEGAL.upd+'T12:00').toLocaleDateString(lang==='eu'?'eu':lang==='en'?'en-GB':'es-ES',{day:'numeric',month:'long',year:'numeric'})}</p></div>`}
+const legalLink=()=>`<a class="flegal" href="${navUrl('legal')}" data-nav="legal">${LEGAL[lang].link}</a>`;
 function renderRec(){const r=RT_[lang];
  $('list').innerHTML=`<section class="intro pad"><p class="kick">Euskadi oinez</p><h2 class="big">${r.t}</h2><p class="dek">${r.dek}</p></section>
  <form class="pad rec" id="recf" novalidate>
@@ -392,14 +433,14 @@ function renderRec(){const r=RT_[lang];
   <p class="err" id="recerr" hidden>${r.must}</p>
   <button class="lnkbtn big2" type="submit">${r.send} →</button>
   <p class="calc">${r.sent} <a href="mailto:${MAIL}">${MAIL}</a></p>
- </form><p class="foot pad">${esc(T[lang].foot)}</p>`;
+ </form><p class="foot pad">${esc(T[lang].foot)} ${legalLink()}</p>`;
  $('recf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(!f.get('v')||!f.get('d')||!f.get('n')){$('recerr').hidden=false;return}
   const body=[[r.name,f.get('n')],[r.com,f.get('c')],[r.start,f.get('s')],[r.track,f.get('l')],[r.why,f.get('w')],[r.date,f.get('d')],['✔',r.verify],[r.you,f.get('y')]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join('\n\n');
   location.href=`mailto:${MAIL}?subject=${encodeURIComponent(r.t+': '+f.get('n'))}&body=${encodeURIComponent(body)}`}}
 const fixMail=h=>{const r=RT_[lang];return `mailto:${MAIL}?subject=${encodeURIComponent(r.fixs+': '+h.name+(h.lab?' ('+h.lab[lang]+')':''))}&body=${encodeURIComponent(r.fixb+'\n\n')}`};
 function renderGuide(){const g=GUIDE;
  $('list').innerHTML=`<section class="intro pad"><p class="kick">Euskadi oinez</p><h2 class="big">${g.title[lang]}</h2><p class="dek">${g.dek[lang]}</p></section>
- <div class="pad"><div class="guide">${g.items.map((x,i)=>`<article class="gi${i<2?' wide':''}"><span class="gic"><svg viewBox="0 0 24 24" aria-hidden="true">${GIC[x.k]}</svg></span><h3>${x.t[lang]}</h3><p>${x.p[lang]}</p>${x.l?`<a href="${x.l[1]}" target="_blank" rel="noopener">${x.l[0]} ↗</a>`:''}</article>`).join('')}</div><a class="gcta rcta" href="${navUrl('recomienda')}" data-nav="recomienda"><b>${RT_[lang].cta}</b><span>${RT_[lang].dek.split('. ')[0]}.</span><i>→</i></a><p class="foot">${esc(T[lang].foot)}</p></div>`}
+ <div class="pad"><div class="guide">${g.items.map((x,i)=>`<article class="gi${i<2?' wide':''}"><span class="gic"><svg viewBox="0 0 24 24" aria-hidden="true">${GIC[x.k]}</svg></span><h3>${x.t[lang]}</h3><p>${x.p[lang]}</p>${x.l?`<a href="${x.l[1]}" target="_blank" rel="noopener">${x.l[0]} ↗</a>`:''}</article>`).join('')}</div><a class="gcta rcta" href="${navUrl('recomienda')}" data-nav="recomienda"><b>${RT_[lang].cta}</b><span>${RT_[lang].dek.split('. ')[0]}.</span><i>→</i></a><p class="foot">${esc(T[lang].foot)} ${legalLink()}</p></div>`}
 const GC=['#b23a22','#2f6fb0','#5b7a2e','#8a4fb0'];
 const MAIN=()=>H.filter(h=>!h.of);
 const grp=h=>{const p=h.of?H.find(x=>x.id===h.of):h;return [p,...H.filter(x=>x.of===p.id)]};
@@ -407,12 +448,22 @@ const lab=x=>x.lab?x.lab[lang]:T[lang].from(x.start.split(' (')[0]);
 const pname=k=>PV.find(p=>p[0]===k)[1];
 const thumb=h=>{const p=(PH[h.of||h.id]||[])[0];return p?'ph/t/'+p.f:null};
 function cover(c){const hs=MAIN().filter(h=>h.r===c.k&&(PH[h.id]||[]).length).sort((a,b)=>PH[b.id].length-PH[a.id].length||b.gain-a.gain);return hs[0]?thumb(hs[0]):null}
-const filtering=()=>query||filter!=='all'||dfl!=='all';
+const filtering=()=>query||filter!=='all'||dfl!=='all'||dur!=='all'||car!=='all'||typ!=='all';
+// extra filters: walking time, drive time from a city, shape of the route
+const FX={es:{dur:'Duración',durs:{all:'Cualquier duración',3:'Menos de 3 h',5:'De 3 a 5 h',9:'Más de 5 h'},car:'En coche',cars:{all:'Desde cualquier sitio',0:'A 1 h de Bilbao',1:'A 1 h de Donostia',2:'A 1 h de Vitoria'},typ:'Tipo',typs:{all:'Todos los tipos',loop:'Circular',oab:'Ida y vuelta',line:'Travesía'}},
+ eu:{dur:'Iraupena',durs:{all:'Edozein iraupen',3:'3 h baino gutxiago',5:'3 eta 5 h artean',9:'5 h baino gehiago'},car:'Autoz',cars:{all:'Edozein lekutatik',0:'Bilbotik 1 h-ra',1:'Donostiatik 1 h-ra',2:'Gasteiztik 1 h-ra'},typ:'Mota',typs:{all:'Mota guztiak',loop:'Zirkularra',oab:'Joan-etorria',line:'Zeharkaldia'}},
+ en:{dur:'Duration',durs:{all:'Any duration',3:'Under 3 h',5:'3 to 5 h',9:'Over 5 h'},car:'By car',cars:{all:'From anywhere',0:'Within 1 h of Bilbao',1:'Within 1 h of San Sebastián',2:'Within 1 h of Vitoria'},typ:'Type',typs:{all:'All types',loop:'Loop',oab:'Out and back',line:'One way'}}};
+const tmin=h=>{const t=String(h.time),m=t.match(/(\d+)\s*h(?:\s*(\d+))?/);if(m)return +m[1]*60+(+m[2]||0);const n=t.match(/(\d+)\s*min/);return n?+n[1]:0};
+function fxOk(h){if(dur!=='all'){const m=tmin(h);if(dur==='3'&&!(m<180))return false;if(dur==='5'&&!(m>=180&&m<=300))return false;if(dur==='9'&&!(m>300))return false}
+ if(car!=='all'){const d=DRV[h.id];if(!d||!(d[+car]<=60))return false}
+ if(typ!=='all'&&h.type!==typ)return false;return true}
+const fsel=(k,lab,opts,val)=>`<label class="fsel"><span>${lab}</span><select data-x="${k}" aria-label="${lab}">${Object.entries(opts).map(([v,n])=>`<option value="${v}"${String(v)===String(val)?' selected':''}>${n}</option>`).join('')}</select></label>`;
 function card(h){const t=T[lang],c=regOf(h.r),im=thumb(h),nv=grp(h).length;
  return `<button class="rc" data-id="${h.id}" style="--c:${c.c}"><span class="th">${im?`<img src="${im}" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('/t/','/')">`:svg(h.ic)}</span><span>${zone==='all'?`<span class="cmn">${esc(c.n[lang])}</span>`:''}<h4>${esc(h.name)}</h4><span class="mm"><span>${fmtKm(h.km)}</span><span>${fmtM(h.gain)}</span><span>${esc(h.time)}</span><span>${bars(h.diff)}${t.diffs[h.diff]}</span></span>${(h.status||{}).level==='recorrida'?`<span class="vv">✓ ${LVT[lang].recorrida(fmtDate(h.status.date))}</span> `:''}${nv>1?`<span class="vv">↟ ${t.access(nv)}</span>`:''}</span></button>`}
 function filters(){const t=T[lang];return `<input id="q" type="search" placeholder="${t.search}" value="${esc(query)}" autocomplete="off" aria-label="${t.search}">`+
  `<div class="chips" role="group">${['all','summit','coast','family'].map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${t[f]}</button>`).join('')}</div>`+
- `<div class="dseg" role="group" aria-label="${t.diffl}">${['all',1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${String(d)===String(dfl)}">${d==='all'?t.alld:`${bars(d)}${t.diffs[d]}`}</button>`).join('')}</div>`}
+ `<div class="dseg" role="group" aria-label="${t.diffl}">${['all',1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${String(d)===String(dfl)}">${d==='all'?t.alld:`${bars(d)}${t.diffs[d]}`}</button>`).join('')}</div>`+
+ `<div class="fx">${fsel('dur',FX[lang].dur,FX[lang].durs,dur)}${fsel('car',FX[lang].car,FX[lang].cars,car)}${fsel('typ',FX[lang].typ,FX[lang].typs,typ)}</div>`}
 function sizes(n){const o=[];let a=true;while(n>0){if(n===1){o.push('s6');n--}else if(n===2||n===4||!a){o.push('s3','s3');n-=2}else{o.push('s1','s2','s2');n-=3}a=!a}return o}
 function renderList(){
  const t=T[lang],all=MAIN();
@@ -423,24 +474,25 @@ function renderList(){
   PV.filter(([k])=>prov==='all'||prov===k).map(([k,n])=>{const cnt=c=>all.filter(h=>h.r===c.k).length;const cs=COM.filter(c=>c.p===k).sort((a,b)=>cnt(b)-cnt(a));const sz=sizes(cs.length);
    return `<div class="ph"><h3>${n}</h3><small>${t.ncomr(cs.length,cs.reduce((a,c)=>a+cnt(c),0))}</small></div><div class="bento">${cs.map((c,i)=>{const im=cover(c);
     return `<button class="cc ${sz[i]}" data-c="${c.k}" style="--c:${c.c}">${im?`<img src="${im}" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('/t/','/')">`:''}<span class="cd"></span><span class="cn">${esc(c.n[lang])}</span><span class="cm">${t.routes(cnt(c))}</span></button>`}).join('')}</div>`}).join('')+'</div>'}
- $('list').innerHTML=h+`<p class="foot pad">${esc(t.foot)}</p>`;wire()}
+ $('list').innerHTML=h+`<p class="foot pad">${esc(t.foot)} ${legalLink()}</p>`;wire()}
 function renderCom(c){const t=T[lang],hs=MAIN().filter(h=>h.r===c.k),vis=hs.filter(shown),im=cover(c),pn=pname(c.p);
  $('list').innerHTML=`<header class="chero" style="--c:${c.c}">${im?`<img src="${im.replace('ph/t/','ph/')}" alt="">`:''}<div class="ov"><p class="kick">${pn} · ${t.routes(hs.length)}</p><h2 class="big">${esc(c.n[lang])}</h2></div></header>
  <div class="pad"><p class="dek">${esc(c.d[lang])}</p>${filters()}${filtering()?`<p class="zinfo">${vis.length?t.routes(vis.length):t.none} · <button class="lnk" id="zclear">${t.clear}</button></p>`:''}
  <div class="cards" style="margin-top:18px">${vis.map(card).join('')}</div>
- <div class="sec"><h4>${t.near(pn)}</h4><div class="others">${COM.filter(x=>x.p===c.p&&x!==c).map(x=>`<a href="${navUrl('c-'+x.k)}" data-nav="c-${x.k}"><i style="background:${x.c}"></i>${esc(x.n[lang])}</a>`).join('')}</div></div><p class="foot">${esc(t.foot)}</p></div>`;wire()}
-function rerender(){if(current)return;const c=COM.find(x=>x.k===zone);c?renderCom(c):curKey()==='guia'?renderGuide():curKey()==='recomienda'?renderRec():renderList();dimPins();camKey=''}
+ <div class="sec"><h4>${t.near(pn)}</h4><div class="others">${COM.filter(x=>x.p===c.p&&x!==c).map(x=>`<a href="${navUrl('c-'+x.k)}" data-nav="c-${x.k}"><i style="background:${x.c}"></i>${esc(x.n[lang])}</a>`).join('')}</div></div><p class="foot">${esc(t.foot)} ${legalLink()}</p></div>`;wire()}
+function rerender(){if(current)return;const c=COM.find(x=>x.k===zone);c?renderCom(c):curKey()==='guia'?renderGuide():curKey()==='recomienda'?renderRec():curKey()==='legal'?renderLegal():renderList();dimPins();camKey=''}
 function wire(){const L=$('list'),q=$('q');
  if(q)q.oninput=()=>{query=q.value;const pos=q.selectionStart;rerender();const q2=$('q');q2.focus();q2.setSelectionRange(pos,pos)};
  L.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setProv(b.dataset.p));
  L.querySelectorAll('.chips button[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;rerender()});
  L.querySelectorAll('.dseg button').forEach(b=>b.onclick=()=>{dfl=b.dataset.d;rerender()});
- if($('zclear'))$('zclear').onclick=()=>{query='';filter='all';dfl='all';rerender()};
+ L.querySelectorAll('.fx select').forEach(sl=>sl.onchange=()=>{const v=sl.value;if(sl.dataset.x==='dur')dur=v;else if(sl.dataset.x==='car')car=v;else typ=v;rerender()});
+ if($('zclear'))$('zclear').onclick=()=>{query='';filter='all';dfl='all';dur='all';car='all';typ='all';rerender()};
  L.querySelectorAll('.rc').forEach(b=>{b.onclick=()=>open(b.dataset.id);b.onmouseenter=()=>hot(b.dataset.id,true);b.onmouseleave=()=>hot(b.dataset.id,false)});
  L.querySelectorAll('.cc').forEach(b=>{const c=COM.find(x=>x.k===b.dataset.c);b.onclick=()=>{nav('c-'+c.k)};b.onmouseenter=()=>setHovCom(c);b.onmouseleave=()=>setHovCom(null)})}
 function setZone(z){nav(z==='all'?'':'c-'+z)}
 const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function shown(h){return !h.of&&(filter==='all'||h.tags.includes(filter))&&(dfl==='all'||h.diff===+dfl)&&(zone==='all'||h.r===zone)&&(prov==='all'||h.pv===prov)&&(!query||norm(h.name+' '+h.start+' '+regOf(h.r).n[lang]).includes(norm(query)))}
+function shown(h){return !h.of&&fxOk(h)&&(filter==='all'||h.tags.includes(filter))&&(dfl==='all'||h.diff===+dfl)&&(zone==='all'||h.r===zone)&&(prov==='all'||h.pv===prov)&&(!query||norm(h.name+' '+h.start+' '+regOf(h.r).n[lang]).includes(norm(query)))}
 function dimPins(){const cg=current&&grp(current)[0];for(const h of H)h.pin?.classList.toggle('dim',!shown(h)&&h!==cg)}
 let PROF=null;
 function profHover(e){const svg=e.currentTarget,r=svg.getBoundingClientRect(),P=PROF;if(!P)return;const sx=(e.clientX-r.left)/r.width*P.W;const k=Math.max(0,Math.min(P.km,(sx-P.L)/(P.W-P.L-4)*P.km));
@@ -465,6 +517,29 @@ const LVT={es:{oficial:'Sigue senderos señalizados',calculada:'Trazado estimado
  en:{oficial:'Follows waymarked trails',calculada:'Estimated line: compare it with other sources',recorrida:d=>'Walked and checked on '+d,oficialx:'Most of the route is on official or waymarked trails.',calculadax:'The path is an estimate based on OpenStreetMap trails and the relief. Before you go, compare it with the Wikiloc links further down or with other platforms.',recorridax:'Someone has walked all of it and checked the path is open.'}};
 function fmtDate(s){try{return new Date(s+'T12:00').toLocaleDateString(lang==='eu'?'eu':lang==='en'?'en-GB':'es-ES',{day:'numeric',month:'long',year:'numeric'})}catch(e){return s}}
 function lvl(h){const s=h.status||{level:'calculada'},t=LVT[lang],k=s.level;const txt=k==='recorrida'?t.recorrida(fmtDate(s.date)):t[k];return `<p class="lvl lvl-${k}" title="${esc(t[k+'x'])}"><i></i><span><b>${esc(txt)}</b><small>${esc(t[k+'x'])}</small></span></p>`}
+// ---------- three-day forecast at the summit (Open-Meteo, asked from the visitor's browser) ----------
+const WXT={es:{h:'Tiempo en la cima',hz:'Tiempo en la zona',now:'Ahora',wind:'viento',gust:'rachas',rain:'lluvia',fog:'Niebla probable: lleva el track en el móvil.',gusty:'Rachas fuertes arriba: cuidado en crestas y cimas expuestas.',storm:'Tormenta prevista: evita las cimas por la tarde.',err:'No se ha podido cargar la previsión.',src:'Previsión de Open-Meteo para',sun:'Luz'},
+ eu:{h:'Eguraldia gailurrean',hz:'Eguraldia inguruan',now:'Orain',wind:'haizea',gust:'boladak',rain:'euria',fog:'Lainoa litekeena: eraman tracka mugikorrean.',gusty:'Bolada indartsuak goian: kontuz gailur eta ertz agerietan.',storm:'Ekaitza aurreikusita: saihestu gailurrak arratsaldean.',err:'Ezin izan da iragarpena kargatu.',src:'Open-Meteoren iragarpena',sun:'Argia'},
+ en:{h:'Weather at the summit',hz:'Weather in the area',now:'Now',wind:'wind',gust:'gusts',rain:'rain',fog:'Fog likely: carry the track on your phone.',gusty:'Strong gusts up high: take care on ridges and exposed tops.',storm:'Thunderstorms forecast: stay off the tops in the afternoon.',err:'The forecast could not be loaded.',src:'Open-Meteo forecast for',sun:'Daylight'}};
+const WXC=c=>c===0?['☀️',{es:'Despejado',eu:'Oskarbi',en:'Clear'}]:c<=2?['⛅',{es:'Algunas nubes',eu:'Hodei batzuk',en:'Some cloud'}]:c===3?['☁️',{es:'Nublado',eu:'Hodeitsu',en:'Cloudy'}]:c<=48?['🌫️',{es:'Niebla',eu:'Lainoa',en:'Fog'}]:c<=57?['🌦️',{es:'Llovizna',eu:'Zirimiria',en:'Drizzle'}]:c<=67?['🌧️',{es:'Lluvia',eu:'Euria',en:'Rain'}]:c<=77?['🌨️',{es:'Nieve',eu:'Elurra',en:'Snow'}]:c<=82?['🌦️',{es:'Chubascos',eu:'Zaparradak',en:'Showers'}]:c<=86?['🌨️',{es:'Chubascos de nieve',eu:'Elur-zaparradak',en:'Snow showers'}]:['⛈️',{es:'Tormenta',eu:'Ekaitza',en:'Thunderstorm'}];
+const WXCACHE=new Map();
+const topM=h=>{const m=String(h.top||'').replace(/[.\s]/g,'').match(/(\d{2,4})m/);return m?+m[1]:null};
+async function weather(h){const el=document.getElementById('wx');if(!el||el.dataset.id!==h.id)return;
+ const w=WXT[lang],el_m=topM(h),summit=h.tags.includes('summit');const key=h.id;
+ let d=WXCACHE.get(key);
+ if(!d||Date.now()-d.t>30*60e3){try{const [lat,lon]=h.ll;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}${el_m?`&elevation=${el_m}`:''}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset&timezone=Europe%2FMadrid&forecast_days=3&wind_speed_unit=kmh`;
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status);d={t:Date.now(),j:await r.json()};WXCACHE.set(key,d)}catch(e){if(el.isConnected&&el.dataset.id===h.id)el.innerHTML=`<h4>${summit?w.h:w.hz}</h4><p class="calc">${w.err}</p>`;return}}
+ if(!el.isConnected||el.dataset.id!==h.id)return;
+ const j=d.j,D=j.daily,loc=lang==='eu'?'eu':lang==='en'?'en-GB':'es-ES';
+ const day=i=>i===0?(lang==='eu'?'Gaur':lang==='en'?'Today':'Hoy'):new Date(D.time[i]+'T12:00').toLocaleDateString(loc,{weekday:'long'});
+ const hm=s=>s.slice(11,16);const warn=[];
+ if(D.weather_code.some(c=>c===45||c===48))warn.push(w.fog);if(D.wind_gusts_10m_max.some(g=>g>=60))warn.push(w.gusty);if(D.weather_code.some(c=>c>=95))warn.push(w.storm);
+ const cur=j.current,ci=WXC(cur.weather_code);
+ el.innerHTML=`<h4>${summit?w.h:w.hz}${el_m?` · ${fmtM(el_m).replace('+','')}`:''}</h4>
+ <p class="wxnow"><span class="wxi">${ci[0]}</span><b>${Math.round(cur.temperature_2m)}°</b><span>${w.now} · ${ci[1][lang]} · ${w.wind} ${Math.round(cur.wind_speed_10m)} km/h</span></p>
+ <div class="wxd">${D.time.map((_,i)=>{const c=WXC(D.weather_code[i]);return `<div><p class="wxday">${day(i)}</p><p class="wxi" title="${c[1][lang]}">${c[0]}</p><p class="wxt"><b>${Math.round(D.temperature_2m_max[i])}°</b> ${Math.round(D.temperature_2m_min[i])}°</p><p>${w.rain} ${D.precipitation_probability_max[i]??'–'}%</p><p>${w.gust} ${Math.round(D.wind_gusts_10m_max[i])} km/h</p><p>${w.sun} ${hm(D.sunrise[i])}–${hm(D.sunset[i])}</p></div>`}).join('')}</div>
+ ${warn.map(x=>`<p class="wxw">${x}</p>`).join('')}<p class="calc">${w.src} ${h.ll[0].toFixed(3)}, ${h.ll[1].toFixed(3)}${el_m?` (${el_m} m)`:''} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">open-meteo.com</a> (CC BY 4.0)</p>`}
 function renderDetail(h){
  const t=T[lang],r=regOf(h.r),g=grp(h),pid=h.of||h.id;
  const ph=PH[pid]||[];$('d').className=ph.length?'':'nohero';
@@ -484,10 +559,11 @@ function renderDetail(h){
  <div class="sec"><h4>${t.when}</h4><div class="months">${h.months.map(m=>`<span class="m${m}"></span>`).join('')}</div>
   <div class="mlab">${t.months.map(m=>`<span>${m}</span>`).join('')}</div>
   <div class="leg"><span><i style="background:#5f9b62"></i>${t.best}</span><span><i style="background:#e7b96b"></i>${t.maybe}</span></div>${h.months.includes(1)?`<p class="calc">${h.tags.includes('coast')?t.mcoast:h.tags.includes('summit')?t.mwin:t.mlow}</p>`:''}</div>
+ <div class="sec wx" id="wx" data-id="${h.id}"></div>
  <div class="sec"><dl class="kv"><dt>${t.start}</dt><dd>${esc(h.start)}</dd><dt>${t.drive}</dt><dd>${drv(h)}</dd></dl></div>
  ${(WL[h.id]||[]).length?`<div class="sec"><h4>${t.wltracks}</h4><ul class="wl">${WL[h.id].map(w=>`<li><a href="https://es.wikiloc.com${esc(w.u)}" target="_blank" rel="noopener">${esc(w.n)} ↗</a><span>${fmtKm(w.km)} · +${w.up} m${w.nr?` · ★ ${String(w.r).replace('.',lang==='en'?'.':',')} (${w.nr} ${t.ratings})`:''}${w.tr?` · TrailRank ${w.tr}`:''}</span></li>`).join('')}</ul><p class="calc">${esc(t.wlnote)}</p></div>`:''}
  <div class="sec links"><button class="lnkbtn" id="gpxbtn">${t.gpx} ↓</button><button class="lnkbtn" id="sharebtn">${t.share}</button><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.gq)}" target="_blank" rel="noopener">${t.gmaps} ↗</a><a href="https://www.google.com/search?q=${encodeURIComponent('site:wikiloc.com '+h.name.split(' · ')[0]+' '+h.start.split(' (')[0])}" target="_blank" rel="noopener">${(WL[h.id]||[]).length?t.wlmore:t.wikiloc} ↗</a><a href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">${t.addph}</a></div>
- <div class="sec"><h4>${t.src}</h4><div class="links">${h.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])} ↗</a>`).join('')}</div></div></div>`;
+ <div class="sec"><h4>${t.src}</h4><div class="links">${h.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])} ↗</a>`).join('')}</div></div><p class="foot">${{es:'Información orientativa: cada uno es responsable de su seguridad en el monte. En caso de emergencia, llama al 112.',eu:'Informazio orientagarria: bakoitza da bere segurtasunaren arduraduna mendian. Larrialdietan, deitu 112ra.',en:'For guidance only: everyone is responsible for their own safety in the hills. In an emergency, call 112.'}[lang]} ${legalLink()}</p></div>`;
  $('d').querySelectorAll('.vtabs button').forEach(b=>b.onclick=()=>{nav(b.dataset.v)});
  const ps=document.getElementById('profsvg');if(ps){ps.onpointermove=profHover;ps.onpointerleave=profOut;ps.onpointerdown=profHover}
  const cap=i=>{const p=ph[i];document.getElementById('herocap').innerHTML=`${t.photo}: <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.art||'Wikimedia Commons')}</a> · ${esc(p.lic)}`};
@@ -495,6 +571,7 @@ function renderDetail(h){
  document.getElementById('gpxbtn').onclick=()=>gpx(h);
  document.getElementById('sharebtn').onclick=e=>{const u=location.href;(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>{e.target.textContent=t.copied}).catch(()=>{prompt('',u)})};
 
+ weather(h);
 }
 // the drawn line as a GPX file, for the phone or the watch
 function gpx(h){const c=ROUTES[h.id];if(!c)return;const x=c.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt>`).join('\n');
@@ -506,7 +583,7 @@ function open(id){if(curKey()!==id)nav(id);else route()}
 function backBtn(){const B=$('back');
  if(current){const rc=regOf(current.r);B.style.display='inline-block';B.textContent='← '+rc.n[lang];B.onclick=()=>{nav('c-'+rc.k)}}
  else if(zone!=='all'){B.style.display='inline-block';B.textContent='← '+T[lang].allcom;B.onclick=()=>{nav('')}}
- else if(curKey()==='guia'||curKey()==='recomienda'){B.style.display='inline-block';B.textContent='← '+T[lang].allcom;B.onclick=()=>{nav('')}}
+ else if(curKey()==='guia'||curKey()==='recomienda'||curKey()==='legal'){B.style.display='inline-block';B.textContent='← '+T[lang].allcom;B.onclick=()=>{nav('')}}
  else B.style.display='none'}
 function route(){
  if(!toXZ)return; // boot() calls route() once the map is ready
@@ -522,15 +599,15 @@ function route(){
   flyTo(ctr,Math.min(60,Math.max(9,rad*4.2)),.92,az)}
  else{if(current)closePatch();current=null;setEX(1.9);zone=c?c.k:'all';cSelU.value=c?c.i:0;pSelU.value.copy(c||prov==='all'?new THREE.Vector3(1,1,1):oneHot(prov));selBorder();
   for(const it of items)if(it.kind==='com')it.el.classList.toggle('on',zone===it.c.k);
-  $('list').hidden=false;$('d').hidden=true;if(c)renderCom(c);else if(id==='guia')renderGuide();else if(id==='recomienda')renderRec();else renderList();$('scroll').scrollTop=0;if(meta&&id!=='guia'&&id!=='recomienda'){if(c)flyCom(c);else frameProv()}}
+  $('list').hidden=false;$('d').hidden=true;if(c)renderCom(c);else if(id==='guia')renderGuide();else if(id==='recomienda')renderRec();else if(id==='legal')renderLegal();else renderList();$('scroll').scrollTop=0;if(meta&&id!=='guia'&&id!=='recomienda'&&id!=='legal'){if(c)flyCom(c);else frameProv()}}
  backBtn();dimPins();camKey='';showBorders();if(typeof peek==='function')peek();
- document.title=h?`${h.name}${h.lab?' · '+h.lab[lang]:''} · Euskadi oinez`:c?`${c.n[lang]} · Euskadi oinez`:id==='guia'?`${GUIDE.title[lang]} · Euskadi oinez`:id==='recomienda'?`${RT_[lang].t} · Euskadi oinez`:'Euskadi oinez';
+ document.title=h?`${h.name}${h.lab?' · '+h.lab[lang]:''} · Euskadi oinez`:c?`${c.n[lang]} · Euskadi oinez`:id==='guia'?`${GUIDE.title[lang]} · Euskadi oinez`:id==='recomienda'?`${RT_[lang].t} · Euskadi oinez`:id==='legal'?`${LEGAL[lang].t} · Euskadi oinez`:'Euskadi oinez';
 }
 addEventListener('hashchange',route);addEventListener('popstate',route);addEventListener('eo-nav',route);
 // phone: the panel is a sheet that folds down to show the map
 const mob=()=>innerWidth<=760;
 function sheet(open){document.body.classList.toggle('sheet-min',!open);$('grab').setAttribute('aria-expanded',open);peek();resize();setTimeout(resize,340)}
-function peek(){const id=curKey(),c=id.startsWith('c-')&&COM.find(x=>x.k===id.slice(2));$('peekt').textContent=current?current.name:c?c.n[lang]:id==='guia'?GUIDE.title[lang]:id==='recomienda'?RT_[lang].t:T[lang].routes(H.filter(h=>!h.of).length);$('peeks').textContent={es:'Ver ▲',eu:'Ikusi ▲',en:'Show ▲'}[lang]}
+function peek(){const id=curKey(),c=id.startsWith('c-')&&COM.find(x=>x.k===id.slice(2));$('peekt').textContent=current?current.name:c?c.n[lang]:id==='guia'?GUIDE.title[lang]:id==='recomienda'?RT_[lang].t:id==='legal'?LEGAL[lang].t:T[lang].routes(H.filter(h=>!h.of).length);$('peeks').textContent={es:'Ver ▲',eu:'Ikusi ▲',en:'Show ▲'}[lang]}
 $('peek').onclick=()=>sheet(true);
 $('grab').onclick=()=>sheet(document.body.classList.contains('sheet-min'));
 canvas.addEventListener('pointerdown',()=>{if(mob()&&!document.body.classList.contains('sheet-min'))sheet(false)});

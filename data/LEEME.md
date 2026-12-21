@@ -82,3 +82,9 @@ Una variante es un archivo aparte con `"of": "<id de la ruta principal>"` y una 
 | `input` | datos para preparar la ruta; se puede dejar tal cual después |
 
 Para marcar una ruta como recorrida a mano: `"status": {"level": "recorrida", "date": "2026-12-20"}`.
+
+## Ajustes de la web: `sitio.json`
+
+| campo | qué es |
+|---|---|
+| `cloudflare_analytics` | token público de Cloudflare Web Analytics (32 letras y números). Vacío = sin estadísticas. Con token, cada página carga el contador sin cookies y la página de aviso legal lo menciona. |

@@ -128,7 +128,27 @@ def head(title, desc, url, img, extra=''):
             + extra)
 
 
+def site_config():
+    """data/sitio.json: settings for the whole site. cloudflare_analytics is the public token of Cloudflare Web Analytics."""
+    p = os.path.join(ROOT, 'data', 'sitio.json')
+    cfg = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    tok = (cfg.get('cloudflare_analytics') or '').strip()
+    if tok and not re.fullmatch(r'[0-9a-f]{32}', tok):
+        sys.exit('data/sitio.json: cloudflare_analytics debe ser un token de 32 caracteres hexadecimales')
+    return {'cloudflare_analytics': tok}
+
+
+SITE = None
+
+
+def stats_tag():
+    tok = SITE['cloudflare_analytics'] if SITE else ''
+    return (f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token":"{tok}","spa":true}}\'></script>\n'
+            if tok else '')
+
+
 def page(tpl, headhtml, body, paths):
+    headhtml = headhtml + (stats_tag() if paths else '')
     out = tpl.replace('<!--HEAD-->', headhtml).replace('<!--LIST-->', body)
     out = out.replace('<!--HTMLATTR-->', ' data-paths="1"' if paths else '')
     if paths:
@@ -150,6 +170,8 @@ def main():
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--strict', action='store_true', help='los avisos también paran la construcción')
     a = ap.parse_args()
+    global SITE
+    SITE = site_config()
 
     com, mapa, routes = load()
     drafts = [r['id'] for r in routes if r.get('input') and not r.get('track')]
@@ -182,7 +204,7 @@ def main():
     order = {c['k']: i for i, c in enumerate(com)}
     routes.sort(key=lambda r: (order[r['r']], r.get('of') or '', r['id']))
     data = dict(COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
-                WAY={r['id']: r['way'] for r in routes if r.get('way')}, MAP=mapa, BUILT=date.today().isoformat())
+                WAY={r['id']: r['way'] for r in routes if r.get('way')}, MAP=mapa, BUILT=date.today().isoformat(), STATS=bool(SITE['cloudflare_analytics']))
     write(f'{out}/data.js', 'window.EO=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     write(f'{out}/routes.json', json.dumps({r['id']: r['track'] for r in routes}, separators=(',', ':')))
     write(f'{out}/wl.json', json.dumps({r['id']: r['wikiloc'] for r in routes if r.get('wikiloc')}, ensure_ascii=False, separators=(',', ':')))
@@ -245,7 +267,8 @@ def main():
         write(f'{out}/rutas/{r["id"]}/index.html', page(tpl, head(t, d, f'{SITE_URL}/rutas/{r["id"]}/', img, extra), body, True))
         urls.append(f'/rutas/{r["id"]}/')
     for k, t, d in [('guia', 'Antes de salir: consejos para el monte en Euskadi', 'Tiempo, seguridad, ganado, caza, transporte público y qué llevar para andar por el monte en Euskadi.'),
-                    ('recomienda', 'Recomienda una ruta · Euskadi oinez', 'Envíanos una ruta de un día por Euskadi que hayas recorrido y comprobado.')]:
+                    ('recomienda', 'Recomienda una ruta · Euskadi oinez', 'Envíanos una ruta de un día por Euskadi que hayas recorrido y comprobado.'),
+                    ('legal', 'Aviso legal y privacidad · Euskadi oinez', 'Información orientativa, responsabilidad en el monte y qué datos se tratan al usar Euskadi oinez.')]:
         write(f'{out}/{k}/index.html', page(tpl, head(t, d, f'{SITE_URL}/{k}/', None), f'<section class="intro pad"><h2 class="big">{esc(t)}</h2><p class="dek">{esc(d)}</p></section>', True))
         urls.append(f'/{k}/')
     today = date.today().isoformat()
