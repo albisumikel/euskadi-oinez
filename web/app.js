@@ -387,6 +387,7 @@ const LEGAL={upd:'2026-12-21',
   ['Quién está detrás','Euskadi oinez es un proyecto personal, sin ánimo de lucro y sin publicidad. Para avisar de un error o pedir que retiremos algo, escribe a {MAIL}.'],
   ['Datos que tratamos','No hay cuentas de usuario, no usamos cookies propias ni publicidad. {STATS}La web está alojada en GitHub Pages, que, como cualquier servidor, registra la dirección IP de cada visita. Las tipografías están alojadas en la propia web, así que no se pide nada a Google.'],
   ['Previsión del tiempo','Al abrir una ruta, tu navegador pide la previsión a Open-Meteo enviando las coordenadas de la ruta. Open-Meteo recibe también tu dirección IP, como cualquier petición en internet. No le enviamos ningún dato tuyo.'],
+  ['Lugares cercanos','Al abrir una ruta, tu navegador pide a Wikipedia los artículos con coordenadas a menos de 10 km de la salida. Wikimedia recibe esas coordenadas y tu dirección IP. Los textos y fotos de esos lugares son de Wikipedia y Wikimedia Commons (CC BY-SA).'],
   ['Recomendaciones por correo','El formulario «Recomienda una ruta» no envía nada por sí mismo: abre tu programa de correo con el mensaje preparado. Solo recibimos lo que tú decidas enviar a {MAIL}, y lo usamos para valorar la ruta y responderte. Puedes pedir en cualquier momento que borremos tu mensaje y tus datos escribiendo a esa misma dirección.'],
   ['Enlaces a otras webs','Los enlaces a Wikiloc, Google Maps, Wikimedia Commons y otras webs llevan a servicios con sus propias condiciones y políticas de privacidad.'],
   ['Fuentes y licencias','Ortofoto PNOA y modelos del terreno © Instituto Geográfico Nacional (CC BY 4.0). Caminos y senderos © colaboradores de OpenStreetMap (ODbL). Previsión meteorológica de Open-Meteo (CC BY 4.0). Fotos de Wikimedia Commons, con autor y licencia en cada una. Los textos son propios.']],
@@ -398,6 +399,7 @@ const LEGAL={upd:'2026-12-21',
   ['Nor dago atzean','Euskadi oinez proiektu pertsonala da, irabazi-asmorik eta publizitaterik gabea. Akats baten berri emateko edo zerbait kentzeko eskatzeko, idatzi {MAIL} helbidera.'],
   ['Tratatzen ditugun datuak','Ez dago erabiltzaile-konturik, eta ez dugu cookie propiorik ez publizitaterik erabiltzen. {STATS}Webgunea GitHub Pages-en dago ostatatuta, eta edozein zerbitzarik bezala bisita bakoitzaren IP helbidea erregistratzen du. Letra-tipoak webgunean bertan daude, beraz ez zaio ezer eskatzen Googleri.'],
   ['Eguraldi-iragarpena','Ibilbide bat irekitzean, zure nabigatzaileak iragarpena eskatzen dio Open-Meteori ibilbidearen koordenatuak bidaliz. Open-Meteok zure IP helbidea ere jasotzen du, interneteko edozein eskaeratan bezala. Ez diogu zure daturik bidaltzen.'],
+  ['Inguruko lekuak','Ibilbide bat irekitzean, zure nabigatzaileak irteeratik 10 km baino gutxiagora dauden artikuluak eskatzen dizkio Wikipediari. Wikimediak koordenatu horiek eta zure IP helbidea jasotzen ditu. Leku horien testuak eta argazkiak Wikipediakoak eta Wikimedia Commons-ekoak dira (CC BY-SA).'],
   ['Gomendioak posta bidez','«Gomendatu ibilbide bat» inprimakiak ez du ezer bidaltzen berez: zure posta-programa irekitzen du mezua prestatuta. Zuk {MAIL} helbidera bidaltzea erabakitzen duzuna baino ez dugu jasotzen, eta ibilbidea baloratzeko eta erantzuteko erabiltzen dugu. Edozein unetan eska dezakezu zure mezua eta datuak ezabatzeko, helbide berera idatziz.'],
   ['Beste webguneetarako estekak','Wikiloc, Google Maps, Wikimedia Commons eta beste webgune batzuetarako estekek beren baldintzak eta pribatutasun-politikak dituzten zerbitzuetara eramaten dute.'],
   ['Iturriak eta lizentziak','PNOA ortoargazkia eta lur-ereduak © Instituto Geográfico Nacional (CC BY 4.0). Bideak eta bidezidorrak © OpenStreetMapeko laguntzaileak (ODbL). Eguraldi-iragarpena Open-Meteorena (CC BY 4.0). Argazkiak Wikimedia Commons-etik, egilea eta lizentzia bakoitzean. Testuak geureak dira.']],
@@ -409,6 +411,7 @@ const LEGAL={upd:'2026-12-21',
   ['Who runs it','Euskadi oinez is a personal, non-profit project with no advertising. To report a mistake or ask us to remove something, write to {MAIL}.'],
   ['Data we handle','There are no user accounts, and we use no cookies of our own and no advertising. {STATS}The site is hosted on GitHub Pages, which, like any server, logs the IP address of each visit. Fonts are served from this site, so nothing is requested from Google.'],
   ['Weather forecast','When you open a route, your browser asks Open-Meteo for the forecast, sending the route’s coordinates. Open-Meteo also receives your IP address, as with any request on the internet. We send it no data about you.'],
+  ['Nearby places','When you open a route, your browser asks Wikipedia for articles with coordinates within 10 km of the start. Wikimedia receives those coordinates and your IP address. Texts and photos of those places come from Wikipedia and Wikimedia Commons (CC BY-SA).'],
   ['Recommendations by email','The “Recommend a route” form sends nothing by itself: it opens your email program with the message ready. We only receive what you choose to send to {MAIL}, and use it to assess the route and reply to you. You can ask us at any time to delete your message and details by writing to the same address.'],
   ['Links to other sites','Links to Wikiloc, Google Maps, Wikimedia Commons and other sites lead to services with their own terms and privacy policies.'],
   ['Sources and licences','PNOA aerial photos and terrain models © Instituto Geográfico Nacional (CC BY 4.0). Paths and trails © OpenStreetMap contributors (ODbL). Weather forecast by Open-Meteo (CC BY 4.0). Photos from Wikimedia Commons, with author and licence on each. The texts are our own.']],
@@ -540,6 +543,43 @@ async function weather(h){const el=document.getElementById('wx');if(!el||el.data
  <p class="wxnow"><span class="wxi">${ci[0]}</span><b>${Math.round(cur.temperature_2m)}°</b><span>${w.now} · ${ci[1][lang]} · ${w.wind} ${Math.round(cur.wind_speed_10m)} km/h</span></p>
  <div class="wxd">${D.time.map((_,i)=>{const c=WXC(D.weather_code[i]);return `<div><p class="wxday">${day(i)}</p><p class="wxi" title="${c[1][lang]}">${c[0]}</p><p class="wxt"><b>${Math.round(D.temperature_2m_max[i])}°</b> ${Math.round(D.temperature_2m_min[i])}°</p><p>${w.rain} ${D.precipitation_probability_max[i]??'–'}%</p><p>${w.gust} ${Math.round(D.wind_gusts_10m_max[i])} km/h</p><p>${w.sun} ${hm(D.sunrise[i])}–${hm(D.sunset[i])}</p></div>`}).join('')}</div>
  ${warn.map(x=>`<p class="wxw">${x}</p>`).join('')}<p class="calc">${w.src} ${h.ll[0].toFixed(3)}, ${h.ll[1].toFixed(3)}${el_m?` (${el_m} m)`:''} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">open-meteo.com</a> (CC BY 4.0)</p>`}
+// ---------- route page: getting there and what is nearby ----------
+const DX={es:{go:'Cómo llegar',start:'Punto de salida',maps:'Abrir en Google Maps',dir:'Cómo llegar',car:'En coche desde',near:'Cerca de aquí',neardek:'Pueblos y lugares a menos de 10 km de la salida, para completar el día.',wiki:'Wikipedia',km:'a',none:'No hemos encontrado lugares cercanos.',err:'No se han podido cargar los lugares cercanos.',src:'Lugares de Wikipedia (CC BY-SA)'},
+ eu:{go:'Nola iritsi',start:'Abiapuntua',maps:'Ireki Google Mapsen',dir:'Nola iritsi',car:'Autoz hemendik',near:'Inguruan',neardek:'Irteeratik 10 km baino gutxiagora dauden herriak eta lekuak, eguna osatzeko.',wiki:'Wikipedia',km:'',none:'Ez dugu inguruko lekurik aurkitu.',err:'Ezin izan dira inguruko lekuak kargatu.',src:'Wikipediako lekuak (CC BY-SA)'},
+ en:{go:'Getting there',start:'Starting point',maps:'Open in Google Maps',dir:'Directions',car:'By car from',near:'Nearby',neardek:'Villages and places within 10 km of the start, to round off the day.',wiki:'Wikipedia',km:'',none:'No nearby places found.',err:'Nearby places could not be loaded.',src:'Places from Wikipedia (CC BY-SA)'}};
+const startLL=h=>{const r=ROUTES[h.id];return r&&r.length?[r[0][1],r[0][0]]:h.ll};
+const fmtNear=k=>(k<1?`${Math.round(k*1000)} m`:`${k.toFixed(1).replace('.',lang==='en'?'.':',')} km`);
+const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+function goCard(h){const d=DX[lang],[la,lo]=startLL(h),dest=`${la.toFixed(5)},${lo.toFixed(5)}`;
+ const dir=`https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
+ const D=DRV[h.id],cn=lang==='eu'?['Bilbo','Donostia','Gasteiz']:lang==='en'?['Bilbao','San Sebastián','Vitoria']:['Bilbao','Donostia','Vitoria'];
+ const mi=D?D.indexOf(Math.min(...D)):-1;
+ return `<div class="card go"><h4>${d.go}</h4>
+ <div class="gostart"><span class="gopin" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg></span>
+  <div><small>${d.start}</small><b>${esc(h.start)}</b><span class="gocoord">${dest}</span></div></div>
+ <a class="gobtn" href="${dir}" target="_blank" rel="noopener">${d.maps} ↗</a>
+ ${D?`<p class="gocar">${d.car}</p><div class="drvt">${D.map((m,i)=>`<div${i===mi?' class="near"':''}><small>${cn[i]}</small><b>${fmtMin(m)}</b></div>`).join('')}</div>`:`<p class="gocar">${esc(h.drive)}</p>`}</div>`}
+const NEARC=new Map();
+const NEARK={es:{ok:/municipio|localidad|pueblo|villa|ciudad|concejo|barrio|aldea|anteiglesia|ermita|iglesia|basílica|santuario|monasterio|convento|castillo|torre|palacio|casa torre|puente|cueva|playa|puerto|faro|museo|parque|jardín|mirador|ferrería|molino|dolmen|yacimiento|cascada|embalse|lago|humedal|biotopo|reserva|plaza|calzada|muralla|caserío/i,no:/club|equipo|empresa|futbol|fútbol|estación|apeadero|carretera|autopista|batalla|político|futbolista|cantante|escritor|pelotari|ciclista|monte |montaña|pico |sierra|río |arroyo|elecciones|partido|cooperativa|colegio|instituto|hospital|cementerio|polígono/i},
+ eu:{ok:/udalerri|herri|hiri|auzo|kontzeju|elizate|baseliza|ermita|eliza|santutegi|monasterio|komentu|gaztelu|dorre|jauregi|zubi|kobazulo|leize|hondartza|portu|itsasargi|museo|parke|lorategi|begiratoki|burdinola|errota|trikuharri|aztarnategi|ur-jauzi|urtegi|aintzira|hezegune|biotopo|plaza|harresi|baserri/i,no:/klub|talde|enpresa|futbol|geltoki|errepide|autobide|gudu|politikari|futbolari|abeslari|idazle|pilotari|txirrindulari|mendia|ibaia|erreka|hauteskunde|alderdi|kooperatiba|ikastetxe|ospitale|hilerri|industrialde/i},
+ en:{ok:/municipality|village|town|city|council|neighbourhood|hamlet|hermitage|church|basilica|sanctuary|monastery|convent|castle|tower|palace|bridge|cave|beach|port|harbour|lighthouse|museum|park|garden|viewpoint|forge|mill|dolmen|archaeological|waterfall|reservoir|lake|wetland|biotope|reserve|square|wall|farmhouse/i,no:/club|team|company|football|station|road|motorway|battle|politician|footballer|singer|writer|cyclist|mountain|peak|river|election|party|cooperative|school|hospital|cemetery|industrial/i}};
+const NEARW=/municipio|localidad|pueblo|villa|ciudad|concejo|udalerri|herri|hiri|municipality|village|town|city/i;
+async function nearby(h){const el=document.getElementById('near');if(!el||el.dataset.id!==h.id)return;const d=DX[lang],c=startLL(h);
+ const get=async wl=>{const u=`https://${wl}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${c[0].toFixed(5)}%7C${c[1].toFixed(5)}&ggsradius=10000&ggslimit=50&prop=coordinates%7Cpageimages%7Cdescription%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=320&colimit=50`;
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();const K=NEARK[wl];
+  return Object.values(j.query?.pages||{}).filter(p=>p.coordinates&&p.description&&K.ok.test(p.description)&&!K.no.test(p.description)&&!K.no.test(p.title))
+   .map(p=>{const ll=[p.coordinates[0].lat,p.coordinates[0].lon];return {t:p.title,d:p.description,u:p.fullurl,img:p.thumbnail?.source,ll,km:hav(c,ll),town:NEARW.test(p.description)}})};
+ const key=h.id+'|'+lang;let list=NEARC.get(key);
+ if(!list){try{let a=await get(lang);if(lang!=='es'&&a.length<4){const b=await get('es');const seen=new Set(a.map(x=>x.ll.join()));a=a.concat(b.filter(x=>!seen.has(x.ll.join())))}
+  const seen=new Set();list=a.filter(x=>{const k=x.t.toLowerCase();if(seen.has(k))return false;seen.add(k);return x.km>0.15})
+   .sort((x,y)=>(y.town-x.town)||(!!y.img-!!x.img)||(x.km-y.km)).slice(0,6);NEARC.set(key,list)}
+  catch(e){if(el.isConnected&&el.dataset.id===h.id)el.innerHTML=`<h4>${d.near}</h4><p class="calc">${d.err}</p>`;return}}
+ if(!el.isConnected||el.dataset.id!==h.id)return;
+ if(!list.length){el.innerHTML=`<h4>${d.near}</h4><p class="calc">${d.none}</p>`;return}
+ el.innerHTML=`<h4>${d.near}</h4><p class="ndek">${d.neardek}</p><div class="nears">${list.map(x=>`<article class="nr">
+  ${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:`<div class="noimg" aria-hidden="true">${x.town?'⌂':'✦'}</div>`}
+  <div class="nrb"><b>${esc(x.t)}</b><span>${esc(x.d.charAt(0).toUpperCase()+x.d.slice(1))}</span>
+  <p><em>${d.km?d.km+' ':''}${fmtNear(x.km)}</em> · <a href="${esc(x.u)}" target="_blank" rel="noopener">${d.wiki} ↗</a> · <a href="https://www.google.com/maps/search/?api=1&query=${x.ll[0].toFixed(5)},${x.ll[1].toFixed(5)}" target="_blank" rel="noopener">Maps ↗</a></p></div></article>`).join('')}</div><p class="calc">${d.src}</p>`}
 function renderDetail(h){
  const t=T[lang],r=regOf(h.r),g=grp(h),pid=h.of||h.id;
  const ph=PH[pid]||[];$('d').className=ph.length?'':'nohero';
@@ -552,17 +592,19 @@ function renderDetail(h){
   <div class="st"><small>${t.gain}</small><b>${fmtM(h.gain)}</b><i>${t.top}: ${esc(h.top)}</i></div>
   <div class="st"><small>${t.diff}</small><b>${bars(h.diff)}${t.diffs[h.diff]}</b></div>
  </div>
+ <div class="acts"><a class="act pri" href="https://www.google.com/maps/dir/?api=1&destination=${startLL(h).map(v=>v.toFixed(5)).join(',')}&travelmode=driving" target="_blank" rel="noopener">${DX[lang].dir} ↗</a><button class="act" id="gpxbtn">${t.gpx} ↓</button><button class="act" id="sharebtn">${t.share}</button></div>
  ${h.refs&&h.refs.length?`<p class="refs"><b>${t.signs}</b> ${esc(h.refs.join(' · '))}</p>`:''}
  ${h.calc?`<p class="calc">${esc(t.calc)}</p>`:''}
  ${h.note?`<div class="note">${esc(h.note[lang])}</div>`:''}<a class="glink" href="${navUrl('guia')}" data-nav="guia">${GUIDE.cta[lang]} →</a> <a class="glink" href="${fixMail(h)}">${RT_[lang].fix} →</a>
+ ${goCard(h)}
+ <div class="card wx" id="wx" data-id="${h.id}"></div>
  ${ROUTES[h.id]?`<div class="sec prof"><h4>${t.prof}</h4>${profile(ROUTES[h.id],h)}<p class="calc">${t.profhint}</p></div>`:''}
  <div class="sec"><h4>${t.when}</h4><div class="months">${h.months.map(m=>`<span class="m${m}"></span>`).join('')}</div>
   <div class="mlab">${t.months.map(m=>`<span>${m}</span>`).join('')}</div>
   <div class="leg"><span><i style="background:#5f9b62"></i>${t.best}</span><span><i style="background:#e7b96b"></i>${t.maybe}</span></div>${h.months.includes(1)?`<p class="calc">${h.tags.includes('coast')?t.mcoast:h.tags.includes('summit')?t.mwin:t.mlow}</p>`:''}</div>
- <div class="sec wx" id="wx" data-id="${h.id}"></div>
- <div class="sec"><dl class="kv"><dt>${t.start}</dt><dd>${esc(h.start)}</dd><dt>${t.drive}</dt><dd>${drv(h)}</dd></dl></div>
+ <div class="sec near" id="near" data-id="${h.id}"></div>
  ${(WL[h.id]||[]).length?`<div class="sec"><h4>${t.wltracks}</h4><ul class="wl">${WL[h.id].map(w=>`<li><a href="https://es.wikiloc.com${esc(w.u)}" target="_blank" rel="noopener">${esc(w.n)} ↗</a><span>${fmtKm(w.km)} · +${w.up} m${w.nr?` · ★ ${String(w.r).replace('.',lang==='en'?'.':',')} (${w.nr} ${t.ratings})`:''}${w.tr?` · TrailRank ${w.tr}`:''}</span></li>`).join('')}</ul><p class="calc">${esc(t.wlnote)}</p></div>`:''}
- <div class="sec links"><button class="lnkbtn" id="gpxbtn">${t.gpx} ↓</button><button class="lnkbtn" id="sharebtn">${t.share}</button><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.gq)}" target="_blank" rel="noopener">${t.gmaps} ↗</a><a href="https://www.google.com/search?q=${encodeURIComponent('site:wikiloc.com '+h.name.split(' · ')[0]+' '+h.start.split(' (')[0])}" target="_blank" rel="noopener">${(WL[h.id]||[]).length?t.wlmore:t.wikiloc} ↗</a><a href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">${t.addph}</a></div>
+ <div class="sec links"><a href="https://www.google.com/search?q=${encodeURIComponent('site:wikiloc.com '+h.name.split(' · ')[0]+' '+h.start.split(' (')[0])}" target="_blank" rel="noopener">${(WL[h.id]||[]).length?t.wlmore:t.wikiloc} ↗</a><a href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">${t.addph}</a></div>
  <div class="sec"><h4>${t.src}</h4><div class="links">${h.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])} ↗</a>`).join('')}</div></div><p class="foot">${{es:'Información orientativa: cada uno es responsable de su seguridad en el monte. En caso de emergencia, llama al 112.',eu:'Informazio orientagarria: bakoitza da bere segurtasunaren arduraduna mendian. Larrialdietan, deitu 112ra.',en:'For guidance only: everyone is responsible for their own safety in the hills. In an emergency, call 112.'}[lang]} ${legalLink()}</p></div>`;
  $('d').querySelectorAll('.vtabs button').forEach(b=>b.onclick=()=>{nav(b.dataset.v)});
  const ps=document.getElementById('profsvg');if(ps){ps.onpointermove=profHover;ps.onpointerleave=profOut;ps.onpointerdown=profHover}
@@ -571,7 +613,7 @@ function renderDetail(h){
  document.getElementById('gpxbtn').onclick=()=>gpx(h);
  document.getElementById('sharebtn').onclick=e=>{const u=location.href;(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>{e.target.textContent=t.copied}).catch(()=>{prompt('',u)})};
 
- weather(h);
+ weather(h);nearby(h);
 }
 // the drawn line as a GPX file, for the phone or the watch
 function gpx(h){const c=ROUTES[h.id];if(!c)return;const x=c.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt>`).join('\n');
