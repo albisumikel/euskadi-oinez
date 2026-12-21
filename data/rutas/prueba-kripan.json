@@ -1,0 +1,20 @@
+{
+ "id": "prueba-kripan",
+ "r": "rioja",
+ "name": "Prueba Avellanal",
+ "ic": "peak",
+ "tags": ["summit"],
+ "type": "oab",
+ "start": "Kripan",
+ "gq": "Kripan",
+ "months": [2,2,2,2,2,1,1,1,2,2,2,2],
+ "lead": {
+  "es": "Desde Kripan por los dólmenes de la ladera hasta el Alto del Avellanal, en la sierra de Toloño.",
+  "eu": "Kripandik maldako trikuharrien ondotik Avellanaleko gailurreraino, Toloño mendilerroan.",
+  "en": "From Kripan past the dolmens on the hillside to the Alto del Avellanal, on the Toloño ridge."
+ },
+ "src": [["OpenStreetMap","https://www.openstreetmap.org/#map=15/42.6135/-2.5311"]],
+ "input": {
+  "waypoints": [[42.5967,-2.5183],[42.6134,-2.5311]]
+ }
+}

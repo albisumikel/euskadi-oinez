@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Builds the website from data/ and web/ into a folder ready to publish.
+
+  python3 tools/build.py --check                 only validate data/ (fast; run before every commit)
+  python3 tools/build.py --out dist --hd ../assets/hd     full site, one page per route and per district
+  python3 tools/build.py --out preview --preview  single-page build (#addresses), as used in the Claude preview
+
+Standard library only, so it runs the same on a laptop and in GitHub Actions.
+"""
+import argparse, glob, html, json, os, re, shutil, sys
+from datetime import date
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SITE_URL = 'https://euskadioinez.com'
+PROV = {'bi': 'Bizkaia', 'gi': 'Gipuzkoa', 'ar': 'Araba'}
+ICONS = {'peak', 'coast', 'falls', 'forest'}
+TAGS = {'summit', 'coast', 'family'}
+TYPES = {'loop', 'oab', 'line'}
+LEVELS = {'oficial', 'calculada', 'recorrida'}
+LANGS = ('es', 'eu', 'en')
+# what the page keeps in memory for every route (tracks, photos and Wikiloc go to their own files)
+LIGHT = ['id', 'of', 'lab', 'r', 'name', 'ic', 'tags', 'type', 'top', 'll', 'start', 'gq', 'months', 'lead', 'note', 'refs', 'src',
+         'km', 'gain', 'time', 'diff', 'status']
+
+
+def load():
+    com = json.load(open(f'{ROOT}/data/comarcas.json', encoding='utf-8'))
+    mapa = json.load(open(f'{ROOT}/data/mapa.json', encoding='utf-8'))
+    routes = []
+    for f in sorted(glob.glob(f'{ROOT}/data/rutas/*.json')):
+        try:
+            r = json.load(open(f, encoding='utf-8'))
+        except json.JSONDecodeError as e:
+            raise SystemExit(f'ERROR {os.path.basename(f)}: JSON no válido: {e}')
+        r['_file'] = os.path.basename(f)
+        routes.append(r)
+    return com, mapa, routes
+
+
+def validate(com, routes, hd=None):
+    errs, warns = [], []
+    ck = {c['k'] for c in com}
+    ids = {}
+    for r in routes:
+        f = r['_file']; rid = r.get('id')
+        E = lambda m: errs.append(f'{f}: {m}')
+        W = lambda m: warns.append(f'{f}: {m}')
+        if not rid or not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', rid):
+            E('"id" vacío o con caracteres no permitidos (solo a-z, 0-9 y guiones)'); continue
+        if f != rid + '.json':
+            E(f'el archivo debería llamarse {rid}.json')
+        if rid in ids:
+            E(f'id repetido (también en {ids[rid]})')
+        ids[rid] = f
+    by = {r['id']: r for r in routes if r.get('id')}
+    for r in routes:
+        f = r['_file']; rid = r.get('id')
+        if not rid: continue
+        E = lambda m: errs.append(f'{f}: {m}')
+        W = lambda m: warns.append(f'{f}: {m}')
+        var = bool(r.get('of'))
+        if var:
+            p = by.get(r['of'])
+            if not p: E(f'"of" apunta a una ruta que no existe: {r["of"]}')
+            elif p.get('of'): E('una variante no puede colgar de otra variante')
+            if not isinstance(r.get('lab'), dict) or any(not r['lab'].get(l) for l in LANGS): E('las variantes necesitan "lab" en es, eu y en')
+        else:
+            if not r.get('name'): E('falta "name"')
+            ll = r.get('ll')
+            if not (isinstance(ll, list) and len(ll) == 2): E('falta "ll" [lat, lon] de la cima o punto principal')
+        if r.get('r') not in ck: E(f'comarca "{r.get("r")}" no existe en data/comarcas.json')
+        if r.get('ic') not in ICONS: E(f'"ic" debe ser uno de {sorted(ICONS)}')
+        if not set(r.get('tags', [])) <= TAGS: E(f'"tags" solo admite {sorted(TAGS)}')
+        if r.get('type') not in TYPES: E(f'"type" debe ser uno de {sorted(TYPES)}')
+        m = r.get('months')
+        if not (isinstance(m, list) and len(m) == 12 and all(x in (0, 1, 2) for x in m)): E('"months" necesita 12 valores 0, 1 o 2')
+        if not r.get('start'): E('falta "start" (punto de salida)')
+        lead = r.get('lead') or {}
+        for l in LANGS:
+            if not lead.get(l): E(f'falta el texto "lead" en {l}')
+        if r.get('note'):
+            for l in LANGS:
+                if not r['note'].get(l): E(f'"note" sin texto en {l}')
+        for k in ('km', 'gain'):
+            if not isinstance(r.get(k), (int, float)) or r[k] < 0: E(f'"{k}" no es un número válido')
+        if r.get('diff') not in (1, 2, 3): E('"diff" debe ser 1, 2 o 3')
+        if not r.get('time'): E('falta "time"')
+        t = r.get('track') or []
+        if len(t) < 2: E('falta el trazado ("track")')
+        else:
+            bad = [p for p in t if not (isinstance(p, list) and len(p) == 3 and -3.7 < p[0] < -1.5 and 42.3 < p[1] < 43.6)]
+            if bad: E(f'{len(bad)} puntos del trazado fuera de Euskadi o mal formados, p. ej. {bad[0]}')
+            elif r.get('type') in ('loop', 'oab'):
+                gap = ((t[0][0] - t[-1][0]) * 81400) ** 2 + ((t[0][1] - t[-1][1]) * 111000) ** 2
+                if gap > 300 ** 2: W('es circular o ida y vuelta, pero el trazado no termina donde empieza')
+        d = r.get('drv')
+        if d is None: W('sin tiempos en coche ("drv")')
+        elif not (isinstance(d, list) and len(d) == 3 and all(isinstance(x, int) for x in d)): E('"drv" necesita 3 minutos: [Bilbao, Donostia, Vitoria]')
+        s = r.get('status') or {}
+        if s.get('level') not in LEVELS: E(f'"status.level" debe ser uno de {sorted(LEVELS)}')
+        if s.get('level') == 'recorrida' and not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(s.get('date', ''))): E('una ruta "recorrida" necesita "status.date" (AAAA-MM-DD)')
+        for p in r.get('photos', []):
+            if not os.path.exists(f'{ROOT}/web/ph/{p.get("f")}'): E(f'foto que no está en web/ph: {p.get("f")}')
+            if not p.get('art') or not p.get('lic') or not p.get('page'): E(f'foto {p.get("f")} sin autor, licencia o enlace')
+        if not var and not r.get('photos'): W('sin fotos')
+        if hd is not None:
+            pk = r.get('of') or rid
+            pack = hd.get('pack', {}).get(pk)
+            if not pack: W('sin ortofoto de detalle (se verá solo el relieve general)')
+    return errs, warns
+
+
+def light(r):
+    return {k: r[k] for k in LIGHT if k in r}
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def head(title, desc, url, img, extra=''):
+    return (f'<title>{esc(title)}</title>\n<meta name="description" content="{esc(desc)}">\n'
+            f'<link rel="canonical" href="{url}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Euskadi oinez">\n'
+            f'<meta property="og:title" content="{esc(title)}">\n<meta property="og:description" content="{esc(desc)}">\n<meta property="og:url" content="{url}">\n'
+            + (f'<meta property="og:image" content="{img}">\n<meta name="twitter:card" content="summary_large_image">\n' if img else '')
+            + '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23b23a22%27 d=%27M2 20 9 8l4 6 3-4 6 10z%27/%3E%3C/svg%3E">\n'
+            + extra)
+
+
+def page(tpl, headhtml, body, paths):
+    out = tpl.replace('<!--HEAD-->', headhtml).replace('<!--LIST-->', body)
+    out = out.replace('<!--HTMLATTR-->', ' data-paths="1"' if paths else '')
+    if paths:
+        out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/">', 1)
+    return out
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out')
+    ap.add_argument('--hd', help='carpeta hd/ con las ortofotos de detalle (rama assets)')
+    ap.add_argument('--preview', action='store_true', help='una sola página con direcciones #, sin páginas por ruta')
+    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--strict', action='store_true', help='los avisos también paran la construcción')
+    a = ap.parse_args()
+
+    com, mapa, routes = load()
+    drafts = [r['id'] for r in routes if r.get('input') and not r.get('track')]
+    for d in drafts: print('aviso', d + '.json: borrador sin preparar (falta el trazado), no se publica todavía')
+    routes = [r for r in routes if r.get('id') not in drafts]
+    hdidx = json.load(open(f'{a.hd}/index.json')) if a.hd else None
+    errs, warns = validate(com, routes, hdidx)
+    for w in warns: print('aviso', w)
+    for e in errs: print('ERROR', e)
+    print(f'{len(routes)} rutas, {len(errs)} errores, {len(warns)} avisos')
+    if errs or (a.strict and warns):
+        sys.exit(1)
+    if a.check or not a.out:
+        return
+
+    out = a.out
+    if os.path.exists(out):
+        shutil.rmtree(out)
+    shutil.copytree(f'{ROOT}/web', out, ignore=shutil.ignore_patterns('index.html', '.*'))
+    if a.preview:
+        shutil.rmtree(f'{out}/ph/t', ignore_errors=True)   # the preview has a file limit; cards fall back to the full photos
+    if a.hd:
+        shutil.copytree(a.hd, f'{out}/hd', ignore=shutil.ignore_patterns('src', '.*'))
+    else:
+        os.makedirs(f'{out}/hd', exist_ok=True)
+        write(f'{out}/hd/index.json', '{}')
+        print('aviso: sin --hd, la web no tendrá ortofotos de detalle')
+
+    main_routes = [r for r in routes if not r.get('of')]
+    order = {c['k']: i for i, c in enumerate(com)}
+    routes.sort(key=lambda r: (order[r['r']], r.get('of') or '', r['id']))
+    data = dict(COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
+                WAY={r['id']: r['way'] for r in routes if r.get('way')}, MAP=mapa, BUILT=date.today().isoformat())
+    write(f'{out}/data.js', 'window.EO=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    write(f'{out}/routes.json', json.dumps({r['id']: r['track'] for r in routes}, separators=(',', ':')))
+    write(f'{out}/wl.json', json.dumps({r['id']: r['wikiloc'] for r in routes if r.get('wikiloc')}, ensure_ascii=False, separators=(',', ':')))
+    write(f'{out}/ph/index.json', json.dumps({r['id']: r['photos'] for r in routes if r.get('photos')}, ensure_ascii=False, separators=(',', ':')))
+
+    tpl = open(f'{ROOT}/web/index.html', encoding='utf-8').read()
+    home_title = 'Euskadi oinez · Rutas de senderismo de un día por Euskadi'
+    home_desc = f'{len(main_routes)} rutas de un día por los montes y la costa de Bizkaia, Gipuzkoa y Araba, en un mapa 3D: trazado, perfil, mejor época y GPX.'
+    byk = {c['k']: c for c in com}
+    if a.preview:
+        h = head(home_title, home_desc, SITE_URL + '/', None,
+                 '<meta name="claude:search" content="Interactive 3D relief map of the Basque Country with day hikes grouped by district, alternative ascents, profiles, best months and GPX downloads.">\n')
+        write(f'{out}/index.html', page(tpl, h, '', False))
+        print('vista previa en', out)
+        return
+
+    def photo_url(r):
+        ph = r.get('photos') or (next((x for x in routes if x['id'] == r.get('of')), {}) or {}).get('photos') or []
+        return f'{SITE_URL}/ph/{ph[0]["f"]}' if ph else None
+
+    def link(path, text):
+        return f'<a href="/{path}">{esc(text)}</a>'
+
+    # home
+    lst = ''.join(f'<li>{link("comarcas/" + c["k"] + "/", c["n"]["es"])} ({PROV[c["p"]]}): '
+                  + ', '.join(link('rutas/' + r['id'] + '/', r['name']) for r in main_routes if r['r'] == c['k']) + '</li>' for c in com)
+    body = f'<section class="intro pad"><p class="kick">Bizkaia · Gipuzkoa · Araba</p><h2 class="big">Rutas de un día por los montes y la costa de Euskadi</h2><p class="dek">{esc(home_desc)}</p><ul class="seo">{lst}</ul></section>'
+    big = next((photo_url(r) for r in main_routes if r['id'] == 'txindoki'), None) or photo_url(main_routes[0])
+    write(f'{out}/index.html', page(tpl, head(home_title, home_desc, SITE_URL + '/', big), body, True))
+    write(f'{out}/404.html', page(tpl, head('Euskadi oinez', home_desc, SITE_URL + '/', None, '<meta name="robots" content="noindex">\n'), '', True))
+    urls = ['/']
+    # districts
+    for c in com:
+        rs = [r for r in main_routes if r['r'] == c['k']]
+        t = f'{c["n"]["es"]}: rutas de senderismo · Euskadi oinez'
+        d = f'{c["d"]["es"]} {len(rs)} rutas de un día en {c["n"]["es"]} ({PROV[c["p"]]}).'
+        body = (f'<section class="intro pad"><p class="kick">{PROV[c["p"]]}</p><h2 class="big">{esc(c["n"]["es"])}</h2><p class="dek">{esc(c["d"]["es"])}</p><ul class="seo">'
+                + ''.join(f'<li>{link("rutas/" + r["id"] + "/", r["name"])}: {r["km"]} km, +{r["gain"]} m, {esc(r["time"])}</li>' for r in rs) + '</ul></section>')
+        img = next((photo_url(r) for r in rs if photo_url(r)), None)
+        write(f'{out}/comarcas/{c["k"]}/index.html', page(tpl, head(t, d, f'{SITE_URL}/comarcas/{c["k"]}/', img), body, True))
+        urls.append(f'/comarcas/{c["k"]}/')
+    # routes
+    DIFF = {1: 'fácil', 2: 'moderada', 3: 'difícil'}
+    for r in routes:
+        p = next((x for x in routes if x['id'] == r.get('of')), None) if r.get('of') else None
+        name = r.get('name') or p['name']
+        full = name + (' · ' + r['lab']['es'] if r.get('lab') else '')
+        c = byk[r['r']]
+        t = f'{full}: ruta de senderismo en {c["n"]["es"]} · Euskadi oinez'
+        d = f'{r["lead"]["es"]} {r["km"]} km, +{r["gain"]} m, {r["time"].replace("≈ ", "")}, dificultad {DIFF[r["diff"]]}. Salida: {r["start"]}.'
+        ld = {'@context': 'https://schema.org', '@type': 'TouristAttraction', 'name': full, 'description': r['lead']['es'],
+              'url': f'{SITE_URL}/rutas/{r["id"]}/', 'geo': {'@type': 'GeoCoordinates', 'latitude': (r.get('ll') or p['ll'])[0], 'longitude': (r.get('ll') or p['ll'])[1]},
+              'isAccessibleForFree': True, 'touristType': 'Senderismo'}
+        img = photo_url(r)
+        if img: ld['image'] = img
+        extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
+        body = (f'<article class="pad intro"><p class="kick">{link("comarcas/" + c["k"] + "/", c["n"]["es"])} · {PROV[c["p"]]}</p><h2 class="big">{esc(full)}</h2>'
+                f'<p class="lead">{esc(r["lead"]["es"])}</p><ul class="seo"><li>Distancia: {r["km"]} km</li><li>Desnivel: +{r["gain"]} m</li><li>Tiempo: {esc(r["time"])}</li>'
+                f'<li>Dificultad: {DIFF[r["diff"]]}</li><li>Salida: {esc(r["start"])}</li></ul></article>')
+        write(f'{out}/rutas/{r["id"]}/index.html', page(tpl, head(t, d, f'{SITE_URL}/rutas/{r["id"]}/', img, extra), body, True))
+        urls.append(f'/rutas/{r["id"]}/')
+    for k, t, d in [('guia', 'Antes de salir: consejos para el monte en Euskadi', 'Tiempo, seguridad, ganado, caza, transporte público y qué llevar para andar por el monte en Euskadi.'),
+                    ('recomienda', 'Recomienda una ruta · Euskadi oinez', 'Envíanos una ruta de un día por Euskadi que hayas recorrido y comprobado.')]:
+        write(f'{out}/{k}/index.html', page(tpl, head(t, d, f'{SITE_URL}/{k}/', None), f'<section class="intro pad"><h2 class="big">{esc(t)}</h2><p class="dek">{esc(d)}</p></section>', True))
+        urls.append(f'/{k}/')
+    today = date.today().isoformat()
+    write(f'{out}/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + ''.join(f'<url><loc>{SITE_URL}{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls) + '</urlset>\n')
+    write(f'{out}/robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')
+    write(f'{out}/.nojekyll', '')
+    n = sum(len(fs) for _, _, fs in os.walk(out))
+    print(f'web en {out}: {len(urls)} páginas, {n} archivos')
+
+
+if __name__ == '__main__':
+    main()

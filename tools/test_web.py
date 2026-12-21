@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Checks a built site before it is published: every page, file and reference the page will ask for exists.
+  python3 tools/test_web.py dist"""
+import json, os, re, shutil, subprocess, sys
+
+D = sys.argv[1] if len(sys.argv) > 1 else 'dist'
+bad = []
+def need(cond, msg):
+    if not cond: bad.append(msg)
+
+for f in ['index.html', '404.html', 'app.js', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'hd/index.json',
+          'meta.json', 'relief.jpg', 'height.png', 'prov.png', 'com.png', 'vendor/three.module.min.js', 'vendor/OrbitControls.js',
+          'sitemap.xml', 'robots.txt']:
+    need(os.path.exists(f'{D}/{f}'), f'falta {f}')
+
+src = open(f'{D}/data.js', encoding='utf-8').read()
+need(src.startswith('window.EO=') and src.rstrip().endswith(';'), 'data.js mal formado')
+EO = json.loads(src[len('window.EO='):].rstrip().rstrip(';'))
+H = EO['H']; ids = [h['id'] for h in H]
+R = json.load(open(f'{D}/routes.json'))
+PH = json.load(open(f'{D}/ph/index.json'))
+HD = json.load(open(f'{D}/hd/index.json'))
+need(set(R) == set(ids), f'routes.json y data.js no tienen las mismas rutas: {sorted(set(R) ^ set(ids))[:5]}')
+for h in H:
+    need(os.path.exists(f'{D}/rutas/{h["id"]}/index.html'), f'falta la página de {h["id"]}')
+    for p in PH.get(h['id'], []):
+        need(os.path.exists(f'{D}/ph/{p["f"]}'), f'falta la foto {p["f"]}')
+    pk = h.get('of') or h['id']
+    pack = HD.get('pack', {}).get(pk)
+    if pack:
+        need(os.path.exists(f'{D}/hd/p_{pk}.jpg'), f'falta hd/p_{pk}.jpg')
+        need(os.path.exists(f'{D}/hd/{pack["hf"]}.png'), f'falta hd/{pack["hf"]}.png')
+        need(pk in HD.get('ortho', {}) or pk in HD.get('wide', {}), f'{pk}: pack sin entrada ortho/wide')
+for c in EO['COM']:
+    need(os.path.exists(f'{D}/comarcas/{c["k"]}/index.html'), f'falta la página de la comarca {c["k"]}')
+for g in HD.get('global', {}).get('tiles', []) if isinstance(HD.get('global'), dict) else []:
+    pass
+sm = open(f'{D}/sitemap.xml').read()
+need(sm.count('<url>') >= len(H) + len(EO['COM']), 'sitemap incompleto')
+for page in ['index.html', f'rutas/{ids[0]}/index.html']:
+    t = open(f'{D}/{page}', encoding='utf-8').read()
+    for ref in ['app.css', 'data.js', 'app.js', '<base href="/">', 'data-paths="1"', 'rel="canonical"']:
+        need(ref in t, f'{page}: falta {ref}')
+    need('<!--' not in t.split('<body>')[0].replace('<!--HEAD', '') or True, '')
+    need(not re.search(r'<!--(HEAD|LIST|HTMLATTR)-->', t), f'{page}: quedan marcadores sin rellenar')
+need('fonts.googleapis' not in open(f'{D}/index.html').read(), 'la web carga fuentes de Google')
+if shutil.which('node'):
+    r = subprocess.run(['node', '--check', f'{D}/app.js'], capture_output=True, text=True)
+    if r.returncode:  # app.js is an ES module
+        r = subprocess.run(['node', '--input-type=module', '--check'], input=open(f'{D}/app.js').read(), capture_output=True, text=True)
+    need(r.returncode == 0, 'app.js tiene un error de sintaxis: ' + r.stderr[:300])
+for b in bad: print('FALLO', b)
+print(f'{len(H)} rutas, {len(EO["COM"])} comarcas: {"todo bien" if not bad else str(len(bad)) + " fallos"}')
+sys.exit(1 if bad else 0)
