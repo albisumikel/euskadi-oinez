@@ -568,7 +568,7 @@ async function nearby(h){const el=document.getElementById('near');if(!el||el.dat
  const get=async wl=>{const u=`https://${wl}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${c[0].toFixed(5)}%7C${c[1].toFixed(5)}&ggsradius=10000&ggslimit=50&prop=coordinates%7Cpageimages%7Cdescription%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=320&colimit=50`;
   const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();const K=NEARK[wl];
   return Object.values(j.query?.pages||{}).filter(p=>p.coordinates&&p.description&&K.ok.test(p.description)&&!K.no.test(p.description)&&!K.no.test(p.title)&&!NEARH.test(p.description))
-   .map(p=>{const ll=[p.coordinates[0].lat,p.coordinates[0].lon];return {t:p.title,d:p.description,u:p.fullurl,img:p.thumbnail?.source,ll,km:hav(c,ll),town:NEARW.test(p.description)}})};
+   .map(p=>{const ll=[p.coordinates[0].lat,p.coordinates[0].lon];return {t:p.title,d:p.description,u:p.fullurl,img:p.thumbnail&&!/\.svg|flag|bandera|escudo|coat.of.arms|armas|blas|ikur|mapa|map[_.-]|locat|localiz|kokapen|situaci/i.test(decodeURIComponent(p.thumbnail.source))?p.thumbnail.source:null,ll,km:hav(c,ll),town:NEARW.test(p.description)}})};
  const key=h.id+'|'+lang;let list=NEARC.get(key);
  if(!list){try{let a=await get(lang);if(lang!=='es'&&a.length<4){const b=await get('es');const seen=new Set(a.map(x=>x.ll.join()));a=a.concat(b.filter(x=>!seen.has(x.ll.join())))}
   const seen=new Set();list=a.filter(x=>{const k=x.t.toLowerCase();if(seen.has(k))return false;seen.add(k);return x.km>0.15})
