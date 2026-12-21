@@ -173,6 +173,7 @@ def commons_candidates(r, ll, n=16):
             art = re.sub('<[^>]+>', '', md.get('Artist', {}).get('value', '')).strip()[:80] or 'Wikimedia Commons'
             out.append(dict(title=p['title'], thumb=m.get('thumburl'), page=m.get('descriptionurl'),
                             art=art, lic=md.get('LicenseShortName', {}).get('value', '')))
+    out.sort(key=lambda c: titles.index(c['title']) if c['title'] in titles else 99)   # nearest first, as geosearch returned them
     return out[:n]
 
 
