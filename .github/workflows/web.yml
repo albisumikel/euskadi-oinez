@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.guardar.outputs.sha }}
-      assets: ${{ steps.ramas.outputs.assets }}
+      assets: ${{ steps.guardar.outputs.leer }}
     steps:
       - uses: actions/checkout@v4
       - id: ramas
@@ -33,6 +33,7 @@ jobs:
           URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
           if git ls-remote --exit-code --heads origin "$A" >/dev/null; then B="$A"; else B=assets; fi
           git clone --quiet --depth=1 --branch "$B" --single-branch "$URL" assets
+          echo "base=$B" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -46,13 +47,16 @@ jobs:
         name: Guardar resultados
         env:
           ASSETS: ${{ steps.ramas.outputs.assets }}
+          BASE: ${{ steps.ramas.outputs.base }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cd assets
+          LEER="$BASE"   # the branch the build reads: this run's own if it wrote images, otherwise the one it started from
           if [ -n "$(git status --porcelain)" ]; then
-            git add -A && git commit --quiet -m "Ortofotos de detalle (${GITHUB_SHA::7})" && git push --quiet origin "HEAD:$ASSETS"
+            git add -A && git commit --quiet -m "Ortofotos de detalle (${GITHUB_SHA::7})" && git push --quiet origin "HEAD:$ASSETS" && LEER="$ASSETS"
           fi
+          echo "leer=$LEER" >> "$GITHUB_OUTPUT"
           cd ..
           if grep -q '^## ' informe.txt 2>/dev/null; then cp informe.txt data/informe.txt; fi
           git add data web
