@@ -88,3 +88,14 @@ Para marcar una ruta como recorrida a mano: `"status": {"level": "recorrida", "d
 | campo | qué es |
 |---|---|
 | `cloudflare_analytics` | token público de Cloudflare Web Analytics (32 letras y números). Vacío = sin estadísticas. Con token, cada página carga el contador sin cookies y la página de aviso legal lo menciona. |
+
+## Cómo está hecha la web
+
+| archivo | qué hace |
+|---|---|
+| `web/app.js` | la interfaz: lista, filtros, ficha, guardadas, tiempo y GPS |
+| `web/map.js` | el mapa 3D; en el móvil solo se carga al abrirlo |
+| `web/content.js` | textos largos en los tres idiomas |
+| `web/sw.js` | uso sin cobertura: guarda la web y las rutas guardadas |
+
+`tools/build.py` marca cada versión con una huella para que nadie mezcle archivos viejos y nuevos.

@@ -7,7 +7,7 @@
 
 Standard library only, so it runs the same on a laptop and in GitHub Actions.
 """
-import argparse, glob, html, json, os, re, shutil, sys
+import argparse, glob, hashlib, html, json, os, re, shutil, sys
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -124,7 +124,7 @@ def head(title, desc, url, img, extra=''):
             f'<link rel="canonical" href="{url}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Euskadi oinez">\n'
             f'<meta property="og:title" content="{esc(title)}">\n<meta property="og:description" content="{esc(desc)}">\n<meta property="og:url" content="{url}">\n'
             + (f'<meta property="og:image" content="{img}">\n<meta name="twitter:card" content="summary_large_image">\n' if img else '')
-            + '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23b23a22%27 d=%27M2 20 9 8l4 6 3-4 6 10z%27/%3E%3C/svg%3E">\n'
+            + '<link rel="icon" href="icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="manifest" href="manifest.webmanifest">\n'
             + extra)
 
 
@@ -145,6 +145,18 @@ def stats_tag():
     tok = SITE['cloudflare_analytics'] if SITE else ''
     return (f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token":"{tok}","spa":true}}\'></script>\n'
             if tok else '')
+
+
+def stamp(out, preview):
+    """Every text file carries the build's fingerprint (__V__), so a visitor never mixes two versions of the site."""
+    h = hashlib.sha1()
+    for f in ['app.js', 'content.js', 'map.js', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
+        h.update(open(f'{out}/{f}', 'rb').read())
+    v = h.hexdigest()[:10]
+    for f in ['app.js', 'map.js', 'sw.js']:
+        t = open(f'{out}/{f}', encoding='utf-8').read()
+        write(f'{out}/{f}', t.replace('?v=__V__', '') if preview else t.replace('__V__', v))
+    return v
 
 
 def page(tpl, headhtml, body, paths):
@@ -211,6 +223,13 @@ def main():
     write(f'{out}/ph/index.json', json.dumps({r['id']: r['photos'] for r in routes if r.get('photos')}, ensure_ascii=False, separators=(',', ':')))
 
     tpl = open(f'{ROOT}/web/index.html', encoding='utf-8').read()
+    v = stamp(out, a.preview)
+    tpl = tpl.replace('?v=__V__', '' if a.preview else '?v=' + v)
+    if a.preview:
+        os.remove(f'{out}/sw.js')
+    write(f'{out}/manifest.webmanifest', json.dumps(dict(name='Euskadi oinez', short_name='Euskadi oinez', description='Rutas de un día por Euskadi, con mapa y GPS',
+          start_url='./', scope='./', display='standalone', background_color='#ffffff', theme_color='#0a6340', lang='es',
+          icons=[dict(src=f'icon-{n}.png', sizes=f'{n}x{n}', type='image/png', purpose='any maskable') for n in (192, 512)]), ensure_ascii=False))
     home_title = 'Euskadi oinez · Rutas de senderismo de un día por Euskadi'
     home_desc = f'{len(main_routes)} rutas de un día por los montes y la costa de Bizkaia, Gipuzkoa y Araba, en un mapa 3D: trazado, perfil, mejor época y GPX.'
     byk = {c['k']: c for c in com}
@@ -231,7 +250,7 @@ def main():
     # home
     lst = ''.join(f'<li>{link("comarcas/" + c["k"] + "/", c["n"]["es"])} ({PROV[c["p"]]}): '
                   + ', '.join(link('rutas/' + r['id'] + '/', r['name']) for r in main_routes if r['r'] == c['k']) + '</li>' for c in com)
-    body = f'<section class="intro pad"><p class="kick">Bizkaia · Gipuzkoa · Araba</p><h2 class="big">Rutas de un día por los montes y la costa de Euskadi</h2><p class="dek">{esc(home_desc)}</p><ul class="seo">{lst}</ul></section>'
+    body = f'<section class="intro"><p class="kick">Bizkaia · Gipuzkoa · Araba</p><h1>Rutas de un día por los montes y la costa de Euskadi</h1><p class="dek">{esc(home_desc)}</p><ul class="seo">{lst}</ul></section>'
     big = next((photo_url(r) for r in main_routes if r['id'] == 'txindoki'), None) or photo_url(main_routes[0])
     write(f'{out}/index.html', page(tpl, head(home_title, home_desc, SITE_URL + '/', big), body, True))
     write(f'{out}/404.html', page(tpl, head('Euskadi oinez', home_desc, SITE_URL + '/', None, '<meta name="robots" content="noindex">\n'), '', True))
@@ -241,7 +260,7 @@ def main():
         rs = [r for r in main_routes if r['r'] == c['k']]
         t = f'{c["n"]["es"]}: rutas de senderismo · Euskadi oinez'
         d = f'{c["d"]["es"]} {len(rs)} rutas de un día en {c["n"]["es"]} ({PROV[c["p"]]}).'
-        body = (f'<section class="intro pad"><p class="kick">{PROV[c["p"]]}</p><h2 class="big">{esc(c["n"]["es"])}</h2><p class="dek">{esc(c["d"]["es"])}</p><ul class="seo">'
+        body = (f'<section class="intro"><p class="kick">{PROV[c["p"]]}</p><h1>{esc(c["n"]["es"])}</h1><p class="dek">{esc(c["d"]["es"])}</p><ul class="seo">'
                 + ''.join(f'<li>{link("rutas/" + r["id"] + "/", r["name"])}: {r["km"]} km, +{r["gain"]} m, {esc(r["time"])}</li>' for r in rs) + '</ul></section>')
         img = next((photo_url(r) for r in rs if photo_url(r)), None)
         write(f'{out}/comarcas/{c["k"]}/index.html', page(tpl, head(t, d, f'{SITE_URL}/comarcas/{c["k"]}/', img), body, True))
@@ -261,7 +280,7 @@ def main():
         img = photo_url(r)
         if img: ld['image'] = img
         extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
-        body = (f'<article class="pad intro"><p class="kick">{link("comarcas/" + c["k"] + "/", c["n"]["es"])} · {PROV[c["p"]]}</p><h2 class="big">{esc(full)}</h2>'
+        body = (f'<article class="intro"><p class="kick">{link("comarcas/" + c["k"] + "/", c["n"]["es"])} · {PROV[c["p"]]}</p><h1>{esc(full)}</h1>'
                 f'<p class="lead">{esc(r["lead"]["es"])}</p><ul class="seo"><li>Distancia: {r["km"]} km</li><li>Desnivel: +{r["gain"]} m</li><li>Tiempo: {esc(r["time"])}</li>'
                 f'<li>Dificultad: {DIFF[r["diff"]]}</li><li>Salida: {esc(r["start"])}</li></ul></article>')
         write(f'{out}/rutas/{r["id"]}/index.html', page(tpl, head(t, d, f'{SITE_URL}/rutas/{r["id"]}/', img, extra), body, True))
@@ -269,8 +288,12 @@ def main():
     for k, t, d in [('guia', 'Antes de salir: consejos para el monte en Euskadi', 'Tiempo, seguridad, ganado, caza, transporte público y qué llevar para andar por el monte en Euskadi.'),
                     ('recomienda', 'Recomienda una ruta · Euskadi oinez', 'Envíanos una ruta de un día por Euskadi que hayas recorrido y comprobado.'),
                     ('legal', 'Aviso legal y privacidad · Euskadi oinez', 'Información orientativa, responsabilidad en el monte y qué datos se tratan al usar Euskadi oinez.')]:
-        write(f'{out}/{k}/index.html', page(tpl, head(t, d, f'{SITE_URL}/{k}/', None), f'<section class="intro pad"><h2 class="big">{esc(t)}</h2><p class="dek">{esc(d)}</p></section>', True))
+        write(f'{out}/{k}/index.html', page(tpl, head(t, d, f'{SITE_URL}/{k}/', None), f'<section class="intro"><h1>{esc(t)}</h1><p class="dek">{esc(d)}</p></section>', True))
         urls.append(f'/{k}/')
+    write(f'{out}/comarcas/index.html', page(tpl, head('Rutas por comarca · Euskadi oinez', 'Las 21 comarcas de Bizkaia, Gipuzkoa y Araba con sus rutas de un día.', f'{SITE_URL}/comarcas/', None),
+          f'<section class="intro"><h1>Rutas por comarca</h1><ul class="seo">{lst}</ul></section>', True))
+    urls.append('/comarcas/')
+    write(f'{out}/guardadas/index.html', page(tpl, head('Guardadas · Euskadi oinez', home_desc, f'{SITE_URL}/guardadas/', None, '<meta name="robots" content="noindex">\n'), '', True))
     today = date.today().isoformat()
     write(f'{out}/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + ''.join(f'<url><loc>{SITE_URL}{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls) + '</urlset>\n')
