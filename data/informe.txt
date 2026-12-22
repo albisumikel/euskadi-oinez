@@ -1,0 +1,7 @@
+1 rutas pendientes
+## ulia
+   trazado (brouter): 6.3 km, +350 m, ≈ 2 h 15, dificultad 1, cima 219 m
+   aviso: Overpass no respondió, la ruta queda como "calculada": https://overpass-api.de/api/interpreter: HTTP Error 502: Bad Gateway
+   señalización: 0% sobre senderos marcados [] -> calculada
+   en coche: Bilbao 80 min, Donostia 5 min, Vitoria 80 min
+   ortofoto de detalle: 3072x4096 px, 1.9 MB
