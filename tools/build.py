@@ -154,7 +154,7 @@ def stats_tag():
 def stamp(out, preview):
     """Every text file carries the build's fingerprint (__V__), so a visitor never mixes two versions of the site."""
     h = hashlib.sha1()
-    for f in ['app.js', 'content.js', 'map.js', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
+    for f in ['app.js', 'content.js', 'map.js', 'xp.js', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
         h.update(open(f'{out}/{f}', 'rb').read())
     v = h.hexdigest()[:10]
     for f in ['app.js', 'map.js', 'sw.js']:

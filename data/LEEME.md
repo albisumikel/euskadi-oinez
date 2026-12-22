@@ -97,5 +97,7 @@ Para marcar una ruta como recorrida a mano: `"status": {"level": "recorrida", "d
 | `web/map.js` | el mapa 3D; en el móvil solo se carga al abrirlo |
 | `web/content.js` | textos largos en los tres idiomas |
 | `web/sw.js` | uso sin cobertura: guarda la web y las rutas guardadas |
+| `web/xp.js` | "Vivirla en 3D": sol, sombras, nubes y hielo previstos sobre el relieve real |
+| `web/real.png` | relieve verdadero de toda la zona; el mapa general usa una maqueta con Euskadi elevada |
 
 `tools/build.py` marca cada versión con una huella para que nadie mezcle archivos viejos y nuevos.

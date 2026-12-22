@@ -4,12 +4,13 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { LineSegments2 } from './vendor/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from './vendor/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from './vendor/lines/LineMaterial.js';
+import { SUNLIB, xpU, createXP } from './xp.js?v=__V__';
 export const GC=['#e5261f','#1f6fd6','#8a3fc2','#0f8f6b']; // the ways up of one summit
 export async function createMap(cb,ROUTES,DCOL){
 const EO=window.EO;const {COM,H,WAY}=EO;const {EUSLINE,COMLINES,CITIES,AREAS}=EO.MAP;
 const $=id=>document.getElementById(id);const TOUCH=matchMedia('(max-width:860px)').matches,LINE='#e5261f';
 const grp=h=>{const p=h.of?H.find(x=>x.id===h.of):h;return [p,...H.filter(x=>x.of===p.id)]};
-let zone='all',current=null,USER=null;
+let zone='all',current=null,USER=null,XSAVE=null,patchP=Promise.resolve(),hdOk;const hdP=new Promise(r=>{hdOk=r});
 // ---------- three ----------
 const canvas=$('map');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,stencil:true,powerPreference:"high-performance"});
@@ -23,16 +24,18 @@ const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(-60,90,-50)
 let EX=1.9;const bgU={value:new THREE.Vector3(.925,.894,.827)};
 const comU={value:null},cSelU={value:0},cHovU={value:0},cOnU={value:0};const provU={value:null},pSelU={value:new THREE.Vector3(1,1,1)},pHovU={value:new THREE.Vector3()},pOnU={value:0},pBdU={value:1};
 const holeU={value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},bU={value:new THREE.Vector2(1,1)},sinkU={value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},sinkB={value:1};
+const XU=xpU(THREE);let XP=null;
+const XPF='if(uXP>0.5){vec3 xc=xpShade(diffuseColor.rgb,normalize((vec4(normalize(vNormal),0.0)*viewMatrix).xyz),vXW);gl_FragColor.rgb=pow(max(xc,0.0),vec3(0.4545));}\n';
 function terrainMat(tex){const m=new THREE.MeshLambertMaterial({map:tex});
- m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uBg:bgU,uHole:holeU,uB:bU,uSink:sinkU,uSinkB:sinkB,uProv:provU,uPSel:pSelU,uPHov:pHovU,uPOn:pOnU,uPBd:pBdU,uCom:comU,uCSel:cSelU,uCHov:cHovU,uCOn:cOnU});
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,XU,{uBg:bgU,uHole:holeU,uB:bU,uSink:sinkU,uSinkB:sinkB,uProv:provU,uPSel:pSelU,uPHov:pHovU,uPOn:pOnU,uPBd:pBdU,uCom:comU,uCSel:cSelU,uCHov:cHovU,uCOn:cOnU});
   // under the detail patch the overview sinks out of sight, so the photo is never covered by the coarser relief
-  sh.vertexShader='varying vec3 vW;uniform vec4 uSink;uniform float uSinkB;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w0=modelMatrix*vec4(transformed,1.0);vec2 dd=min(w0.xz-uSink.xy,uSink.zw-w0.xz);transformed.y-=smoothstep(0.0,uSinkB,min(dd.x,dd.y))*0.45;}').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.0)).xyz;');
-  sh.fragmentShader='uniform vec3 uBg;uniform vec4 uHole;uniform vec2 uB;varying vec3 vW;uniform sampler2D uProv;uniform vec3 uPSel;uniform vec3 uPHov;uniform float uPOn;uniform float uPBd;uniform sampler2D uCom;uniform float uCSel;uniform float uCHov;uniform float uCOn;\n'+sh.fragmentShader
+  sh.vertexShader='varying vec3 vW;varying vec3 vXW;uniform vec4 uSink;uniform float uSinkB;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w0=modelMatrix*vec4(transformed,1.0);vec2 dd=min(w0.xz-uSink.xy,uSink.zw-w0.xz);transformed.y-=smoothstep(0.0,uSinkB,min(dd.x,dd.y))*0.45;}').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.0)).xyz;vXW=(modelMatrix*vec4(position,1.0)).xyz;');
+  sh.fragmentShader='varying vec3 vXW;\n'+SUNLIB+'uniform vec3 uBg;uniform vec4 uHole;uniform vec2 uB;varying vec3 vW;uniform sampler2D uProv;uniform vec3 uPSel;uniform vec3 uPHov;uniform float uPOn;uniform float uPBd;uniform sampler2D uCom;uniform float uCSel;uniform float uCHov;uniform float uCOn;\n'+sh.fragmentShader
    .replace('void main() {','void main() {\nif(vW.x>uHole.x&&vW.x<uHole.z&&vW.z>uHole.y&&vW.z<uHole.w)discard;')
-   .replace('#include <dithering_fragment>','if(uPOn>0.5){vec3 pm=texture2D(uProv,vW.xz/(2.0*uB)+0.5).rgb;float inE=clamp(pm.r+pm.g+pm.b,0.0,1.0);float sl=clamp(dot(pm,uPSel),0.0,1.0);vec3 c=gl_FragColor.rgb;float gy=dot(c,vec3(.3,.59,.11));gl_FragColor.rgb=mix(c,mix(c,vec3(gy),.65)*.86,(inE-sl));gl_FragColor.rgb+=clamp(dot(pm,uPHov),0.0,1.0)*vec3(.09,.08,.05);vec3 b3=1.0-smoothstep(vec3(0.0),vec3(.24),abs(pm-.5));float bd=max(b3.r,max(b3.g,b3.b));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.0,.98,.93),bd*.8*uPBd);}\nif(uCOn>0.5){vec2 cq=vW.xz/(2.0*uB)+0.5;vec2 tx=vec2(1.0/675.0,1.0/576.0);float ci=floor(texture2D(uCom,cq).r*25.5+.5);float n1=floor(texture2D(uCom,cq+vec2(tx.x,0.)).r*25.5+.5),n2=floor(texture2D(uCom,cq-vec2(tx.x,0.)).r*25.5+.5),n3=floor(texture2D(uCom,cq+vec2(0.,tx.y)).r*25.5+.5),n4=floor(texture2D(uCom,cq-vec2(0.,tx.y)).r*25.5+.5);float cb=(ci>.5&&(n1!=ci||n2!=ci||n3!=ci||n4!=ci))?1.:0.;vec3 c2=gl_FragColor.rgb;bool sel=uCSel>.5&&abs(ci-uCSel)<.5;if(uCSel>.5&&!sel){float gy=dot(c2,vec3(.3,.59,.11));c2=mix(c2,vec3(gy),.62)*.84;}if(uCHov>.5&&abs(ci-uCHov)<.5)c2+=vec3(.09,.08,.05);gl_FragColor.rgb=c2;}\nvec2 q=vW.xz/(2.0*uB)+0.5;float eg=smoothstep(0.0,0.09,min(min(q.x,1.0-q.x),min(q.y,1.0-q.y)));gl_FragColor.rgb=mix(uBg,gl_FragColor.rgb,eg);\n#include <dithering_fragment>')};
+   .replace('#include <dithering_fragment>','if(uXP>0.5&&uPOn>0.5){vec3 p0=texture2D(uProv,vXW.xz/(2.0*uB)+0.5).rgb;diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.34,.42,.22),diffuseColor.rgb*vec3(.80,.86,.74),clamp(p0.r+p0.g+p0.b,0.0,1.0));}'+XPF+'if(uXP<0.5&&uPOn>0.5){vec3 pm=texture2D(uProv,vW.xz/(2.0*uB)+0.5).rgb;float inE=clamp(pm.r+pm.g+pm.b,0.0,1.0);float sl=clamp(dot(pm,uPSel),0.0,1.0);vec3 c=gl_FragColor.rgb;float gy=dot(c,vec3(.3,.59,.11));gl_FragColor.rgb=mix(c,mix(c,vec3(gy),.65)*.86,(inE-sl));gl_FragColor.rgb+=clamp(dot(pm,uPHov),0.0,1.0)*vec3(.09,.08,.05);vec3 b3=1.0-smoothstep(vec3(0.0),vec3(.24),abs(pm-.5));float bd=max(b3.r,max(b3.g,b3.b));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.0,.98,.93),bd*.8*uPBd);}\nif(uXP<0.5&&uCOn>0.5){vec2 cq=vW.xz/(2.0*uB)+0.5;vec2 tx=vec2(1.0/675.0,1.0/576.0);float ci=floor(texture2D(uCom,cq).r*25.5+.5);float n1=floor(texture2D(uCom,cq+vec2(tx.x,0.)).r*25.5+.5),n2=floor(texture2D(uCom,cq-vec2(tx.x,0.)).r*25.5+.5),n3=floor(texture2D(uCom,cq+vec2(0.,tx.y)).r*25.5+.5),n4=floor(texture2D(uCom,cq-vec2(0.,tx.y)).r*25.5+.5);float cb=(ci>.5&&(n1!=ci||n2!=ci||n3!=ci||n4!=ci))?1.:0.;vec3 c2=gl_FragColor.rgb;bool sel=uCSel>.5&&abs(ci-uCSel)<.5;if(uCSel>.5&&!sel){float gy=dot(c2,vec3(.3,.59,.11));c2=mix(c2,vec3(gy),.62)*.84;}if(uCHov>.5&&abs(ci-uCHov)<.5)c2+=vec3(.09,.08,.05);gl_FragColor.rgb=c2;}\nvec2 q=vW.xz/(2.0*uB)+0.5;float eg=smoothstep(0.0,0.09,min(min(q.x,1.0-q.x),min(q.y,1.0-q.y)));gl_FragColor.rgb=mix(uBg,gl_FragColor.rgb,eg);\n#include <dithering_fragment>')};
  return m}
 function patchMat(tex){const m=new THREE.MeshLambertMaterial({map:tex,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
- m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','gl_FragColor.a*=smoothstep(0.0,0.14,min(min(vMapUv.x,1.0-vMapUv.x),min(vMapUv.y,1.0-vMapUv.y)));\n#include <dithering_fragment>')};return m}
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,XU);sh.vertexShader='varying vec3 vXW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvXW=(modelMatrix*vec4(transformed,1.0)).xyz;');sh.fragmentShader='varying vec3 vXW;\n'+SUNLIB+sh.fragmentShader.replace('#include <dithering_fragment>',XPF+'gl_FragColor.a*=smoothstep(0.0,0.14,min(min(vMapUv.x,1.0-vMapUv.x),min(vMapUv.y,1.0-vMapUv.y)));\n#include <dithering_fragment>')};return m}
 async function texFrom(url){const b=await (await fetch(url)).blob();const bmp=await createImageBitmap(b,{imageOrientation:'flipY'});
  const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
  renderer.initTexture(t);await new Promise(r=>requestAnimationFrame(r));return t}
@@ -109,12 +112,13 @@ function setEX(v){if(v===EX)return;EX=v;for(const o of [base,...hdBlocks,...patc
 let EUS3=[];function drapeCom(){const K=meta.mPerPx/1000,X0=meta.w*K/2,Z0=meta.h*K/2;const ring=f=>{const a=[];for(let i=0;i<f.length;i+=2)a.push(new THREE.Vector3(f[i]*K-X0,elevAt(f[i],f[i+1])/1000*EX+.03,f[i+1]*K-Z0));a.push(a[0]);return a};EUS3=EUSLINE.map(ring);for(const c of COM)c.l3=(COMLINES[c.k]||[]).map(f=>{const a=[];for(let i=0;i<f.length;i+=2)a.push(new THREE.Vector3(f[i]*K-X0,elevAt(f[i],f[i+1])/1000*EX+.03,f[i+1]*K-Z0));a.push(a[0]);return a})}
 function drapeAll(){drapeCom();buildBorders();for(const it of items)if(it.ll)it.p.copy(P(...it.ll));drapeRoutes();buildRouteLines();camKey=''}
 // sharper overview (28 m) in 2x2 blocks, loaded after the first picture
-async function loadHD(){try{HDX=await (await fetch('hd/index.json')).json()}catch(e){console.warn('HD index',e);return}
- if(current)await openPatch(current);
+async function loadHD(){try{HDX=await (await fetch('hd/index.json')).json()}catch(e){console.warn('HD index',e);hdOk();return}
+ if(current){patchP=openPatch(current);await patchP}hdOk();
  try{const g=HDX.global;if(!g)return;
  const G=await heightsFrom(await (await fetch('hd/g_h.png')).arrayBuffer());const s=g.step/2;const GH={...G,s,ox:0,oy:0};
  const cols=g.bw/g.step,rows=g.bh/g.step,blocks=[];
  for(let j=0;j<g.blocks[1];j++)for(let i=0;i<g.blocks[0];i++){const t=await texFrom(`hd/g_${i}_${j}.jpg`);blocks.push(gridMesh(GH,i*cols,j*rows,cols,rows,terrainMat(t)));await new Promise(r=>requestAnimationFrame(r))}
+ while(XP?.on)await new Promise(r=>setTimeout(r,500));
  for(const b of blocks){b.scale.y=EX;scene.add(b)}hdBlocks=blocks;scene.remove(base);base.geometry.dispose();base.material.map.dispose();
  GG=GH;drapeAll()}catch(e){console.warn('HD relief not loaded',e)}}
 // 7 m relief around one hike, shown while its card is open
@@ -232,7 +236,7 @@ function fit(pts,polar,az,ms,min=4,near=1){const b=new THREE.Box3().setFromPoint
 let MODE={kind:'home'};
 // kind: home | prov | com | route | list (list = whatever the filters leave)
 function setMode(m,now){MODE=m;if(!base)return;const ms=now?0:undefined,polar=TOUCH?.5:.74;
- if(m.kind==='route'){const h=H.find(x=>x.id===m.id),g=grp(h),same=current&&grp(current)[0]===g[0];if(current&&!same)closePatch();current=h;mark();zone='all';cSelU.value=0;pSelU.value.set(1,1,1);setHovCom(null);setEX(1.3);openPatch(h);showBorders();
+ if(m.kind==='route'){const h=H.find(x=>x.id===m.id),g=grp(h),same=current&&grp(current)[0]===g[0];if(current&&!same)closePatch();current=h;mark();zone='all';cSelU.value=0;pSelU.value.set(1,1,1);setHovCom(null);setEX(1.3);patchP=openPatch(h);showBorders();
   const pts=h.r3||[h.p],b=new THREE.Box3().setFromPoints(pts),c=b.getCenter(new THREE.Vector3());let az=now?0:sph().theta;const st=pts[0],dx=st.x-c.x,dz=st.z-c.z;if(Math.hypot(dx,dz)>.3)az=Math.atan2(dx,dz);
   if(TOUCH)az=bestAz(pts,az);fit(pts,TOUCH?.62:.9,az,ms);camKey='';return}
  if(current){closePatch();current=null;mark()}setEX(1.9);const c=m.kind==='com'?COM.find(x=>x.k===m.k):null;zone=c?c.k:'all';cSelU.value=c?c.i:0;pSelU.value.copy(m.kind==='prov'?oneHot(m.k):new THREE.Vector3(1,1,1));selBorder();showBorders();
@@ -252,7 +256,7 @@ $('tilt').onclick=()=>{const s=sph();flyTo(controls.target.clone(),s.radius,s.ph
 controls.addEventListener('start',()=>{anim=null;cb.moved()});
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;for(const m of LMATS)m.resolution.set(w,h);invalidate();renderer.setSize(w,h,false);camera.aspect=w/h;
  // the centre of the map sits in the middle of what stays uncovered
- camera.setViewOffset(w,h,0,(insets[1]-insets[0])/2,w,h);camera.updateProjectionMatrix();camKey=''}
+ camera.setViewOffset(w,h,0,(insets[1]-insets[0])/2,w,h);camera.updateProjectionMatrix();camKey='';XP?.resize()}
 new ResizeObserver(resize).observe(canvas);
 const comp=$('compass');
 
@@ -284,18 +288,33 @@ function renderIfNeeded(){camera.updateMatrixWorld();
  const st=[cHovU.value,cSelU.value,cOnU.value,pOnU.value,pSelU.value.toArray(),pHovU.value.toArray(),bgU.value.toArray(),holeU.value.toArray(),sinkU.value.toArray(),EX,!!comU.value,!!provU.value,scene.children.length,canvas.width,canvas.height].join();
  if(dirty>0||st!==lastState||!camera.matrixWorld.equals(lastCam)||!camera.projectionMatrix.equals(lastProj)){
   renderer.render(scene,camera);lastCam.copy(camera.matrixWorld);lastProj.copy(camera.projectionMatrix);lastState=st;if(dirty>0)dirty--}}
-function loop(){requestAnimationFrame(loop);if(!canvas.clientWidth)return;
+function loop(ts){requestAnimationFrame(loop);if(!canvas.clientWidth)return;if(XP?.on){XP.frame(ts||performance.now());return}
  if(anim)anim(performance.now());else controls.update();
  const t=controls.target;t.x=Math.max(-bounds.x,Math.min(bounds.x,t.x));t.z=Math.max(-bounds.z,Math.min(bounds.z,t.z));
  const th=sph().theta;comp.hidden=Math.abs(th)<.02;comp.firstElementChild.style.transform=`rotate(${-th}rad)`;$('tilt').textContent=sph().phi<.3?'3D':'2D';pBdU.value=0;
  renderIfNeeded();placeLabels()}
 
 
+// The overview is a scale model: the Basque Country stands on a 140 m plinth and its neighbours are flattened.
+// Sun, shade and horizons need the ground as it is, so the 3D view swaps in the true heights and puts the model back on leaving.
+let REAL=null,KEEP=null;
+const sheet=(m,f)=>{const p=m.geometry.attributes.position,K=meta.mPerPx/1000,X=meta.w*K/2,Z=meta.h*K/2;for(let i=0;i<p.count;i++)p.setY(i,f((p.getX(i)+m.position.x+X)/K,(p.getZ(i)+m.position.z+Z)/K)/1000);p.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere()};
+function toReal(){if(KEEP||!REAL)return;const ms=[...(hdBlocks.length?hdBlocks:[base]),...patchMeshes];KEEP={GG,PATCHES,ms:ms.map(m=>[m,m.geometry.attributes.position.array.slice(),m.geometry.attributes.normal.array.slice()])};
+ PATCHES=PATCHES.map(G=>{const d=new Int16Array(G.d.length);for(let j=0,i=0;j<G.h;j++)for(let k=0;k<G.w;k++,i++){const e=Math.min(k/(G.w-1),1-k/(G.w-1),j/(G.h-1),1-j/(G.h-1)),w=Math.max(0,Math.min(1,(e-.09)/.05)),v=Math.max(0,G.d[i]-140);d[i]=w>=1?v:v*w+sampleGrid(REAL,G.ox+k*G.s,G.oy+j*G.s)*(1-w)}return {...G,d}});
+ GG=REAL;for(const m of ms){const i=patchMeshes.indexOf(m),G=i<0?REAL:PATCHES[PATCHES.length-1-i];sheet(m,(x,y)=>sampleGrid(G,x,y));m.scale.y=1}}
+function toModel(){if(!KEEP)return;GG=KEEP.GG;PATCHES=KEEP.PATCHES;for(const [m,p,n] of KEEP.ms){const g=m.geometry;g.attributes.position.array.set(p);g.attributes.normal.array.set(n);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;m.scale.y=EX}KEEP=null}
 await boot();
 return {setMode,hover,select,resize,lang:labelText,
  insets(t,b){if(insets[0]===t&&insets[1]===b)return;insets=[t,b];resize()},
  dot(i){PDOT=i;camKey=''},
  user(ll,acc){USER=ll?[ll[0],ll[1],acc]:null;camKey=''},
  center(ll,dist){const s=sph();flyTo(P(ll[0],ll[1]),dist||Math.min(s.radius,10),s.phi,s.theta,900)},
- refresh(){camKey='';invalidate()}};
+ refresh(){camKey='';invalidate()},ready:()=>hdP.then(()=>patchP),
+ // "live the route": see xp.js
+ async xpLoad(){if(!REAL){const g=await heightsFrom(await (await fetch('real.png')).arrayBuffer());REAL={...g,s:3,ox:0,oy:0}}},
+ xp(h,o){if(!XP)XP=createXP({THREE,scene,camera,renderer,U:XU,K:meta.mPerPx/1000,meta,EX:()=>1,GG:()=>GG,patches:()=>PATCHES,elevAt,LineMaterial,LineSegments2,LineSegmentsGeometry,touch:TOUCH,resize,labels:$('pano'),lang:cb.lang,fmt:cb.fmt,still:matchMedia('(prefers-reduced-motion: reduce)').matches,
+   targets:()=>cb.peaks().map(t=>{const q=toXZ(t.ll[0],t.ll[1]);return {...t,x:q[0],z:q[1]}})});
+  toReal();anim=null;controls.enabled=false;XSAVE=[camera.position.clone(),controls.target.clone()];const m=toXZ(o.top.ll[0],o.top.ll[1]);
+  XP.start({...o,pts:o.pts.map(p=>{const q=toXZ(p.la,p.lo);return {k:p.k,e:p.e,t:p.t,x:q[0],z:q[1]}}),top:{...o.top,x:m[0],z:m[1]}});return XP},
+ xpEnd(){if(!XP?.on)return;XP.stop();toModel();controls.enabled=true;$('pano').hidden=true;setMode(MODE,true);resize();invalidate();camKey=''}};
 }

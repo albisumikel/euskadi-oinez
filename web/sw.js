@@ -1,6 +1,6 @@
 // Works without coverage: the app itself plus every saved route (its page, aerial photo, relief and pictures).
 const V='__V__',CORE='core-'+V,SAVED='saved-1';
-const FILES=['./','app.css?v='+V,'app.js?v='+V,'content.js?v='+V,'map.js?v='+V,'data.js?v='+V,'routes.json?v='+V,'wl.json?v='+V,'ph/index.json?v='+V,'fonts/archivo.woff2','vendor/three.module.min.js','vendor/OrbitControls.js','vendor/lines/LineSegments2.js','vendor/lines/LineSegmentsGeometry.js','vendor/lines/LineMaterial.js','manifest.webmanifest','icon-192.png'];
+const FILES=['./','app.css?v='+V,'app.js?v='+V,'content.js?v='+V,'map.js?v='+V,'xp.js?v='+V,'data.js?v='+V,'routes.json?v='+V,'wl.json?v='+V,'ph/index.json?v='+V,'fonts/archivo.woff2','vendor/three.module.min.js','vendor/OrbitControls.js','vendor/lines/LineSegments2.js','vendor/lines/LineSegmentsGeometry.js','vendor/lines/LineMaterial.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CORE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('core-')&&x!==CORE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 const page=u=>!/\.[a-z0-9]+$/i.test(u.pathname);
