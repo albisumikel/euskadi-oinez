@@ -5,8 +5,8 @@
  "ic": "coast",
  "tags": ["coast","family"],
  "type": "line",
- "top": "219 m",
- "ll": [43.32909,-1.95613],
+ "top": "≈ 220 m",
+ "ll": [43.32976,-1.95597],
  "start": "Donostia (Zurriola)",
  "gq": "Playa de la Zurriola",
  "months": [1,1,2,2,2,2,1,1,2,2,2,1],
@@ -26,7 +26,7 @@
  "diff": 1,
  "drv": [80,5,80],
  "status": {"level": "calculada", "share": 0.0},
- "way": [["Ulia",43.3221,-1.95768]],
+ "way": [["Ulia",43.32976,-1.95597]],
  "photos": [
   {
    "f": "ulia.jpg",
