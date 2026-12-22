@@ -4,30 +4,30 @@
  "name": "Salto del Nervión",
  "ic": "falls",
  "tags": ["family"],
- "type": "loop",
+ "type": "oab",
  "top": "≈ 850 m",
- "ll": [42.93892,-2.98093],
+ "ll": [42.93932,-2.98184],
  "start": "Monte Santiago (Berberana)",
  "gq": "Casa del Parque Monte Santiago",
  "months": [2,2,2,2,2,1,1,1,1,1,2,2],
  "lead": {
-  "es": "Circular por Monte Santiago hasta el mirador sobre el salto del Nervión, una caída de más de 200 m.",
+  "es": "Paseo por el hayedo de Monte Santiago hasta el mirador sobre el salto del Nervión, una caída de más de 200 m.",
   "eu": "Santiago mendian barrena Nerbioiko ur-jauziaren gaineko begiratokiraino: 200 metro baino gehiagoko jauzia.",
-  "en": "A loop on Monte Santiago to the viewpoint over the Nervión falls, a drop of more than 200 m."
+  "en": "A walk through the beech woods of Monte Santiago to the viewpoint over the Nervión falls, a drop of more than 200 m."
  },
  "note": {
-  "es": "El salto solo lleva agua tras lluvias o deshielo; en verano suele estar seco.",
-  "eu": "Ur-jauziak euriteen edo elur-urtzearen ondoren baino ez du urik; udan lehor egon ohi da.",
-  "en": "The falls only run after rain or snowmelt; in summer they are usually dry."
+  "es": "No pases las barreras del mirador: el cortado cae a plomo. El salto solo lleva agua tras lluvias o deshielo; en verano suele estar seco.",
+  "eu": "Ez gainditu begiratokiko hesiak: amildegia zuzen-zuzen erortzen da. Ur-jauziak euriteen edo elur-urtzearen ondoren baino ez du urik; udan lehor egon ohi da.",
+  "en": "Stay behind the viewpoint barriers: the cliff drops sheer. The falls only run after rain or snowmelt; in summer they are usually dry."
  },
  "refs": ["GR 12","GR 282","PR-BU 41","PR-BU 42","PRC-BU 43"],
  "src": [
   ["Komoot","https://www.komoot.com/smarttour/e1497794493/salto-del-rio-nervion-monte-santiago-natural-monument"],
   ["Euskadi.eus","https://www.euskadi.eus/contenidos/informacion/2021_senderos_araba/es_def/adjuntos/24_Cascada_del_rio_Nervion.pdf"]
  ],
- "km": 9.2,
- "gain": 230,
- "time": "≈ 2 h 45",
+ "km": 3.8,
+ "gain": 30,
+ "time": "≈ 1 h",
  "diff": 1,
  "drv": [70,130,75],
  "status": {"level": "oficial", "share": 1.0},
@@ -98,10 +98,6 @@
   [-2.98343,42.93718,824],
   [-2.98271,42.93841,824],
   [-2.98237,42.93884,825],
-  [-2.98184,42.93932,825],
-  [-2.98152,42.93899,814],
-  [-2.98093,42.93892,650],
-  [-2.98152,42.93899,814],
   [-2.98184,42.93932,825],
   [-2.98237,42.93884,825],
   [-2.98271,42.93841,824],

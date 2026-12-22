@@ -7,7 +7,7 @@
 
 Standard library only, so it runs the same on a laptop and in GitHub Actions.
 """
-import argparse, glob, hashlib, html, json, os, re, shutil, sys
+import argparse, glob, hashlib, html, json, math, os, re, shutil, sys
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -94,6 +94,10 @@ def validate(com, routes, hd=None):
             elif r.get('type') in ('loop', 'oab'):
                 gap = ((t[0][0] - t[-1][0]) * 81400) ** 2 + ((t[0][1] - t[-1][1]) * 111000) ** 2
                 if gap > 300 ** 2: W('es circular o ida y vuelta, pero el trazado no termina donde empieza')
+            # what the page says has to be what the drawn line measures
+            if not bad and isinstance(r.get('km'), (int, float)) and r['km']:
+                real = sum(math.hypot((q[0] - p[0]) * 111.32 * math.cos(math.radians(p[1])), (q[1] - p[1]) * 110.57) for p, q in zip(t, t[1:]))
+                if abs(real - r['km']) / r['km'] > .2 and not r.get('input'): E(f'la ficha dice {r["km"]} km, pero el trazado mide {real:.1f} km')
         d = r.get('drv')
         if d is None: W('sin tiempos en coche ("drv")')
         elif not (isinstance(d, list) and len(d) == 3 and all(isinstance(x, int) for x in d)): E('"drv" necesita 3 minutos: [Bilbao, Donostia, Vitoria]')
