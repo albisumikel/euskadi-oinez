@@ -299,10 +299,13 @@ function loop(ts){requestAnimationFrame(loop);if(!canvas.clientWidth)return;if(X
 // Sun, shade and horizons need the ground as it is, so the 3D view swaps in the true heights and puts the model back on leaving.
 let REAL=null,KEEP=null;
 const sheet=(m,f)=>{const p=m.geometry.attributes.position,K=meta.mPerPx/1000,X=meta.w*K/2,Z=meta.h*K/2;for(let i=0;i<p.count;i++)p.setY(i,f((p.getX(i)+m.position.x+X)/K,(p.getZ(i)+m.position.z+Z)/K)/1000);p.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere()};
+function coarse(g){const c=g.parameters.widthSegments,r=g.parameters.heightSegments,w=c+1,o=[];for(let y=0;y<r;y+=2)for(let x=0;x<c;x+=2){const X=Math.min(c,x+2),Y=Math.min(r,y+2),a=y*w+x,b=Y*w+x,d=Y*w+X,e=y*w+X;o.push(a,b,e,b,d,e)}return new THREE.BufferAttribute(new Uint32Array(o),1)}
 function toReal(){if(KEEP||!REAL)return;const ms=[...(hdBlocks.length?hdBlocks:[base]),...patchMeshes];KEEP={GG,PATCHES,ms:ms.map(m=>[m,m.geometry.attributes.position.array.slice(),m.geometry.attributes.normal.array.slice()])};
+ // far relief with a quarter of the triangles while the 3D is on; the ground near the walker comes from the detail patches
+ KEEP.ix=patchMeshes.length?(hdBlocks.length?hdBlocks:[base]).map(m=>{const g=m.geometry,o=g.index;g.setIndex(g.userData.far??=coarse(g));return [g,o]}):[];
  PATCHES=PATCHES.map(G=>{const d=new Int16Array(G.d.length);for(let j=0,i=0;j<G.h;j++)for(let k=0;k<G.w;k++,i++){const e=Math.min(k/(G.w-1),1-k/(G.w-1),j/(G.h-1),1-j/(G.h-1)),w=Math.max(0,Math.min(1,(e-.09)/.05)),v=Math.max(0,G.d[i]-140);d[i]=w>=1?v:v*w+sampleGrid(REAL,G.ox+k*G.s,G.oy+j*G.s)*(1-w)}return {...G,d}});
  GG=REAL;for(const m of ms){const i=patchMeshes.indexOf(m),G=i<0?REAL:PATCHES[PATCHES.length-1-i];sheet(m,(x,y)=>sampleGrid(G,x,y));m.scale.y=1}}
-function toModel(){if(!KEEP)return;GG=KEEP.GG;PATCHES=KEEP.PATCHES;for(const [m,p,n] of KEEP.ms){const g=m.geometry;g.attributes.position.array.set(p);g.attributes.normal.array.set(n);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;m.scale.y=EX}KEEP=null}
+function toModel(){if(!KEEP)return;GG=KEEP.GG;PATCHES=KEEP.PATCHES;for(const [m,p,n] of KEEP.ms){const g=m.geometry;g.attributes.position.array.set(p);g.attributes.normal.array.set(n);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;m.scale.y=EX}for(const [g,o] of KEEP.ix)g.setIndex(o);KEEP=null}
 await boot();
 return {setMode,hover,select,resize,lang:labelText,
  insets(t,b){if(insets[0]===t&&insets[1]===b)return;insets=[t,b];resize()},
