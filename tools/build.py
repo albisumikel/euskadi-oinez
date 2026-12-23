@@ -163,6 +163,31 @@ def stamp(out, preview):
     return v
 
 
+PREVIEW_JS = r"""(()=>{const I=__I__,P={},N={avif:'image/avif',json:'application/json'};
+const load=n=>P[n]??=fetch('mtp/'+n+'.bin').then(r=>r.arrayBuffer()),C={};
+const get=u=>C[u]??=(async()=>{const e=I[u.slice(3)];if(!e)throw 0;const b=await load(e[0]);return new Blob([b.slice(e[1],e[1]+e[2])],{type:N[u.split('.').pop()]})})();
+const url=u=>get(u).then(b=>b.u??=URL.createObjectURL(b)),mt=u=>{u=String(u).split('?')[0];const i=u.lastIndexOf('/mt/');return u.startsWith('mt/')?u:i>=0?u.slice(i+1):null};
+const f0=window.fetch;window.fetch=(u,o)=>{const m=typeof u==='string'&&mt(u);return m?get(m).then(b=>new Response(b)):f0(u,o)};
+const D=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src'),dec=HTMLImageElement.prototype.decode;
+Object.defineProperty(HTMLImageElement.prototype,'src',{...D,set(v){const m=mt(v);if(!m){D.set.call(this,v);return}this._m=m;this._p=url(m).then(b=>{if(this._m===m)D.set.call(this,b)})}});
+HTMLImageElement.prototype.decode=function(){return (this._p||Promise.resolve()).then(()=>dec.call(this))};
+addEventListener('error',e=>{const t=e.target,m=t instanceof HTMLImageElement&&!t._r&&mt(t.getAttribute('src')||'');if(m){t._r=1;e.stopImmediatePropagation();t.src=m}},true)})();"""
+
+
+def pack_preview(out):
+    """The preview has a file limit: the portraits travel in a few packs and a small script hands them out."""
+    ids = sorted(json.load(open(f'{out}/mt.json')))
+    idx = {}; os.makedirs(f'{out}/mtp')
+    for ext, per in (('c.avif', 95), ('s.avif', 95), ('json', 95), ('avif', 8), ('t.avif', 12)):
+        for n in range(0, len(ids), per):
+            name = f'{ext.replace(".", "")}{n // per}'; o = 0
+            with open(f'{out}/mtp/{name}.bin', 'wb') as f:
+                for i in ids[n:n + per]:
+                    b = open(f'{out}/mt/{i}.{ext}', 'rb').read(); f.write(b); idx[f'{i}.{ext}'] = [name, o, len(b)]; o += len(b)
+    shutil.rmtree(f'{out}/mt'); shutil.rmtree(f'{out}/og', ignore_errors=True)
+    return PREVIEW_JS.replace('__I__', json.dumps(idx, separators=(',', ':')))
+
+
 def page(tpl, headhtml, body, paths):
     headhtml = headhtml + (stats_tag() if paths else '')
     out = tpl.replace('<!--HEAD-->', headhtml).replace('<!--LIST-->', body)
@@ -240,7 +265,7 @@ def main():
     if a.preview:
         h = head(home_title, home_desc, SITE_URL + '/', None,
                  '<meta name="claude:search" content="Interactive 3D relief map of the Basque Country with day hikes grouped by district, alternative ascents, profiles, best months and GPX downloads.">\n')
-        write(f'{out}/index.html', page(tpl, h, '', False))
+        write(f'{out}/index.html', page(tpl, h + '<script>' + pack_preview(out) + '</script>\n', '', False))
         print('vista previa en', out)
         return
 
