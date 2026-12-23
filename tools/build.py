@@ -164,7 +164,7 @@ def stamp(out, preview):
 
 
 PREVIEW_JS = r"""(()=>{const I=__I__,P={},N={avif:'image/avif',json:'application/json'};
-const load=n=>P[n]??=fetch('mtp/'+n+'.bin').then(r=>r.arrayBuffer()),C={};
+const load=n=>P[n]??=fetch('mtp/'+n+(n[0]==='j'?'.bin':'.avif')).then(r=>r.arrayBuffer()),C={};
 const get=u=>C[u]??=(async()=>{const e=I[u.slice(3)];if(!e)throw 0;const b=await load(e[0]);return new Blob([b.slice(e[1],e[1]+e[2])],{type:N[u.split('.').pop()]})})();
 const url=u=>get(u).then(b=>b.u??=URL.createObjectURL(b)),mt=u=>{u=String(u).split('?')[0];const i=u.lastIndexOf('/mt/');return u.startsWith('mt/')?u:i>=0?u.slice(i+1):null};
 const f0=window.fetch;window.fetch=(u,o)=>{const m=typeof u==='string'&&mt(u);return m?get(m).then(b=>new Response(b)):f0(u,o)};
@@ -181,7 +181,7 @@ def pack_preview(out):
     for ext, per in (('c.avif', 95), ('s.avif', 95), ('json', 95), ('avif', 8), ('t.avif', 12)):
         for n in range(0, len(ids), per):
             name = f'{ext.replace(".", "")}{n // per}'; o = 0
-            with open(f'{out}/mtp/{name}.bin', 'wb') as f:
+            with open(f'{out}/mtp/{name}' + ('.bin' if ext == 'json' else '.avif'), 'wb') as f:
                 for i in ids[n:n + per]:
                     b = open(f'{out}/mt/{i}.{ext}', 'rb').read(); f.write(b); idx[f'{i}.{ext}'] = [name, o, len(b)]; o += len(b)
     shutil.rmtree(f'{out}/mt'); shutil.rmtree(f'{out}/og', ignore_errors=True)
