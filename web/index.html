@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--HEAD-->
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101512" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1a4a7c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a4a7c" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css?v=__V__">
 </head>
 <body>
 <a class="skip" href="#view" id="skip"></a>
+<div id="stage" aria-hidden="true"></div>
 <header id="top"></header>
 <main id="view" tabindex="-1"><!--LIST--></main>
 <section id="mapwrap" aria-label="Mapa">
@@ -20,14 +21,13 @@
  <div id="mload"><div><span></span><i><b id="bar"></b></i></div></div>
  <div id="pload" hidden></div>
  <div id="mtop"></div>
- <div id="ctl"><button id="compass" class="mb" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l3.4 9H8.6z" fill="#e5261f"/><path d="M12 21l-3.4-9h6.8z" fill="currentColor" opacity=".45"/></svg></button><button id="locate" class="mb"></button><button id="tilt" class="mb">2D</button><button id="fit" class="mb"></button><span class="zz"><button id="zin" class="mb">+</button><button id="zout" class="mb">−</button></span></div>
+ <div id="ctl"><button id="compass" class="mb" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l3.4 9H8.6z" fill="#ffcd00"/><path d="M12 21l-3.4-9h6.8z" fill="currentColor" opacity=".45"/></svg></button><button id="locate" class="mb"></button><button id="tilt" class="mb">2D</button><button id="fit" class="mb"></button><span class="zz"><button id="zin" class="mb">+</button><button id="zout" class="mb">−</button></span></div>
  <div id="mcard"></div>
  <div id="pano" hidden></div>
  <div id="xp" hidden></div>
  <p id="credit">© IGN · © OpenStreetMap</p>
 </section>
 <nav id="tabs"></nav>
-<div id="bar2"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>

@@ -8,7 +8,7 @@ bad = []
 def need(cond, msg):
     if not cond: bad.append(msg)
 
-for f in ['index.html', '404.html', 'app.js', 'content.js', 'map.js', 'xp.js', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'fonts/archivo.woff2', 'guardadas/index.html', 'comarcas/index.html', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'hd/index.json',
+for f in ['index.html', '404.html', 'app.js', 'content.js', 'map.js', 'xp.js', 'stage.js', 'mt.json', 'rutas/index.html', 'mapa/index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'fonts/archivo.woff2', 'guardadas/index.html', 'comarcas/index.html', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'hd/index.json',
           'meta.json', 'relief.jpg', 'height.png', 'real.png', 'prov.png', 'com.png', 'vendor/three.module.min.js', 'vendor/OrbitControls.js', 'vendor/lines/LineSegments2.js', 'vendor/lines/LineSegmentsGeometry.js', 'vendor/lines/LineMaterial.js',
           'sitemap.xml', 'robots.txt']:
     need(os.path.exists(f'{D}/{f}'), f'falta {f}')
@@ -19,6 +19,7 @@ EO = json.loads(src[len('window.EO='):].rstrip().rstrip(';'))
 H = EO['H']; ids = [h['id'] for h in H]
 R = json.load(open(f'{D}/routes.json'))
 PH = json.load(open(f'{D}/ph/index.json'))
+MT = json.load(open(f'{D}/mt.json'))
 HD = json.load(open(f'{D}/hd/index.json'))
 need(set(R) == set(ids), f'routes.json y data.js no tienen las mismas rutas: {sorted(set(R) ^ set(ids))[:5]}')
 for h in H:
@@ -26,6 +27,9 @@ for h in H:
     for p in PH.get(h['id'], []):
         need(os.path.exists(f'{D}/ph/{p["f"]}'), f'falta la foto {p["f"]}')
     pk = h.get('of') or h['id']
+    if pk in MT:
+        for x in ('.avif', '.t.avif', '.s.avif', '.json'): need(os.path.exists(f'{D}/mt/{pk}{x}'), f'falta mt/{pk}{x}')
+    else: print('aviso', pk, 'no tiene retrato (tools/retratos)')
     pack = HD.get('pack', {}).get(pk)
     if pack:
         need(os.path.exists(f'{D}/hd/p_{pk}.jpg'), f'falta hd/p_{pk}.jpg')
@@ -44,13 +48,13 @@ for page in ['index.html', f'rutas/{ids[0]}/index.html']:
     need('<!--' not in t.split('<body>')[0].replace('<!--HEAD', '') or True, '')
     need(not re.search(r'<!--(HEAD|LIST|HTMLATTR)-->', t), f'{page}: quedan marcadores sin rellenar')
 need('fonts.googleapis' not in open(f'{D}/index.html').read(), 'la web carga fuentes de Google')
-for f in ['app.js', 'map.js', 'xp.js', 'content.js', 'sw.js', 'index.html']:
+for f in ['app.js', 'map.js', 'xp.js', 'stage.js', 'content.js', 'sw.js', 'index.html']:
     need('__V__' not in open(f'{D}/{f}', encoding='utf-8').read(), f'{f}: queda la marca de versión sin rellenar')
 sw = open(f'{D}/sw.js', encoding='utf-8').read()
 for f in re.findall(r"'([\w./-]+)(?:\?v=)?'", sw.split('const FILES=')[1].split('];')[0]):
     if f != './': need(os.path.exists(f'{D}/{f}'), f'sw.js guarda un archivo que no existe: {f}')
 if shutil.which('node'):
-    for f in ['app.js', 'map.js', 'xp.js', 'content.js', 'sw.js']:
+    for f in ['app.js', 'map.js', 'xp.js', 'stage.js', 'content.js', 'sw.js']:
         r = subprocess.run(['node', '--input-type=module', '--check'], input=open(f'{D}/{f}').read(), capture_output=True, text=True)
         need(r.returncode == 0, f'{f} tiene un error de sintaxis: ' + r.stderr[:300])
 for b in bad: print('FALLO', b)

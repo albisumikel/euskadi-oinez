@@ -102,13 +102,15 @@ export function createXP(c){
   S={day:o.day,st:o.st,wx:null,p:P,f:P.slice(0,o.half+1),end:P[o.half].k,top:o.top,lat:o.lat,lon:o.lon,k:0,play:false,mode:'fly',dirty:4,cb:o.cb,sg:null,touched:0,save:[camera.fov,camera.near,camera.far]};
   const w=pB,mx=(w.z-w.x)*.12,mz=(w.w-w.y)*.12;U.uBxN.value.set(w.x-mx,w.y-mz,w.z+mx,w.w+mz);const cx=(w.x+w.z)/2,cz=(w.y+w.w)/2;U.uBxF.value.set(cx-38,cz-38,cx+38,cz+38);U.uShN.value=rN.texture;U.uShF.value=rF.texture;
   scene.add(sky,...cl);const seg=[];for(let i=0;i<S.f.length-1;i++){const a=S.f[i],b=S.f[i+1],n=Math.max(1,Math.ceil((b.k-a.k)/.03));for(let j=0;j<n;j++)for(const u of [j/n,(j+1)/n]){const x=a.x+(b.x-a.x)*u,z=a.z+(b.z-a.z)*u;seg.push(x,elev(x,z)*EX()+.006,z)}}
-  for(const [col,wd,ro] of [[0xffffff,low?6:7,30],[0xe5261f,low?3.4:4,31]]){const g=new c.LineSegmentsGeometry();g.setPositions(seg);const m=lineMat(col,wd);m.resolution.set(cv.clientWidth,cv.clientHeight);const l=new c.LineSegments2(g,m);l.frustumCulled=false;l.renderOrder=ro;scene.add(l);ln.push(l)}
+  for(const [col,wd,ro] of [[0x0c2630,low?6:7,30],[0xffcd00,low?3.6:4.4,31]]){const g=new c.LineSegmentsGeometry();g.setPositions(seg);const m=lineMat(col,wd);m.resolution.set(cv.clientWidth,cv.clientHeight);const l=new c.LineSegments2(g,m);l.frustumCulled=false;l.renderOrder=ro;scene.add(l);ln.push(l)}
   me=new THREE.Group();const b1=new THREE.Mesh(new THREE.SphereGeometry(.013,16,12),new THREE.MeshBasicMaterial({color:0xffffff})),b2=new THREE.Mesh(new THREE.SphereGeometry(.0095,16,12),new THREE.MeshBasicMaterial({color:0xffd21f}));b1.renderOrder=32;b2.renderOrder=33;b2.material.depthTest=false;b2.material.transparent=true;me.add(b1,b2);scene.add(me);
   U.uXP.value=1;camera.fov=low?58:48;camera.near=.02;camera.far=420;camera.updateProjectionMatrix();yaw=0;pit=0;cam=null;dirS=null;
   for(const [e,f] of [['pointerdown',pd],['pointermove',pm],['pointerup',pu],['pointercancel',pu]])cv.addEventListener(e,f);cv.addEventListener('wheel',wh,{passive:false});seek(0)}
  function stop(){if(!S)return;U.uXP.value=0;if(S.pr)renderer.setPixelRatio(S.pr);pr=ref=0;fix=false;nf=-30;scene.remove(sky,...cl,me,...ln);for(const l of ln){l.geometry.dispose();l.material.dispose()}ln=[];[camera.fov,camera.near,camera.far]=S.save;camera.updateProjectionMatrix();for(const [e,f] of [['pointerdown',pd],['pointermove',pm],['pointerup',pu],['pointercancel',pu],['wheel',wh]])cv.removeEventListener(e,f);S=null}
  const now=()=>S.mode==='pano'?madrid(S.day,S.st+at(S.end).t+(S.dt||0)):madrid(S.day,S.st+at(S.k).t);
  function seek(k){S.k=Math.max(0,Math.min(S.end,k));if(S.mode!=='fly')mode('fly');chase(S.k,true);light(now(),true);S.dirty=4;tick(true)}
+ // follow the page's scroll: the walker eases towards the point instead of jumping
+ function glide(k){if(!S)return;S.to=Math.max(0,Math.min(S.end,k));S.play=false;S.dirty=Math.max(S.dirty,2)}
  function mode(m){S.mode=m;yaw=m==='pano'?S.top.look||0:0;pit=m==='pano'?-.02:0;if(m==='pano'){S.play=false;camera.fov=low?62:52;S.sg=sights();if(S.sg[0])yaw=Math.atan2(S.sg[0].x-S.top.x,-(S.sg[0].z-S.top.z))}else{camera.fov=low?58:48;cam=null}camera.updateProjectionMatrix();me.visible=m==='fly';ln.forEach(l=>l.visible=m==='fly');S.dt=0;S.dirty=4}
  let pt=0,lt=0,sl=0,nf=-30,pr=0,ref=0,fix=false;const setQ=()=>{S.pr??=renderer.getPixelRatio();renderer.setPixelRatio(pr?Math.max(.6,S.pr*(pr===1?.7:.5)):S.pr);c.resize()};
  function tick(force){const L=S.last,q=at(S.mode==='pano'?S.end:S.k),ms=now(),sh=L&&L.s.alt>.01?(S.mode==='pano'?blocked(S.top.x,S.top.z,S.top.e/1000,L.s):blocked(q.x,q.z,q.e/1000,L.s)):true;S.cb({k:q.k,e:q.e,ms,mode:S.mode,play:S.play,alt:L?.s.alt,sun:!sh&&(L?.veil??0)<.55,shade:sh,wx:L?.w,inside:L?.inside,above:L?.above,between:L?.between,dull:(L?.veil??0)>=.6})}
@@ -118,6 +120,7 @@ export function createXP(c){
    if(ref&&av>ref*.85){pr--;ref=0;fix=true;setQ()} // fewer pixels did not help: the limit is elsewhere, so give the sharpness back
    else{ref=0;if(av>42&&pr<2&&!fix){ref=av;pr++;setQ()}}}}
   if(S.play&&S.mode==='fly'){S.k+=dt*S.end/S.dur;if(S.k>=S.end){S.k=S.end;S.play=false;if(S.toPano)setTimeout(()=>{if(S&&S.k===S.end){mode('pano');tick(true)}},900)}S.dirty=2}
+  if(S.to!=null&&!S.play&&S.mode==='fly'){const d=S.to-S.k;if(Math.abs(d)>.002){S.k+=d*Math.min(1,dt*4.5);S.dirty=Math.max(S.dirty,3)}}
   if(S.mode==='pano'&&!dn&&t-S.touched>2500&&!c.still){yaw+=dt*.045;S.dirty=2}
   if(S.mode==='fly'&&!dn&&S.play&&t-S.touched>2500){yaw*=.97;pit*=.97}
   const lay=U.uCld.value.z>0;if(lay&&!c.still&&t-lt>60)S.dirty=Math.max(S.dirty,1);
@@ -126,7 +129,7 @@ export function createXP(c){
  // ---------- names on the horizon ----------
  const LX=c.labels;let els=[];function labels(){const on=S.mode==='pano';LX.hidden=!on;if(!on)return;const W=cv.clientWidth,Hh=cv.clientHeight,use=[],v=V();if(LX.dataset.n!==S.top.n+c.lang()){LX.dataset.n=S.top.n+c.lang();LX.innerHTML=S.sg.map(t=>`<div class="pk"><b></b><i></i></div>`).join('');els=[...LX.children];els.forEach((e,i)=>{const t=S.sg[i];e.firstChild.textContent=t.n;e.firstChild.insertAdjacentHTML('beforeend',`<span>${c.fmt(t)}</span>`)})}
   const LL=S.last||{},lay=LL.lay;S.sg.forEach((t,i)=>{const e=els[i];v.copy(t.p).project(camera);let ok=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1.2;if(ok&&lay&&(LL.inside||(!LL.below&&t.e<lay[1])||(LL.roof&&t.e>LL.roof[0])))ok=false;if(ok){const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh,w=e._w||(e.style.display='',e._w=e.firstChild.offsetWidth+8);let h=24,k=0,b;while((b=use.find(u=>Math.abs(u[0]-x)<(u[1]+w)/2&&Math.abs(u[2]-(y-h))<34))&&k++<9)h=Math.max(h+2,y-b[2]+35);if(b||h>170||y-h-32<56)ok=false;else{use.push([x,w,y-h]);e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;e.style.setProperty('--h',h.toFixed(0)+'px')}}e.style.display=ok?'':'none'})}
- return {start,stop,seek,frame,mode:m=>{mode(m);S.last=light(now(),true);tick(true)},get on(){return !!S},get S(){return S},
+ return {start,stop,seek,glide,frame,mode:m=>{mode(m);S.last=light(now(),true);tick(true)},get on(){return !!S},get S(){return S},
   play(v,dur){S.dur=dur||S.dur||60;if(v&&S.mode==='pano')mode('fly');if(v&&S.k>=S.end-.001){S.k=0;cam=null}S.play=v;S.toPano=true;S.dirty=2;tick(true)},
   when(day,st){S.day=day;S.st=st;light(now(),true);S.last=light(now(),false);S.dirty=4;tick(true)},hour(m){S.dt=m;S.last=light(now(),true);S.dirty=3;tick(true)},
   weather(w){S.wx=w;light(now(),true);S.dirty=4;tick(true)},exposure,resize(){for(const l of ln)l.material.resolution.set(cv.clientWidth,cv.clientHeight);if(S)S.dirty=4},relief(){if(S){relief();light(now(),true);S.dirty=4}},sights}

@@ -154,10 +154,10 @@ def stats_tag():
 def stamp(out, preview):
     """Every text file carries the build's fingerprint (__V__), so a visitor never mixes two versions of the site."""
     h = hashlib.sha1()
-    for f in ['app.js', 'content.js', 'map.js', 'xp.js', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
+    for f in ['app.js', 'content.js', 'map.js', 'xp.js', 'stage.js', 'mt.json', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
         h.update(open(f'{out}/{f}', 'rb').read())
     v = h.hexdigest()[:10]
-    for f in ['app.js', 'map.js', 'sw.js']:
+    for f in ['app.js', 'map.js', 'stage.js', 'sw.js']:
         t = open(f'{out}/{f}', encoding='utf-8').read()
         write(f'{out}/{f}', t.replace('?v=__V__', '') if preview else t.replace('__V__', v))
     return v
@@ -232,7 +232,7 @@ def main():
     if a.preview:
         os.remove(f'{out}/sw.js')
     write(f'{out}/manifest.webmanifest', json.dumps(dict(name='Euskadi oinez', short_name='Euskadi oinez', description='Rutas de un día por Euskadi, con mapa y GPS',
-          start_url='./', scope='./', display='standalone', background_color='#ffffff', theme_color='#0a6340', lang='es',
+          start_url='./', scope='./', display='standalone', background_color='#1a4a7c', theme_color='#1a4a7c', lang='es',
           icons=[dict(src=f'icon-{n}.png', sizes=f'{n}x{n}', type='image/png', purpose='any maskable') for n in (192, 512)]), ensure_ascii=False))
     home_title = 'Euskadi oinez · Rutas de senderismo de un día por Euskadi'
     home_desc = f'{len(main_routes)} rutas de un día por los montes y la costa de Bizkaia, Gipuzkoa y Araba, en un mapa 3D: trazado, perfil, mejor época y GPX.'
@@ -245,6 +245,8 @@ def main():
         return
 
     def photo_url(r):
+        i = r.get('of') or r['id']
+        if os.path.exists(f'{ROOT}/web/og/{i}.jpg'): return f'{SITE_URL}/og/{i}.jpg'
         ph = r.get('photos') or (next((x for x in routes if x['id'] == r.get('of')), {}) or {}).get('photos') or []
         return f'{SITE_URL}/ph/{ph[0]["f"]}' if ph else None
 
@@ -289,7 +291,9 @@ def main():
                 f'<li>Dificultad: {DIFF[r["diff"]]}</li><li>Salida: {esc(r["start"])}</li></ul></article>')
         write(f'{out}/rutas/{r["id"]}/index.html', page(tpl, head(t, d, f'{SITE_URL}/rutas/{r["id"]}/', img, extra), body, True))
         urls.append(f'/rutas/{r["id"]}/')
-    for k, t, d in [('guia', 'Antes de salir: consejos para el monte en Euskadi', 'Tiempo, seguridad, ganado, caza, transporte público y qué llevar para andar por el monte en Euskadi.'),
+    for k, t, d in [('rutas', 'Todas las rutas de senderismo por Euskadi', f'Las {len(main_routes)} rutas de un día por Bizkaia, Gipuzkoa y Araba, con distancia, subida, tiempo y dificultad.'),
+                    ('mapa', 'Mapa 3D de rutas por Euskadi', 'Todas las rutas sobre el relieve de Euskadi en 3D.'),
+                    ('guia', 'Antes de salir: consejos para el monte en Euskadi', 'Tiempo, seguridad, ganado, caza, transporte público y qué llevar para andar por el monte en Euskadi.'),
                     ('recomienda', 'Recomienda una ruta · Euskadi oinez', 'Envíanos una ruta de un día por Euskadi que hayas recorrido y comprobado.'),
                     ('legal', 'Aviso legal y privacidad · Euskadi oinez', 'Información orientativa, responsabilidad en el monte y qué datos se tratan al usar Euskadi oinez.')]:
         write(f'{out}/{k}/index.html', page(tpl, head(t, d, f'{SITE_URL}/{k}/', None), f'<section class="intro"><h1>{esc(t)}</h1><p class="dek">{esc(d)}</p></section>', True))
