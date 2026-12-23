@@ -132,7 +132,7 @@ const mapKey=()=>JSON.stringify(F)+page+from;
 // ---------- the stage and the home: one hill at a time, best for your day first ----------
 let STG=null,MT={},FEED=[],fi=0,dayAuto=false;
 const DN=()=>days().findIndex(d=>iso(d)===day);
-const item=h=>{const pid=h.of||h.id,w=wxOf(h,day);return {id:h.id,pid,name:h.name,sky:skyKey(w?w[1]:null,MT[pid]?.sun?.[0]||0)}};
+const item=h=>{const pid=h.of||h.id,w=wxOf(h,day);return {id:h.id,pid,name:h.name,sky:w&&judge(w)===0&&w[1]>50?'part':skyKey(w?w[1]:null,MT[pid]?.sun?.[0]||0)}};
 const stage=()=>STG||(STG=createStage($('stage'),MT,matchMedia('(prefers-reduced-motion: reduce)').matches));
 const dayWord=(cap)=>{const i=DN(),d=new Date(day+'T12:00'),t=i<0?'':i<2?dayName(d,i).toLowerCase():lang==='eu'?dayName(d,i,1):lang==='es'?'el '+dayName(d,i,1):'on '+dayName(d,i,1);return cap?t.charAt(0).toUpperCase()+t.slice(1):t};
 const vclass=w=>w?'j'+judge(w):'jx';

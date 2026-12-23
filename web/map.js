@@ -303,8 +303,12 @@ function coarse(g){const c=g.parameters.widthSegments,r=g.parameters.heightSegme
 function toReal(){if(KEEP||!REAL)return;const ms=[...(hdBlocks.length?hdBlocks:[base]),...patchMeshes];KEEP={GG,PATCHES,ms:ms.map(m=>[m,m.geometry.attributes.position.array.slice(),m.geometry.attributes.normal.array.slice()])};
  // far relief with a quarter of the triangles while the 3D is on; the ground near the walker comes from the detail patches
  KEEP.ix=patchMeshes.length?(hdBlocks.length?hdBlocks:[base]).map(m=>{const g=m.geometry,o=g.index;g.setIndex(g.userData.far??=coarse(g));return [g,o]}):[];
- PATCHES=PATCHES.map(G=>{const d=new Int16Array(G.d.length);for(let j=0,i=0;j<G.h;j++)for(let k=0;k<G.w;k++,i++){const e=Math.min(k/(G.w-1),1-k/(G.w-1),j/(G.h-1),1-j/(G.h-1)),w=Math.max(0,Math.min(1,(e-.09)/.05)),v=Math.max(0,G.d[i]-140);d[i]=w>=1?v:v*w+sampleGrid(REAL,G.ox+k*G.s,G.oy+j*G.s)*(1-w)}return {...G,d}});
- GG=REAL;for(const m of ms){const i=patchMeshes.indexOf(m),G=i<0?REAL:PATCHES[PATCHES.length-1-i];sheet(m,(x,y)=>sampleGrid(G,x,y));m.scale.y=1}}
+ // widest first: each patch meets, at its edge, the relief it lies on
+ let under=REAL;const inU=(U,x,y)=>U!==REAL&&x>=U.ox&&y>=U.oy&&x<=U.ox+(U.w-1)*U.s&&y<=U.oy+(U.h-1)*U.s?sampleGrid(U,x,y):sampleGrid(REAL,x,y);
+ PATCHES=PATCHES.slice().reverse().map(G=>{const U=under;const d=new Int16Array(G.d.length);for(let j=0,i=0;j<G.h;j++)for(let k=0;k<G.w;k++,i++){const e=Math.min(k/(G.w-1),1-k/(G.w-1),j/(G.h-1),1-j/(G.h-1)),w=Math.max(0,Math.min(1,(e-.09)/.05)),v=Math.max(0,G.d[i]-140);d[i]=w>=1?v:v*w+inU(U,G.ox+k*G.s,G.oy+j*G.s)*(1-w)}return under={...G,d}}).reverse();
+ // the wide patch drops below the sharp one, so the two never flicker through each other
+ const sharp=PATCHES.length>1?PATCHES[0]:null,drop=(x,y)=>{const u=(x-sharp.ox)/((sharp.w-1)*sharp.s),v=(y-sharp.oy)/((sharp.h-1)*sharp.s),e=Math.min(u,1-u,v,1-v);return e<=.01?0:Math.min(1,(e-.01)/.05)*70};
+ GG=REAL;for(const m of ms){const i=patchMeshes.indexOf(m),G=i<0?REAL:PATCHES[PATCHES.length-1-i];sheet(m,sharp&&i===0?(x,y)=>sampleGrid(G,x,y)-drop(x,y):(x,y)=>sampleGrid(G,x,y));m.scale.y=1}}
 function toModel(){if(!KEEP)return;GG=KEEP.GG;PATCHES=KEEP.PATCHES;for(const [m,p,n] of KEEP.ms){const g=m.geometry;g.attributes.position.array.set(p);g.attributes.normal.array.set(n);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;m.scale.y=EX}for(const [g,o] of KEEP.ix)g.setIndex(o);KEEP=null}
 await boot();
 return {setMode,hover,select,resize,lang:labelText,

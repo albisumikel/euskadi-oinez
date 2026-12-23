@@ -116,7 +116,7 @@ export function createXP(c){
  function tick(force){const L=S.last,q=at(S.mode==='pano'?S.end:S.k),ms=now(),sh=L&&L.s.alt>.01?(S.mode==='pano'?blocked(S.top.x,S.top.z,S.top.e/1000,L.s):blocked(q.x,q.z,q.e/1000,L.s)):true;S.cb({k:q.k,e:q.e,ms,mode:S.mode,play:S.play,alt:L?.s.alt,sun:!sh&&(L?.veil??0)<.55,shade:sh,wx:L?.w,inside:L?.inside,above:L?.above,between:L?.between,dull:(L?.veil??0)>=.6})}
  function frame(t){if(!S)return;const raw=t-pt,dt=Math.min(.1,raw/1000);pt=t;
   // a phone that cannot keep up draws fewer pixels instead of stuttering
-  if(!S.play){nf=-30;sl=0}else if(raw<400&&++nf>0){sl+=raw;if(nf===40){const av=sl/nf;nf=-10;sl=0;
+  if(!S.play&&!(S.to!=null&&Math.abs(S.to-S.k)>.002)){if(S.to==null){nf=-30;sl=0}}else if(raw<400&&++nf>0){sl+=raw;if(nf===40){const av=sl/nf;nf=-10;sl=0;
    if(ref&&av>ref*.85){pr--;ref=0;fix=true;setQ()} // fewer pixels did not help: the limit is elsewhere, so give the sharpness back
    else{ref=0;if(av>42&&pr<2&&!fix){ref=av;pr++;setQ()}}}}
   if(S.play&&S.mode==='fly'){S.k+=dt*S.end/S.dur;if(S.k>=S.end){S.k=S.end;S.play=false;if(S.toPano)setTimeout(()=>{if(S&&S.k===S.end){mode('pano');tick(true)}},900)}S.dirty=2}
