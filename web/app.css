@@ -16,7 +16,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;to
 .nt{font-size:14.5px;color:var(--mute);line-height:1.45}
 /* ---- stage ---- */
 #stage{position:fixed;inset:0;height:100vh;height:100lvh;overflow:hidden;background:#0c2630;z-index:0;display:none}.sth #stage{display:block}#stage.off{visibility:hidden}
-.sky{position:absolute;inset:0 0 22%;opacity:0;transition:opacity .7s}.sky.on{opacity:1}
+.sky{position:absolute;inset:0;opacity:0;transition:opacity .7s}.sky.on{opacity:1}
 .ly{position:absolute;inset:0;pointer-events:none}.nm{position:absolute}
 .ly>.nm{inset:0;will-change:transform,opacity;color:#fffdf4}.ly>.nm>div,.mz{position:absolute;left:0;right:0;text-align:center;font-weight:800;line-height:0;white-space:nowrap;letter-spacing:-.022em;font-kerning:normal}
 .mz{visibility:hidden;font-size:200px;right:auto}
