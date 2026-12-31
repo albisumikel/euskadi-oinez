@@ -16,7 +16,7 @@ export function createMalla({THREE,scene,renderer,U,XU,SUNLIB,meta,K,low,invalid
  const M1Z=156543.03392804097/2048,S=K/M1Z,OX=20037508.342789244,mapX=mx=>((mx+OX)/M1Z-meta.x0*256-meta.cx)*K-meta.w*K/2,mapZ=my=>((OX-my)/M1Z-meta.y0*256-meta.cy)*K-meta.h*K/2;
  const draco=new DRACOLoader();draco.setDecoderPath(new URL('./vendor/draco/',import.meta.url).href);draco.setWorkerLimit(low||far?2:4);
  const G=new THREE.Group();G.visible=false;G.matrixAutoUpdate=false;scene.add(G);
- const NC=176,cov=new Uint8Array(NC*NC),ct=new THREE.DataTexture(cov,NC,NC,THREE.RedFormat);ct.minFilter=ct.magFilter=THREE.LinearFilter;ct.needsUpdate=true;U.uMC.value=ct;
+ const NC=176,cov=new Uint8Array(NC*NC),num=new Uint16Array(NC*NC),ct=new THREE.DataTexture(cov,NC,NC,THREE.RedFormat);ct.minFilter=ct.magFilter=THREE.LinearFilter;ct.needsUpdate=true;U.uMC.value=ct;
  let R=null,trees=[],on=false,ready=false,bad=0,stats={n:0,tx:0,q:0,get:0,mb:0},Q=far?9:low?5:3,EX=1,OFF=0,need=new Map(),flying=0,seen=0,all=new Set(),vf=new THREE.Frustum(),mt=new THREE.Matrix4(),sp=new THREE.Sphere(),cp=new THREE.Vector3(),drawn=[],settled=false;
  const VS=`varying vec2 vU;varying vec3 vXW;varying vec3 vN;varying vec3 vP;uniform float uEX;uniform float uOF;
 ${far?SINK1:''}
@@ -43,13 +43,13 @@ void main(){vec4 rc=${far?'uFR':'uMR'};if(vXW.x<rc.x||vXW.z<rc.y||vXW.x>rc.z||vX
  const DR=far?3.2:1.45; // km: pieces bigger than this are too coarse to replace our own relief
  function want(n,p){if(n.s===0||n.s===3&&performance.now()>n.wait)need.set(n,p)}
  function vis(n){sp.center.set(n.x,(n.y+OFF)*EX,n.z);sp.radius=n.r*Math.max(1,EX);return vf.intersectsSphere(sp)}
- const PAR=far?5:low?6:12;let hv=1,wait=false;
+ const PAR=far?5:low?6:12,CAP=far?130:low?90:300;let hv=1,wait=false;
  function kidsOf(n){const a=[];for(const i of n.kids){let k=node(n.T,i);if(!k){wait=true;return null}
    // a piece with a single, sharper version of itself: go straight to it when that one is wanted too
    a.push(k)}return a}
  function sel(n,big){if(!inR(n))return;const v=vis(n);if(far){if(!v)return;const m=far.uMR.value;if(n.x-n.r>m.x&&n.z-n.r>m.y&&n.x+n.r<m.z&&n.z+n.r<m.w)return}n.used=seen;
   if(n.r>DR||!n.o.mesh){const k=kidsOf(n);if(k)for(const c of k)sel(c,true);return}
-  const first=big;if(!n.obj){want(n,first?1e6-n.r:1e3);if(first||!v){wait=true}}
+  const first=big;n.top=first;if(!n.obj){if(v||stats.tx<CAP*.55){want(n,first&&v?1e6-n.r:1e3);wait=true}}
   if(!v)return;
   sp.center.set(n.x,(n.y+OFF)*EX,n.z);const d=Math.max(.004,cp.distanceTo(sp.center)),px=d<n.r?1e9:n.r/d*hv;const ar=Math.PI*px*px;
   if(ar>n.th*Q&&n.kids.length){let k=kidsOf(n);if(k){k=k.filter(inR);
@@ -59,7 +59,7 @@ void main(){vec4 rc=${far?'uFR':'uMR'};if(vXW.x<rc.x||vXW.z<rc.y||vXW.x>rc.z||vX
     if(ok||!n.obj){for(const c of k)sel(c,false);if(ok)return}}}
   if(n.obj)drawn.push(n)}
  // ---------- loading ----------
- function mark(g,n){const p=g.attributes.position,W=R[2]-R[0],H=R[3]-R[1];const ix=g.index;let ch=false;const put=(x,z)=>{const u=Math.floor((x-R[0])/W*NC),v=Math.floor((z-R[1])/H*NC);if(u>=0&&v>=0&&u<NC&&v<NC&&!cov[v*NC+u]){cov[v*NC+u]=255;ch=true}};
+ function mark(g,n){if(n.cells)return;const cells=n.cells=[],seenC=new Set();const p=g.attributes.position,W=R[2]-R[0],H=R[3]-R[1];const ix=g.index;let ch=false;const put=(x,z)=>{const u=Math.floor((x-R[0])/W*NC),v=Math.floor((z-R[1])/H*NC);if(u>=0&&v>=0&&u<NC&&v<NC){const k=v*NC+u;if(!seenC.has(k)){seenC.add(k);cells.push(k);if(!num[k]++){cov[k]=255;ch=true}}}};
   const c=ix?ix.count:p.count,cell=W/NC*.7;for(let t=0;t<c;t+=3){const a=ix?ix.getX(t):t,b=ix?ix.getX(t+1):t+1,d=ix?ix.getX(t+2):t+2;const ax=n.x+p.getX(a)*S,az=n.z-p.getY(a)*S,bx=n.x+p.getX(b)*S,bz=n.z-p.getY(b)*S,dx=n.x+p.getX(d)*S,dz=n.z-p.getY(d)*S;const m=Math.min(24,Math.ceil(Math.max(Math.hypot(bx-ax,bz-az),Math.hypot(dx-ax,dz-az),Math.hypot(dx-bx,dz-bz))/cell));
    for(let i=0;i<=m;i++)for(let j=0;j<=m-i;j++){const u=m?i/m:0,v=m?j/m:0;put(ax+(bx-ax)*u+(dx-ax)*v,az+(bz-az)*u+(dz-az)*v)}}if(ch)ct.needsUpdate=true}
  async function load(n){n.s=1;flying++;const T=n.T,me=n.o.mesh;try{const [gb,tb]=await Promise.all([fetch(`${T.url}nodes/${me.geometry.resource}/geometries/1`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}),fetch(`${T.url}nodes/${me.material.resource}/textures/0`).then(r=>{if(!r.ok)throw r.status;return r.blob()})]);
@@ -70,9 +70,10 @@ void main(){vec4 rc=${far?'uFR':'uMR'};if(vXW.x<rc.x||vXW.z<rc.y||vXW.x>rc.z||vX
    if(!g.attributes.normal)g.computeVertexNormals();const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(low?2:4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
    n.fin=()=>{const m=new THREE.Mesh(g,mat(t));m.matrixAutoUpdate=false;m.matrix.set(S,0,0,n.x, 0,0,.001,n.y, 0,-S,0,n.z, 0,0,0,1);m.frustumCulled=false;m.visible=false;m.renderOrder=1;G.add(m);n.obj=m;n.px=bmp.width*bmp.height*5.4/1048576+g.attributes.position.count*32/1048576;stats.tx+=n.px;stats.n++;all.add(n);n.s=2;if(!T.mk.has(n)&&n.r<=DR){T.mk.add(n);if(n.r>.25||!ready)mark(g,n)}renderer.initTexture(t);settled=false};fin.push(n)
   }catch(e){n.s=3;n.wait=performance.now()+5000;bad++}finally{flying--;invalidate()}}
- function drop(n){G.remove(n.obj);n.obj.geometry.dispose();n.obj.material.uniforms.map.value.image.close?.();n.obj.material.uniforms.map.value.dispose();n.obj.material.dispose();n.obj=null;n.s=0;stats.tx-=n.px;stats.n--;all.delete(n)}
+ // a piece let go gives its ground back to our own relief
+ function drop(n){if(n.cells){for(const k of n.cells)if(num[k]&&!--num[k])cov[k]=0;n.cells=null;n.T.mk.delete(n);ct.needsUpdate=true}G.remove(n.obj);n.obj.geometry.dispose();n.obj.material.uniforms.map.value.image.close?.();n.obj.material.uniforms.map.value.dispose();n.obj.material.dispose();n.obj=null;n.s=0;stats.tx-=n.px;stats.n--;all.delete(n)}
  // ---------- api ----------
- function area(x0,z0,x1,z1){const a=[x0,z0,x1,z1];if(R&&a.every((v,i)=>Math.abs(v-R[i])<.01))return;R=a;U.uMR.value.set(...a);cov.fill(0);ct.needsUpdate=true;ready=false;settled=false;U.uMK.value=0;
+ function area(x0,z0,x1,z1){const a=[x0,z0,x1,z1];if(R&&a.every((v,i)=>Math.abs(v-R[i])<.01))return;R=a;U.uMR.value.set(...a);cov.fill(0);num.fill(0);for(const n of all)n.cells=null;ct.needsUpdate=true;ready=false;settled=false;U.uMK.value=0;
   const keep=new Map(trees.map(t=>[t.id,t]));trees=[];for(const [id,e] of Object.entries(SHEETS)){const w=mapX(e[0]),s=mapZ(e[1]),q=mapX(e[2]),n=mapZ(e[3]);if(q<x0||w>x1||s<z0||n>z1)continue;const t=keep.get(id)||{id,url:SRV+id+'/SceneServer/layers/0/',pg:{},mk:new Set()};t.mk.clear();keep.delete(id);trees.push(t)}
   for(const t of keep.values())t.dead=true;for(const n of [...all])if(n.T.dead||!inR(n))drop(n);for(const n of all){n.T.mk.add(n);if(n.r>.12)mark(n.obj.geometry,n)}}
  let lm=null,lk=0;const fin=[];
@@ -83,7 +84,7 @@ void main(){vec4 rc=${far?'uFR':'uMR'};if(vXW.x<rc.x||vXW.z<rc.y||vXW.x>rc.z||vX
   if(ready){U.uMK.value=1;G.visible=true}else G.visible=false;
   for(const n of old)if(n.obj)n.obj.visible=false;for(const n of drawn)n.obj.visible=true;settled=!wait&&!need.size&&!fin.length;stats.tri=drawn.reduce((a,n)=>a+(n.obj.geometry.index?.count||0)/3,0);stats.drawn=drawn.length;
   // memory: let go of what has not been looked at for longest
-  const cap=far?130:low?90:300;if(stats.tx>cap){const a=[...all].filter(n=>!n.obj.visible&&n.r<.6&&n.used<seen-6||!n.obj.visible&&n.r<.4).sort((p,q)=>p.used-q.used);for(const n of a){if(stats.tx<cap*.85)break;drop(n)}}
+  if(stats.tx>CAP){const a=[...all].filter(n=>!n.obj.visible&&(n.used<seen-6||!n.top)).sort((p,q)=>(p.top?1:0)-(q.top?1:0)||p.used-q.used);for(const n of a){if(stats.tx<CAP*.85)break;drop(n)}}
   stats.q=need.size;pump();return true}
  function pump(){if(bad>24||flying>=PAR||!need.size)return false;const a=[...need].sort((p,q)=>q[1]-p[1]);for(const [n] of a){if(flying>=PAR)break;need.delete(n);if(n.s!==1&&n.s!==2)load(n)}return false}
  // how much of a box the mesh covers, 0 to 1
