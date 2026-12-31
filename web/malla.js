@@ -15,7 +15,7 @@ export function createMalla({THREE,scene,renderer,U,XU,SUNLIB,meta,K,low,invalid
  const draco=new DRACOLoader();draco.setDecoderPath(new URL('./vendor/draco/',import.meta.url).href);draco.setWorkerLimit(low?2:4);
  const G=new THREE.Group();G.visible=false;G.matrixAutoUpdate=false;scene.add(G);
  const NC=176,cov=new Uint8Array(NC*NC),ct=new THREE.DataTexture(cov,NC,NC,THREE.RedFormat);ct.minFilter=ct.magFilter=THREE.LinearFilter;ct.needsUpdate=true;U.uMC.value=ct;
- let R=null,trees=[],on=false,ready=false,bad=0,stats={n:0,tx:0,q:0,get:0,mb:0},Q=low?3.2:1.15,EX=1,OFF=0,need=new Map(),flying=0,seen=0,all=new Set(),vf=new THREE.Frustum(),mt=new THREE.Matrix4(),sp=new THREE.Sphere(),cp=new THREE.Vector3(),drawn=[],settled=false;
+ let R=null,trees=[],on=false,ready=false,bad=0,stats={n:0,tx:0,q:0,get:0,mb:0},Q=low?6:3,EX=1,OFF=0,need=new Map(),flying=0,seen=0,all=new Set(),vf=new THREE.Frustum(),mt=new THREE.Matrix4(),sp=new THREE.Sphere(),cp=new THREE.Vector3(),drawn=[],settled=false;
  const VS=`varying vec2 vU;varying vec3 vXW;varying vec3 vN;varying vec3 vP;uniform float uEX;uniform float uOF;
 #include <common>
 #include <logdepthbuf_pars_vertex>
@@ -62,7 +62,7 @@ void main(){if(vXW.x<uMR.x||vXW.z<uMR.y||vXW.x>uMR.z||vXW.z>uMR.w)discard;
  async function load(n){n.s=1;flying++;const T=n.T,me=n.o.mesh;try{const [gb,tb]=await Promise.all([fetch(`${T.url}nodes/${me.geometry.resource}/geometries/1`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}),fetch(`${T.url}nodes/${me.material.resource}/textures/0`).then(r=>{if(!r.ok)throw r.status;return r.blob()})]);
    stats.mb+=(gb.byteLength+tb.size)/1048576;const max=low?512:1024;let bmp=await createImageBitmap(tb);if(bmp.width>max){const b2=await createImageBitmap(bmp,{resizeWidth:max,resizeHeight:Math.round(bmp.height*max/bmp.width),resizeQuality:'medium'});bmp.close();bmp=b2}
    const g=await new Promise((r,j)=>draco.parse(gb,r,j));if(n.T.dead){g.dispose();bmp.close();n.s=0;return}
-   if(!g.attributes.normal)g.computeVertexNormals();const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(low?2:8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
+   if(!g.attributes.normal)g.computeVertexNormals();const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(low?2:4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
    n.fin=()=>{const m=new THREE.Mesh(g,mat(t));m.matrixAutoUpdate=false;m.matrix.set(S,0,0,n.x, 0,0,.001,n.y, 0,-S,0,n.z, 0,0,0,1);m.frustumCulled=false;m.visible=false;m.renderOrder=1;G.add(m);n.obj=m;n.px=bmp.width*bmp.height*5.4/1048576+g.attributes.position.count*32/1048576;stats.tx+=n.px;stats.n++;all.add(n);n.s=2;if(!T.mk.has(n)&&n.r<=DR){T.mk.add(n);if(n.r>.25||!ready)mark(g,n)}renderer.initTexture(t);settled=false};fin.push(n)
   }catch(e){n.s=3;n.wait=performance.now()+5000;bad++}finally{flying--;invalidate()}}
  function drop(n){G.remove(n.obj);n.obj.geometry.dispose();n.obj.material.uniforms.map.value.image.close?.();n.obj.material.uniforms.map.value.dispose();n.obj.material.dispose();n.obj=null;n.s=0;stats.tx-=n.px;stats.n--;all.delete(n)}
@@ -78,7 +78,7 @@ void main(){if(vXW.x<uMR.x||vXW.z<uMR.y||vXW.x>uMR.z||vXW.z>uMR.w)discard;
   if(ready){U.uMK.value=1;G.visible=true}else G.visible=false;
   for(const n of old)if(n.obj)n.obj.visible=false;for(const n of drawn)n.obj.visible=true;settled=!wait&&!need.size&&!fin.length;stats.tri=drawn.reduce((a,n)=>a+(n.obj.geometry.index?.count||0)/3,0);stats.drawn=drawn.length;
   // memory: let go of what has not been looked at for longest
-  const cap=low?110:420;if(stats.tx>cap){const a=[...all].filter(n=>!n.obj.visible&&n.r<.5&&n.used<seen-20).sort((p,q)=>p.used-q.used);for(const n of a){if(stats.tx<cap*.85)break;drop(n)}}
+  const cap=low?90:300;if(stats.tx>cap){const a=[...all].filter(n=>!n.obj.visible&&n.r<.6&&n.used<seen-6||!n.obj.visible&&n.r<.4).sort((p,q)=>p.used-q.used);for(const n of a){if(stats.tx<cap*.85)break;drop(n)}}
   stats.q=need.size;pump();return true}
  function pump(){if(flying>=(low?6:12)||!need.size)return false;const a=[...need].sort((p,q)=>q[1]-p[1]);for(const [n] of a){if(flying>=(low?6:12))break;need.delete(n);if(n.s!==1&&n.s!==2)load(n)}return false}
  // how much of a box the mesh covers, 0 to 1
