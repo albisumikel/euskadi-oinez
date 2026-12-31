@@ -30,13 +30,11 @@ async def main():
         async def ruta(m):
             g=await page(*((390,844) if m else (1100,760)),bool(m));await g.goto(U+'/rutas/anboto/');await g.wait_for_timeout(5000)
             await g.locator('.onm:visible').first.click();print('ruta',m,await ready(g));await g.wait_for_timeout(20000);await shot(g,f'ruta{m}');print(g.er,flush=True);await g.context.close()
-        async def fin(i,m=0):
-            g=await page(*((390,844) if m else (1100,760)),bool(m));await g.goto(U+f'/rutas/{i}/');await g.wait_for_timeout(5000)
-            if m:
-                await g.locator('.wkh .cta:visible').first.click();await g.wait_for_timeout(45000)
-            else:
-                await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",.95);await g.wait_for_timeout(90000)
-            await shot(g,f'fin_{i}{m}');print(i,m,await g.evaluate('document.querySelector("#credit").textContent+document.documentElement.scrollWidth'),await g.evaluate("performance.getEntriesByType('resource').filter(e=>e.name.includes('geo.eus')).reduce((a,e)=>{const k=(e.startTime/30000|0)*30;a[k]=(a[k]||0)+1;return a},{})"),g.cnt,len(g.er),g.er[:14],flush=True);await g.context.close()
-        for i,m in (('zarautz',0),('anboto',0),('salburua',0),('zarautz',1)):await part(i,lambda:fin(i,m))
+        for i in 'getxo gorliz serantes ulia laguardia mundaka lekeitio armintza higer valderejo nervion karria olarizu pagasarri aiako erlo'.split():
+            async def f():
+                g=await page(900,600);await g.goto(U+f'/rutas/{i}/');await g.wait_for_timeout(3000)
+                await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",.6);r=await ready(g,100);await g.wait_for_timeout(9000);await shot(g,i)
+                print('ruta',i,r,[e for e in g.er],flush=True);await g.context.close()
+            await part(i,f)
         await b.close()
 asyncio.run(main())
