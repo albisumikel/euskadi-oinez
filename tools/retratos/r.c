@@ -21,6 +21,8 @@ static inline float gs(const G*g,double x,double y){double u=(x-g->x0)/g->cs,v=(
 static inline int in(const G*g,double x,double y){return x>g->x0&&y>g->y0&&x<g->x0+(g->w-1)*g->cs&&y<g->y0+(g->h-1)*g->cs;}
 static inline float H(double x,double y){return in(&N,x,y)?gs(&N,x,y):gs(&F,x,y);}
 float hh(double x,double y){return H(x,y);}
+// open sea: the mesh makes up islets there out of waves
+static int osea(double x,double y){const float r=70;return H(x,y)<1.2f&&H(x+r,y)<1.2f&&H(x-r,y)<1.2f&&H(x,y+r)<1.2f&&H(x,y-r)<1.2f;}
 static float hsh(int x,int y){uint32_t n=x*374761393u+y*668265263u;n=(n^(n>>13))*1274126177u;return ((n^(n>>16))&0xffffff)/16777216.f;}
 static float vn(float x,float y){int i=floorf(x),j=floorf(y);float a=x-i,b=y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);return (hsh(i,j)*(1-a)+hsh(i+1,j)*a)*(1-b)+(hsh(i,j+1)*(1-a)+hsh(i+1,j+1)*a)*b;}
 static float fbm(float x,float y){return vn(x,y)*.5f+vn(x*2.1f+5,y*2.1f+9)*.27f+vn(x*4.3f+1,y*4.3f+7)*.15f+vn(x*8.7f,y*8.7f)*.08f;}
@@ -40,7 +42,7 @@ void ao_grid(int w,int h,double x0,double y0,double cs,float*o){
  for(int j=0;j<h;j++)for(int i=0;i<w;i++){double x=x0+i*cs,y=y0+j*cs;float z=H(x,y),s=0;for(int d=0;d<16;d++){double a=d*M_PI/8,cx=cos(a),sy=sin(a);float mx=0;for(double t=30;t<4500;t*=1.38){float q=(H(x+cx*t,y+sy*t)-z)/t;if(q>mx)mx=q;}float sn=mx/sqrtf(1+mx*mx);s+=1-sn;}o[j*w+i]=s/16;}}
 typedef struct{double cx,cy,cz,yaw,pitch,fov;double sunaz,sunalt;double mistz,misth,mist,hazed;double shift;int W,Hh,spp;double snow;double maxd;}P;
 static float march(double ox,double oy,double oz,V d,double t0,double tmax,float px,float zmax){double t=t0,pt=t0;for(int i=0;i<900;i++){double z=oz+d.z*t;if(d.z>0&&z>zmax)return -1;double x=ox+d.x*t,y=oy+d.y*t;float g=z-H(x,y)+(t*t)/(2*6371000.0*1.15);if(g<0){double a=pt,b=t;for(int k=0;k<9;k++){double m=(a+b)/2;double gg=oz+d.z*m-H(ox+d.x*m,oy+d.y*m)+(m*m)/(2*6371000.0*1.15);if(gg<0)b=m;else a=m;}return (a+b)/2;}pt=t;double st=g*.45;double mn=t*px*.9+1.5;if(st<mn)st=mn;t+=st;if(t>tmax)return -1;}return -1;}
-static float shadow(double x,double y,double z,V s){float r=1;double t=9;for(int i=0;i<150&&t<16000;i++){float g=z+s.z*t-H(x+s.x*t,y+s.y*t);float q=.5f+g/(t*.022f+3);if(q<r){r=q;if(r<=0)return 0;}if(z+s.z*t>1650)break;t+=fmax(6,fmin(g*.6,t*.09+5));}return r>1?1:r;}
+static float shadow(double x,double y,double z,V s,double t){float r=1;for(int i=0;i<150&&t<16000;i++){float g=z+s.z*t-H(x+s.x*t,y+s.y*t);float q=.5f+g/(t*.022f+3);if(q<r){r=q;if(r<=0)return 0;}if(z+s.z*t>1650)break;t+=fmax(6,fmin(g*.6,t*.09+5));}return r>1?1:r;}
 static V nrm(double x,double y,double e){float a=H(x+e,y)-H(x-e,y),b=H(x,y+e)-H(x,y-e);V n={-a/(2*e),-b/(2*e),1};float l=sqrtf(n.x*n.x+n.y*n.y+1);n.x/=l;n.y/=l;n.z/=l;return n;}
 static void basis(const P*p,V*f,V*r,V*u){double cp=cos(p->pitch);*f=(V){sin(p->yaw)*cp,-cos(p->yaw)*cp,sin(p->pitch)};*r=(V){cos(p->yaw),sin(p->yaw),0};*u=(V){-sin(p->yaw)*sin(p->pitch),cos(p->yaw)*sin(p->pitch),cp};}
 // project points; visibility by marching back to the camera
@@ -50,21 +52,39 @@ void project(const P*p,int n,const double*in3,float*out){V f,r,u;basis(p,&f,&r,&
 void depth(const P*p,float*o){V f,r,u;basis(p,&f,&r,&u);double k=tan(p->fov/2);
  #pragma omp parallel for schedule(dynamic,4)
  for(int j=0;j<p->Hh;j++)for(int i=0;i<p->W;i++){double a=(i+.5-p->W/2.0)/(p->Hh/2.0)*k,b=-((j+.5-p->shift*p->Hh)-p->Hh/2.0)/(p->Hh/2.0)*k;V d={f.x+r.x*a+u.x*b,f.y+r.y*a+u.y*b,f.z+u.z*b};float l=sqrtf(d.x*d.x+d.y*d.y+d.z*d.z);d.x/=l;d.y/=l;d.z/=l;o[j*p->W+i]=march(p->cx,p->cy,p->cz,d,20,p->maxd,2*k/p->Hh,1600);}}
+static int gW=0,gH=0;static float*gT=0;static uint8_t*gC=0;static int8_t*gN=0;
+void gbuf(int W,int H,float*t,uint8_t*c,int8_t*n){gW=W;gH=H;gT=t;gC=c;gN=n;}
+// xyz metres (x east, y south, z up), nrm, uv per vertex; idx triangles; tex rgb with mips built here
+void raster(const P*p,int nv,const float*xyz,const float*nr,const float*uv,int nt_,const uint32_t*ix,int tw,int th,uint8_t*tex){
+ V f,r,u;basis(p,&f,&r,&u);double k=1/tan(p->fov/2);int W=gW,H=gH;float*q=malloc(nv*16);
+ for(int i=0;i<nv;i++){double x=xyz[i*3]-p->cx,y=xyz[i*3+1]-p->cy,z=xyz[i*3+2]-p->cz;z-=(x*x+y*y)/(2*6371000.0*1.15);double a=x*f.x+y*f.y+z*f.z,b=x*r.x+y*r.y,c=x*u.x+y*u.y+z*u.z;q[i*4+2]=a;q[i*4+3]=sqrt(x*x+y*y+z*z);if(a>1){q[i*4]=b/a*k*H/2+W/2.;q[i*4+1]=H/2.-c/a*k*H/2+p->shift*H;}}
+ uint8_t*mp[8];int mw[8],mh[8],nm=1;mp[0]=tex;mw[0]=tw;mh[0]=th;while(nm<6&&mw[nm-1]>8&&mh[nm-1]>8){int a=mw[nm-1]/2,b=mh[nm-1]/2;uint8_t*o=malloc(a*b*3),*s=mp[nm-1];int sw=mw[nm-1];for(int y=0;y<b;y++)for(int x=0;x<a;x++)for(int c=0;c<3;c++){int z=(2*y*sw+2*x)*3+c;o[(y*a+x)*3+c]=(s[z]+s[z+3]+s[z+sw*3]+s[z+sw*3+3]+2)/4;}mp[nm]=o;mw[nm]=a;mh[nm]=b;nm++;}
+ #pragma omp parallel for schedule(dynamic,1)
+ for(int band=0;band<64;band++){int by0=(long)H*band/64,by1=(long)H*(band+1)/64;
+  for(int t=0;t<nt_;t++){const uint32_t*I=ix+t*3;const float*A=q+I[0]*4,*B=q+I[1]*4,*C=q+I[2]*4;if(A[2]<4||B[2]<4||C[2]<4)continue;float mny=fminf(A[1],fminf(B[1],C[1])),mxy=fmaxf(A[1],fmaxf(B[1],C[1]));if(mxy<by0||mny>by1)continue;float mnx=fminf(A[0],fminf(B[0],C[0])),mxx=fmaxf(A[0],fmaxf(B[0],C[0]));if(mxx<0||mnx>W)continue;
+   double ar=((double)B[0]-A[0])*(C[1]-A[1])-((double)C[0]-A[0])*(B[1]-A[1]);if(fabs(ar)<1e-6)continue;
+   float ua=fabsf((uv[I[1]*2]-uv[I[0]*2])*(uv[I[2]*2+1]-uv[I[0]*2+1])-(uv[I[2]*2]-uv[I[0]*2])*(uv[I[1]*2+1]-uv[I[0]*2+1]))*tw*th;float lod=.5f*log2f(fmaxf(1e-6f,ua/fabs(ar)))-.35f;if(lod<0)lod=0;if(lod>nm-1)lod=nm-1;int L0=lod+.5f;
+   int y0=fmaxf(by0,ceilf(mny-.5f)),y1=fminf(by1-1,floorf(mxy-.5f)),x0=fmaxf(0,ceilf(mnx-.5f)),x1=fminf(W-1,floorf(mxx-.5f));
+   for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){double px=x+.5,py=y+.5;double w0=((B[0]-px)*(C[1]-py)-(C[0]-px)*(B[1]-py))/ar,w1=((C[0]-px)*(A[1]-py)-(A[0]-px)*(C[1]-py))/ar,w2=1-w0-w1;if(w0<-1e-6||w1<-1e-6||w2<-1e-6)continue;
+    double iz=w0/A[2]+w1/B[2]+w2/C[2],z=1/iz;double a=w0/A[2]*z,b=w1/B[2]*z,c=w2/C[2]*z;float d=a*A[3]+b*B[3]+c*C[3];size_t o=(size_t)y*W+x;if(gT[o]>0&&gT[o]<=d)continue;gT[o]=d;
+    float U=a*uv[I[0]*2]+b*uv[I[1]*2]+c*uv[I[2]*2],Vv=a*uv[I[0]*2+1]+b*uv[I[1]*2+1]+c*uv[I[2]*2+1];int tw2=mw[L0],th2=mh[L0];float gx=U*tw2-.5f,gy=Vv*th2-.5f;if(gx<0)gx=0;if(gy<0)gy=0;if(gx>tw2-1.01f)gx=tw2-1.01f;if(gy>th2-1.01f)gy=th2-1.01f;int ii=gx,jj=gy;float fx=gx-ii,fy=gy-jj;uint8_t*s=mp[L0]+(jj*tw2+ii)*3,*s2=s+tw2*3;for(int e=0;e<3;e++)gC[o*3+e]=(s[e]*(1-fx)+s[e+3]*fx)*(1-fy)+(s2[e]*(1-fx)+s2[e+3]*fx)*fy+.5f;
+    for(int e=0;e<3;e++){float v=(a*nr[I[0]*3+e]+b*nr[I[1]*3+e]+c*nr[I[2]*3+e])*126;gN[o*3+e]=v>126?126:v<-126?-126:v;}}}}
+ for(int i=1;i<nm;i++)free(mp[i]);free(q);}
 void render(const P*p,float*out){initL();V f,r,u;basis(p,&f,&r,&u);double k=tan(p->fov/2);float px=2*k/p->Hh;V s={sin(p->sunaz)*cos(p->sunalt),-cos(p->sunaz)*cos(p->sunalt),sin(p->sunalt)};
  #pragma omp parallel for schedule(dynamic,2)
- for(int j=0;j<p->Hh;j++)for(int i=0;i<p->W;i++){float acc[4]={0};for(int q=0;q<p->spp;q++){static const float jx[4]={.125f,.625f,.375f,.875f},jy[4]={.375f,.125f,.875f,.625f};double a=(i+jx[q&3]-p->W/2.0)/(p->Hh/2.0)*k,b=-((j+jy[q&3]-p->shift*p->Hh)-p->Hh/2.0)/(p->Hh/2.0)*k;
+ for(int j=0;j<p->Hh;j++)for(int i=0;i<p->W;i++){float acc[4]={0};for(int q=0;q<p->spp;q++){static const float jx[4]={.125f,.625f,.375f,.875f},jy[4]={.375f,.125f,.875f,.625f};float ox=jx[q&3],oy=jy[q&3];size_t go=0;if(gT){ox=(q&1)?.75f:.25f;oy=(q&2)?.75f:.25f;go=(size_t)(j*2+(q>>1&1))*gW+(i*2+(q&1));}double a=(i+ox-p->W/2.0)/(p->Hh/2.0)*k,b=-((j+oy-p->shift*p->Hh)-p->Hh/2.0)/(p->Hh/2.0)*k;
    V d={f.x+r.x*a+u.x*b,f.y+r.y*a+u.y*b,f.z+u.z*b};float l=sqrtf(d.x*d.x+d.y*d.y+d.z*d.z);d.x/=l;d.y/=l;d.z/=l;
-   float t=march(p->cx,p->cy,p->cz,d,20,p->maxd,px,1600);float col[3]={0},al=0;float T_end=t>0?t:p->maxd;
-   if(t>0){al=1;double x=p->cx+d.x*t,y=p->cy+d.y*t;float z=H(x,y),fp=t*px;V n=nrm(x,y,fmax(in(&N,x,y)?9:75,fp*1.2)),nb=nrm(x,y,40);float o[3];texs(x,y,fp/fmaxf(.35f,fabsf(-d.x*n.x-d.y*n.y-d.z*n.z)+.15f)*.7f,o);
-    float bw=bW;int sea=z<.6f;{float l=o[0]*.25f+o[1]*.6f+o[2]*.15f;l=fminf(l,.16f);float k=bw*(.3f+.5f*ss(2500,9000,t));o[0]+=(l*.5f+.050f-o[0])*k;o[1]+=(l*.5f+.066f-o[1])*k;o[2]+=(l*.35f+.034f-o[2])*k;}float lum=o[0]*.25f+o[1]*.6f+o[2]*.15f;
-    if(!sea&&fp<12){ // the tree tops and rocks of the photo become small relief
+   float t=march(p->cx,p->cy,p->cz,d,20,p->maxd,px,1600);float tm=gT?gT[go]:0;int ms=tm>0&&(t<0||t>tm-110-.03f*tm);if(ms&&osea(p->cx+d.x*tm,p->cy+d.y*tm))ms=0;if(ms)t=tm;float col[3]={0},al=0;float T_end=t>0?t:p->maxd;
+   if(t>0){al=1;double x=p->cx+d.x*t,y=p->cy+d.y*t;float z=H(x,y),fp=t*px;if(ms){z=p->cz+d.z*t+(t*t*(1-d.z*d.z))/(2*6371000.0*1.15);}V n=nrm(x,y,fmax(in(&N,x,y)?9:75,fp*1.2)),nb=nrm(x,y,40);float o[3];texs(x,y,fp/fmaxf(.35f,fabsf(-d.x*n.x-d.y*n.y-d.z*n.z)+.15f)*.7f,o);
+    float bw=bW;int sea=z<.6f;if(ms){n=(V){gN[go*3]/126.f,gN[go*3+1]/126.f,gN[go*3+2]/126.f};float m=sqrtf(n.x*n.x+n.y*n.y+n.z*n.z)+1e-6f;if(n.z<0)m=-m;n.x/=m;n.y/=m;n.z=n.z/m+.18f;m=sqrtf(n.x*n.x+n.y*n.y+n.z*n.z);n.x/=m;n.y/=m;n.z/=m;for(int c=0;c<3;c++)o[c]=L[gC[go*3+c]]*1.55f;bw=0;sea=z<1.2f&&H(x,y)<1.5f;}{float l=o[0]*.25f+o[1]*.6f+o[2]*.15f;l=fminf(l,.16f);float k=bw*(.3f+.5f*ss(2500,9000,t));o[0]+=(l*.42f+.026f-o[0])*k;o[1]+=(l*.46f+.046f-o[1])*k;o[2]+=(l*.34f+.034f-o[2])*k;}float lum=o[0]*.25f+o[1]*.6f+o[2]*.15f;
+    if(!sea&&!ms&&fp<12){ // the tree tops and rocks of the photo become small relief
       float e=fmaxf(2.2f,fp),o1[3],o2[3];texs(x+e,y,fp,o1);texs(x,y+e,fp,o2);float g=1.1f/(lum+.05f)*.30f*(1-ss(6,12,fp));float gx=(o1[1]-o[1])*g*2,gy=(o2[1]-o[1])*g*2;gx=gx> .4f?.4f:gx<-.4f?-.4f:gx;gy=gy>.4f?.4f:gy<-.4f?-.4f:gy;n.x-=gx;n.y-=gy;float m=sqrtf(n.x*n.x+n.y*n.y+n.z*n.z);n.x/=m;n.y/=m;n.z/=m;}
-    float nd=n.x*s.x+n.y*s.y+n.z*s.z,ng=nb.x*s.x+nb.y*s.y+nb.z*s.z;nd=nd<0?0:nd;nd*=ss(-.05f,.12f,ng);float sh=nd>0?shadow(x,y,z+4,s):0;float ao=in(&A,x,y)?gs(&A,x,y):.85f;ao=powf(ao,1.5f);
+    float nd=n.x*s.x+n.y*s.y+n.z*s.z,ng=nb.x*s.x+nb.y*s.y+nb.z*s.z;nd=nd<0?0:nd;nd*=ms?ss(-.25f,.05f,ng):ss(-.05f,.12f,ng);float zs=H(x,y)+4;if(z+3>zs)zs=z+3;float sh=nd>0?shadow(x,y,zs,s,ms?55:9):0;float ao=in(&A,x,y)?gs(&A,x,y):.85f;ao=powf(ao,1.5f);
     // grade: calmer greens, warmer rock
     float gr=ss(.0f,.10f,o[1]-(o[0]+o[2])*.5f+.03f);float c0=lum+(o[0]-lum)*1.15f,c1=lum+(o[1]-lum)*1.0f,c2=lum+(o[2]-lum)*1.1f;{float g=1.12f/(1+lum*1.1f);c0*=1.12f*g;c1*=1.02f*g;c2*=.92f*g;}(void)gr;
     if(sea){c0=.012f;c1=.05f;c2=.075f;}
     float sl=1-n.z;if(p->snow>0){float sn=ss(p->snow-60,p->snow+140,z+90*(vn(x*.004f,y*.004f)-.5f)-sl*160);c0+=(.8f-c0)*sn;c1+=(.84f-c1)*sn;c2+=(.92f-c2)*sn;}
-    float S0=5.0f,S1=3.35f,S2=1.85f,K0=.50f,K1=.74f,K2=1.14f;float bo=(1-n.z)*.25f*fmaxf(0,.6f+.4f*(-n.x*s.x-n.y*s.y));
+    float S0=5.0f,S1=3.35f,S2=1.85f,K0=.50f,K1=.74f,K2=1.14f;if(ms){float g=1.45f;K0*=g;K1*=g;K2*=g;ao=.35f+.65f*ao;}float bo=(1-n.z)*.25f*fmaxf(0,.6f+.4f*(-n.x*s.x-n.y*s.y));
     col[0]=c0*(S0*nd*sh+K0*ao*(.5f+.5f*n.z)+bo*S0*.18f*ao);col[1]=c1*(S1*nd*sh+K1*ao*(.5f+.5f*n.z)+bo*S1*.18f*ao);col[2]=c2*(S2*nd*sh+K2*ao*(.5f+.5f*n.z)+bo*S2*.18f*ao);
     if(sea){V hv={s.x-d.x,s.y-d.y,s.z-d.z};float m=sqrtf(hv.x*hv.x+hv.y*hv.y+hv.z*hv.z);float w=(fbm(x*.02f,y*.02f)-.5f)*.16f,w2=(fbm(x*.02f+40,y*.02f)-.5f)*.16f;float sp=(hv.x*w+hv.y*w2+hv.z)/m;sp=powf(fmaxf(sp,0),60)*1.2f*sh;float fr=powf(1-fmaxf(-d.z,0),5);col[0]+=sp*4+fr*.30f;col[1]+=sp*3.1f+fr*.48f;col[2]+=sp*2+fr*.72f;}
    }

@@ -1,14 +1,13 @@
 import ctypes as C,numpy as np,cv2,json,math,os
 D=os.path.dirname(os.path.abspath(__file__));R=C.CDLL(D+'/r.so');M=55.94797422992093
-HD='/home/claude/site/hd/';IX=json.load(open(HD+'index.json'));META=json.load(open('/home/claude/eo/web/meta.json'))
+ROOT=os.environ.get('EO_ROOT','/home/claude/eo');HD=os.environ.get('EO_HD','/home/claude/site/hd').rstrip('/')+'/';IX=json.load(open(HD+'index.json'));META=json.load(open(ROOT+'/web/meta.json'))
 class P(C.Structure):_fields_=[(n,C.c_double) for n in 'cx cy cz yaw pitch fov sunaz sunalt mistz misth mist hazed shift'.split()]+[(n,C.c_int) for n in ('W','Hh','spp')]+[('snow',C.c_double),('maxd',C.c_double)]
 R.hh.restype=C.c_float;R.hh.argtypes=[C.c_double]*2
 def g(f,w,h,x0,y0,cs,a):f.argtypes=[C.c_int,C.c_int,C.c_double,C.c_double,C.c_double,C.c_void_p];f(w,h,x0,y0,cs,a.ctypes.data)
 def rd(b):return b[...,2].astype(np.float32)*256+b[...,1]
-_t=cv2.imread('/mnt/user-data/uploads/Downloads/euskadi_dem_z11_1003_748.png').astype(np.float32)
-DEM=_t[...,2]*256+_t[...,1]+_t[...,0]/256-32768;DEM=np.maximum(DEM,0)
-cx,cy=META['cx'],META['cy'] if 'cy' in META else 0
-DEM=DEM[cy:cy+META['h'],cx:cx+META['w']].copy();DEM=cv2.GaussianBlur(DEM,(0,0),1.15)
+# overall relief: metres x 10 in 16 bits, already cut to the map (from the Terrarium DEM)
+DEM=cv2.imread(D+'/dem.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/10;DEM=cv2.GaussianBlur(DEM,(0,0),1.15)
+cx,cy=META['cx'],META.get('cy',0)
 KEEP={}
 g(R.set_far,DEM.shape[1],DEM.shape[0],0,0,M,DEM);KEEP['F']=DEM
 gl=IX['global'];GT=[]
