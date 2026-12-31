@@ -12,7 +12,7 @@ const SINK1='uniform vec4 uMR;uniform sampler2D uMC;uniform float uMK;\nfloat mS
 export const SINKV=SINK1+'uniform vec4 uFR;uniform sampler2D uFC;uniform float uFK;\nfloat mSink(vec2 p){return max(mSink1(uMR,uMC,uMK,p),mSink1(uFR,uFC,uFK,p)*1.6);}\n';
 
 // `far` (the uniforms of the detailed mesh) makes a second, coarse one: the landscape around, which ducks under the detailed one
-export function createMalla({THREE,scene,renderer,U,XU,SUNLIB,meta,K,low,invalidate,far=null}){
+export function createMalla({THREE,scene,renderer,U,XU,SUNLIB,meta,K,low,invalidate,sea,far=null}){
  const M1Z=156543.03392804097/2048,S=K/M1Z,OX=20037508.342789244,mapX=mx=>((mx+OX)/M1Z-meta.x0*256-meta.cx)*K-meta.w*K/2,mapZ=my=>((OX-my)/M1Z-meta.y0*256-meta.cy)*K-meta.h*K/2;
  const draco=new DRACOLoader();draco.setDecoderPath(new URL('./vendor/draco/',import.meta.url).href);draco.setWorkerLimit(low||far?2:4);
  const G=new THREE.Group();G.visible=false;G.matrixAutoUpdate=false;scene.add(G);
@@ -65,6 +65,8 @@ void main(){vec4 rc=${far?'uFR':'uMR'};if(vXW.x<rc.x||vXW.z<rc.y||vXW.x>rc.z||vX
  async function load(n){n.s=1;flying++;const T=n.T,me=n.o.mesh;try{const [gb,tb]=await Promise.all([fetch(`${T.url}nodes/${me.geometry.resource}/geometries/1`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}),fetch(`${T.url}nodes/${me.material.resource}/textures/0`).then(r=>{if(!r.ok)throw r.status;return r.blob()})]);
    stats.mb+=(gb.byteLength+tb.size)/1048576;const max=low||far?512:1024;let bmp=await createImageBitmap(tb);if(bmp.width>max){const b2=await createImageBitmap(bmp,{resizeWidth:max,resizeHeight:Math.round(bmp.height*max/bmp.width),resizeQuality:'medium'});bmp.close();bmp=b2}
    const g=await new Promise((r,j)=>draco.parse(gb,r,j));if(n.T.dead){g.dispose();bmp.close();n.s=0;return}
+   // photogrammetry makes up islets out of the waves: flat sea where our relief says there is no land around
+   if(sea&&n.T.id<'066'){const p=g.attributes.position;for(let i=0;i<p.count;i++)if(sea(n.x+p.getX(i)*S,n.z-p.getY(i)*S))p.setZ(i,-n.y*1000)}
    if(!g.attributes.normal)g.computeVertexNormals();const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(low?2:4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
    n.fin=()=>{const m=new THREE.Mesh(g,mat(t));m.matrixAutoUpdate=false;m.matrix.set(S,0,0,n.x, 0,0,.001,n.y, 0,-S,0,n.z, 0,0,0,1);m.frustumCulled=false;m.visible=false;m.renderOrder=1;G.add(m);n.obj=m;n.px=bmp.width*bmp.height*5.4/1048576+g.attributes.position.count*32/1048576;stats.tx+=n.px;stats.n++;all.add(n);n.s=2;if(!T.mk.has(n)&&n.r<=DR){T.mk.add(n);if(n.r>.25||!ready)mark(g,n)}renderer.initTexture(t);settled=false};fin.push(n)
   }catch(e){n.s=3;n.wait=performance.now()+5000;bad++}finally{flying--;invalidate()}}
