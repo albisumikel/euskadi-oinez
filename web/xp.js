@@ -82,7 +82,7 @@ export function createXP(c){
   skyM.uniforms.uZ.value.setRGB(.10,.25,.56).multiplyScalar(.05+.95*day).lerp(hz,veil*.8);skyM.uniforms.uW.value.copy(U.uSunC.value).multiplyScalar(.4);skyM.uniforms.uO.value=veil;
   U.uFrost.value=w&&w.fz!=null?w.fz/1000:99;
   if(lay){U.uCld.value.set(lay[0]/1000,lay[1]/1000,lay[2]);clM.uniforms.uA.value=lay[2];cl.forEach((m,i)=>{m.visible=true;m.position.set(camera.position.x,(lay[1]/1000-i*.035)*U.uXEX.value,camera.position.z)})}else{U.uCld.value.set(9,9,0);cl.forEach(m=>m.visible=false)}
-  if(lay&&S.mode==='fly'&&ch<lay[1]+15&&camera.position.y*1000>lay[0])cl.forEach(m=>m.visible=false);U.uHazD.value+=((inside?.9:veil>.6?28:62)-U.uHazD.value)*(force?1:.08);
+  if(lay&&S.mode==='fly'&&ch<lay[1]+15&&camera.position.y*1000>lay[0])cl.forEach(m=>m.visible=false);U.uHazD.value+=((inside?.9:veil>.6?24:30)-U.uHazD.value)*(force?1:.08);
   // shadows are redrawn when the sun has moved half a degree, and the near and far maps never in the same frame
   const f=performance.now(),mv=Math.abs(s.alt-sN[0])+Math.abs(s.az-sN[1]);if(force){mask(rN,U.uBxN.value,s);mask(rF,U.uBxF.value,s);sN=[s.alt,s.az];lastF=f;far=false}else if(far&&f-lastF>1200){mask(rF,U.uBxF.value,s);lastF=f;far=false}else if(mv>.009){mask(rN,U.uBxN.value,s);sN=[s.alt,s.az];far=true}
   return {s,w,veil,lay,inside:!!inside,above:aboveLay&&!upL.length&&!wet,between:aboveLay&&upL.length>0,below:lay===upL[0],roof:upL[0]}}

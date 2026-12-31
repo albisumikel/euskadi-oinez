@@ -25,7 +25,7 @@ const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(-60,90,-50)
 let EX=1.9;const bgU={value:new THREE.Vector3(.925,.894,.827)};
 const comU={value:null},cSelU={value:0},cHovU={value:0},cOnU={value:0};const provU={value:null},pSelU={value:new THREE.Vector3(1,1,1)},pHovU={value:new THREE.Vector3()},pOnU={value:0},pBdU={value:1};
 const holeU={value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},bU={value:new THREE.Vector2(1,1)},sinkU={value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},sinkB={value:1};
-const XU=xpU(THREE);let XP=null;const MU=meshU(THREE);let MAL=null;
+const XU=xpU(THREE);let XP=null;const MU=meshU(THREE);let MAL=null,FAR=null;
 const XPF='if(uXP>0.5){vec3 xc=xpShade(diffuseColor.rgb,normalize((vec4(normalize(vNormal),0.0)*viewMatrix).xyz),vXW);gl_FragColor.rgb=pow(max(xc,0.0),vec3(0.4545));}\n';
 function terrainMat(tex){const m=new THREE.MeshLambertMaterial({map:tex});
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,XU,MU,{uBg:bgU,uHole:holeU,uB:bU,uSink:sinkU,uSinkB:sinkB,uProv:provU,uPSel:pSelU,uPHov:pHovU,uPOn:pOnU,uPBd:pBdU,uCom:comU,uCSel:cSelU,uCHov:cHovU,uCOn:cOnU});
@@ -152,6 +152,8 @@ const P=(lat,lon)=>{const [x,z,px,py]=toXZ(lat,lon);return new THREE.Vector3(x,e
 
 // ---------- labels & pins ----------
 const LB=$('labels');const items=[];
+// zooming with the pointer over a pin works as it does over the map
+LB.addEventListener('wheel',e=>{e.preventDefault();canvas.dispatchEvent(new WheelEvent('wheel',e))},{passive:false});
 function buildLabels(){
  for(const a of AREAS){const el=document.createElement('div');el.className='lbl '+a[0];LB.append(el);items.push({el,p:P(a[4],a[5]),ll:[a[4],a[5]],txt:a.slice(1,4),kind:a[0]})}
  for(const c of CITIES){const el=document.createElement('div');el.className='lbl city';LB.append(el);items.push({el,p:P(c[3],c[4]),ll:[c[3],c[4]],txt:c.slice(0,3),kind:'city'})}
@@ -293,10 +295,12 @@ function renderIfNeeded(){camera.updateMatrixWorld();
 const SAVEDATA=navigator.connection?.saveData;let MREAL=false;
 function malla(){if(SAVEDATA)return null;if(!MAL){globalThis.__mal=MAL=createMalla({THREE,scene,renderer,U:MU,XU,SUNLIB,meta,K:meta.mPerPx/1000,low:TOUCH,invalidate});mScale()}return MAL}
 const mScale=()=>MAL?.scale(MREAL?1:EX,MREAL?0:.14);
+// from the top, the hills around are the real ones too (computers only: it is another 20 MB)
+function farOn(x,z){if(TOUCH||SAVEDATA||!MAL)return;FAR=FAR||createMalla({THREE,scene,renderer,U:{uMR:MU.uFR,uMC:MU.uFC,uMK:MU.uFK},XU,SUNLIB,meta,K:meta.mPerPx/1000,low:false,invalidate,far:MU});FAR.area(x-12,z-12,x+12,z+12);FAR.use(true)}
 function mArea(){if(current){const pts=(current.r3||[current.p]),b=new THREE.Box3().setFromPoints(pts),m=TOUCH?1.1:2.2;malla()?.area(b.min.x-m,b.min.z-m,b.max.x+m,b.max.z+m);MAL?.use(true);return}
  const r=camera.position.distanceTo(controls.target),t=controls.target;if(r>(TOUCH?6:8)){if(r>11)MAL?.use(false);return}
  const h=TOUCH?2.4:3.6,c=mArea.c;if(!c||Math.hypot(c[0]-t.x,c[1]-t.z)>h*.4||!MAL?.on){mArea.c=[t.x,t.z];malla()?.area(t.x-h,t.z-h,t.x+h,t.z+h);MAL?.use(true)}}
-const mTick=(cam,ts)=>{if(!MAL?.on)return false;const u=MAL.update(cam,canvas.clientHeight,ts),on=MAL.ready&&MAL.on;if(on!==mTick.o||mTick.p!==patchMeshes){mTick.o=on;mTick.p=patchMeshes;for(const m of patchMeshes){const b=new THREE.Box3().setFromObject(m),w=(b.max.x-b.min.x)*.14;m.visible=!(on&&MAL.covers(b.min.x+w,b.min.z+w,b.max.x-w,b.max.z-w)>.97)}cb.mesh?.(on)}return u};
+const mTick=(cam,ts)=>{if(!MAL?.on)return false;let u=MAL.update(cam,canvas.clientHeight,ts);const on=MAL.ready&&MAL.on;if(on&&FAR?.on)u=FAR.update(cam,canvas.clientHeight,ts)||u;if(on!==mTick.o||mTick.p!==patchMeshes){mTick.o=on;mTick.p=patchMeshes;for(const m of patchMeshes){const b=new THREE.Box3().setFromObject(m),w=(b.max.x-b.min.x)*.14;m.visible=!(on&&MAL.covers(b.min.x+w,b.min.z+w,b.max.x-w,b.max.z-w)>.97)}cb.mesh?.(on)}return u};
 function loop(ts){requestAnimationFrame(loop);if(!canvas.clientWidth)return;ts=ts||performance.now();if(XP?.on){XP.frame(ts);return}
  {const r=camera.position.distanceTo(controls.target),near=Math.max(.02,Math.min(.5,r*.12)),far=Math.min(3000,Math.max(120,r*60));controls.minDistance=MAL?.ready&&MAL.on?.35:2.5;if(Math.abs(near-camera.near)>near*.05){camera.near=near;camera.far=far;camera.updateProjectionMatrix()}mArea();if(mTick(camera,ts))invalidate()}
  if(anim)anim(performance.now());else controls.update();
@@ -331,7 +335,7 @@ return {setMode,hover,select,resize,lang:labelText,
  async xpLoad(){if(!REAL){const g=await heightsFrom(await (await fetch('real.png')).arrayBuffer());REAL={...g,s:3,ox:0,oy:0}}},
  xp(h,o){if(!XP)XP=createXP({THREE,scene,camera,renderer,U:XU,K:meta.mPerPx/1000,meta,EX:()=>1,GG:()=>GG,patches:()=>PATCHES,elevAt,LineMaterial,LineSegments2,LineSegmentsGeometry,touch:TOUCH,resize,labels:$('pano'),lang:cb.lang,fmt:cb.fmt,mesh:t=>mTick(camera,t),meshOn:()=>!!(MAL?.on&&MAL.ready),still:matchMedia('(prefers-reduced-motion: reduce)').matches,
    targets:()=>cb.peaks().map(t=>{const q=toXZ(t.ll[0],t.ll[1]);return {...t,x:q[0],z:q[1]}})});
-  toReal();mArea();anim=null;controls.enabled=false;XSAVE=[camera.position.clone(),controls.target.clone()];const m=toXZ(o.top.ll[0],o.top.ll[1]);
+  toReal();mArea();anim=null;controls.enabled=false;XSAVE=[camera.position.clone(),controls.target.clone()];const m=toXZ(o.top.ll[0],o.top.ll[1]);farOn(m[0],m[1]);
   XP.start({...o,pts:o.pts.map(p=>{const q=toXZ(p.la,p.lo);return {k:p.k,e:p.e,t:p.t,x:q[0],z:q[1]}}),top:{...o.top,x:m[0],z:m[1],orb:o.top.orb?(()=>{const q=toXZ(o.top.orb[0],o.top.orb[1]);return {x:q[0],z:q[1],e:elevAt((q[0]+meta.w*meta.mPerPx/2000)/(meta.mPerPx/1000),(q[1]+meta.h*meta.mPerPx/2000)/(meta.mPerPx/1000)),r:.55}})():null}});return XP},
- xpEnd(){if(!XP?.on)return;XP.stop();toModel();camera.near=.5;camera.far=3000;controls.enabled=true;$('pano').hidden=true;setMode(MODE,true);resize();invalidate();camKey=''}};
+ xpEnd(){if(!XP?.on)return;XP.stop();FAR?.use(false);toModel();camera.near=.5;camera.far=3000;controls.enabled=true;$('pano').hidden=true;setMode(MODE,true);resize();invalidate();camKey=''}};
 }
