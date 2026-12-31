@@ -6,7 +6,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=A)
         async def page(w,h,m=False):
-            c=await b.new_context(locale='es-ES',viewport={'width':w,'height':h},is_mobile=m,has_touch=m);g=await c.new_page();g.set_default_timeout(60000);g.er=[]
+            c=await b.new_context(locale='es-ES',viewport={'width':w,'height':h},is_mobile=m,has_touch=m);g=await c.new_page();g.set_default_timeout(60000);g.er=[];cnt={};g.cnt=cnt;g.on('response',lambda r:'geo.euskadi' in r.url and cnt.__setitem__(r.status,cnt.get(r.status,0)+1) or ('geo.euskadi' in r.url and r.status!=200 and g.er.append(str(r.status)+r.url[-70:])));g.on('requestfailed',lambda r:g.er.append('F'+r.url[-80:]+str(r.failure)));g.on('console',lambda m:m.type=='error' and g.er.append(m.text[:200]))
             g.on('pageerror',lambda e:g.er.append(str(e)[:200]));return g
         async def ready(g,t=90):
             a=time.time()
@@ -35,8 +35,8 @@ async def main():
             if m:
                 await g.locator('.wkh .cta:visible').first.click();await g.wait_for_timeout(45000)
             else:
-                await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",.95);await g.wait_for_timeout(200000)
-            await shot(g,f'fin_{i}{m}');print(i,m,await g.evaluate('document.querySelector("#credit").textContent+document.documentElement.scrollWidth'),g.er,flush=True);await g.context.close()
-        for i,m in (('zumaia',0),('zarautz',0)):await part(i,lambda:fin(i,m))
+                await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",.95);await g.wait_for_timeout(90000)
+            await shot(g,f'fin_{i}{m}');print(i,m,await g.evaluate('document.querySelector("#credit").textContent+document.documentElement.scrollWidth'),g.cnt,len(g.er),g.er[:14],flush=True);await g.context.close()
+        for i,m in (('zarautz',0),):await part(i,lambda:fin(i,m))
         await b.close()
 asyncio.run(main())
