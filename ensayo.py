@@ -22,7 +22,7 @@ async def main():
             except Exception as e:print('ERR',n,str(e)[:300],flush=True)
         async def libre():
             g=await page(1100,760);await g.goto(U+'/mapa/');await g.wait_for_timeout(15000);await shot(g,'mapa0')
-            await g.mouse.move(620,400)
+            await g.mouse.move(600,375)
             for _ in range(16):await g.mouse.wheel(0,-260);await g.wait_for_timeout(500)
             print('mapa libre',await ready(g));await g.wait_for_timeout(25000);await shot(g,'mapa1')
             for _ in range(8):await g.mouse.wheel(0,-200);await g.wait_for_timeout(500)
@@ -35,5 +35,5 @@ async def main():
             for u in (.45,.95):
                 await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",u);await g.wait_for_timeout(60000);await shot(g,f'paseo{u}')
             await g.locator('.skb').first.click();await g.wait_for_timeout(12000);await shot(g,'tiempo');print(await g.evaluate('window.__mal&&__mal.stats'),g.er,flush=True)
-        await part('libre',libre);await part('ruta0',lambda:ruta(0));await part('ruta1',lambda:ruta(1));await part('paseo',paseo);await b.close()
+        await part('libre',libre);await part('paseo',paseo);await b.close()
 asyncio.run(main())
