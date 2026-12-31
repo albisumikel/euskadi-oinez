@@ -15,7 +15,7 @@ export function createMalla({THREE,scene,renderer,U,XU,SUNLIB,meta,K,low,invalid
  const draco=new DRACOLoader();draco.setDecoderPath(new URL('./vendor/draco/',import.meta.url).href);draco.setWorkerLimit(low?2:4);
  const G=new THREE.Group();G.visible=false;G.matrixAutoUpdate=false;scene.add(G);
  const NC=176,cov=new Uint8Array(NC*NC),ct=new THREE.DataTexture(cov,NC,NC,THREE.RedFormat);ct.minFilter=ct.magFilter=THREE.LinearFilter;ct.needsUpdate=true;U.uMC.value=ct;
- let R=null,trees=[],on=false,ready=false,bad=0,stats={n:0,tx:0,q:0,get:0,mb:0},Q=low?6:3,EX=1,OFF=0,need=new Map(),flying=0,seen=0,all=new Set(),vf=new THREE.Frustum(),mt=new THREE.Matrix4(),sp=new THREE.Sphere(),cp=new THREE.Vector3(),drawn=[],settled=false;
+ let R=null,trees=[],on=false,ready=false,bad=0,stats={n:0,tx:0,q:0,get:0,mb:0},Q=low?5:3,EX=1,OFF=0,need=new Map(),flying=0,seen=0,all=new Set(),vf=new THREE.Frustum(),mt=new THREE.Matrix4(),sp=new THREE.Sphere(),cp=new THREE.Vector3(),drawn=[],settled=false;
  const VS=`varying vec2 vU;varying vec3 vXW;varying vec3 vN;varying vec3 vP;uniform float uEX;uniform float uOF;
 #include <common>
 #include <logdepthbuf_pars_vertex>
