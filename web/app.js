@@ -111,7 +111,7 @@ function steps(h){const t=trk(h);if(!t)return null;const end=h.type==='oab'?t.ha
  for(const w of WAY[h.id]||[]){const i=near([w[1],w[2]]);if(i>0)o.push({i,n:w[0]})}
  const at=near(h.ll);if(at>0&&!o.some(x=>Math.abs(t.p[x.i].k-t.p[at].k)<.15))o.push({i:at,n:h.name,main:1});
  if(!o.some(x=>Math.abs(t.p[x.i].k-t.p[im].k)<.3))o.push({i:im,n:L('Punto más alto','Punturik garaiena','High point')});
- o.sort((a,b)=>a.i-b.i);if(h.type!=='oab')o.push({i:end,n:h.type==='loop'?L('Vuelta a la salida','Abiapuntura itzuli','Back at the start'):L('Final','Amaiera','Finish')});else if(!o.some(x=>t.p[end].k-t.p[x.i].k<.2))o.push({i:end,n:L('Media vuelta','Buelta erdia','Turn back')});
+ o.sort((a,b)=>a.i-b.i);if(h.type!=='oab'){while(o.length>1&&t.p[end].k-t.p[o[o.length-1].i].k<.2)o.pop();}if(h.type!=='oab')o.push({i:end,n:h.type==='loop'?L('Vuelta a la salida','Abiapuntura itzuli','Back at the start'):L('Final','Amaiera','Finish')});else if(!o.some(x=>t.p[end].k-t.p[x.i].k<.2))o.push({i:end,n:L('Media vuelta','Buelta erdia','Turn back')});
  let hard=null;const at1=k=>{let j=1;while(j<end&&t.p[j].k<k)j++;const a=t.p[j-1],b=t.p[j],u=b.k>a.k?(k-a.k)/(b.k-a.k):0;return a.up+(b.up-a.up)*u};for(let i=0;i<end&&t.p[i].k+1<=t.p[end].k;i++){const g=at1(t.p[i].k+1)-t.p[i].up;if(!hard||g>hard.g)hard={g,a:t.p[i].k,b:t.p[i].k+1}}
  return {o:o.map(x=>({...x,...t.p[x.i]})),hard}}
 
