@@ -34,7 +34,7 @@ void main(){if(vXW.x<uMR.x||vXW.z<uMR.y||vXW.x>uMR.z||vXW.z>uMR.w)discard;
  const uEX={value:1},uOF={value:0};const mat=t=>{const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide,uniforms:{map:{value:t}}});Object.assign(m.uniforms,XU,{uMR:U.uMR,uEX,uOF});return m};
  // ---------- tree ----------
  const page=(T,p)=>T.pg[p]||(T.pg[p]={s:0});
- function getPage(T,p){const P=page(T,p);if(P.s)return;P.s=1;fetch(`${T.url}nodepages/${p}`).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{P.n=j.nodes.map(o=>{const b=o.obb,q=b.halfSize;return {T,o,x:mapX(b.center[0]),z:mapZ(b.center[1]),y:b.center[2]/1000,r:Math.hypot(q[0],q[1],q[2])*S,th:o.lodThreshold||0,kids:o.children||[],s:0,used:0}});P.s=2;settled=false;invalidate()}).catch(()=>{P.s=0;bad++;P.wait=performance.now()+4000})}
+ function getPage(T,p){const P=page(T,p);if(P.s||bad>24)return;P.s=1;fetch(`${T.url}nodepages/${p}`).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{P.n=j.nodes.map(o=>{const b=o.obb,q=b.halfSize;return {T,o,x:mapX(b.center[0]),z:mapZ(b.center[1]),y:b.center[2]/1000,r:Math.hypot(q[0],q[1],q[2])*S,th:o.lodThreshold||0,kids:o.children||[],s:0,used:0}});P.s=2;bad=0;settled=false;invalidate()}).catch(()=>{P.s=0;bad++;P.wait=performance.now()+4000})}
  function node(T,i){const P=page(T,i>>6);if(P.s===2)return P.n[i&63];if(!P.wait||performance.now()>P.wait)getPage(T,i>>6);return null}
  const inR=n=>n.x+n.r>R[0]&&n.z+n.r>R[1]&&n.x-n.r<R[2]&&n.z-n.r<R[3];
  const DR=1.45; // km: pieces bigger than this are too coarse to replace our own relief
@@ -80,7 +80,7 @@ void main(){if(vXW.x<uMR.x||vXW.z<uMR.y||vXW.x>uMR.z||vXW.z>uMR.w)discard;
   // memory: let go of what has not been looked at for longest
   const cap=low?90:300;if(stats.tx>cap){const a=[...all].filter(n=>!n.obj.visible&&n.r<.6&&n.used<seen-6||!n.obj.visible&&n.r<.4).sort((p,q)=>p.used-q.used);for(const n of a){if(stats.tx<cap*.85)break;drop(n)}}
   stats.q=need.size;pump();return true}
- function pump(){if(flying>=(low?6:12)||!need.size)return false;const a=[...need].sort((p,q)=>q[1]-p[1]);for(const [n] of a){if(flying>=(low?6:12))break;need.delete(n);if(n.s!==1&&n.s!==2)load(n)}return false}
+ function pump(){if(bad>24||flying>=(low?6:12)||!need.size)return false;const a=[...need].sort((p,q)=>q[1]-p[1]);for(const [n] of a){if(flying>=(low?6:12))break;need.delete(n);if(n.s!==1&&n.s!==2)load(n)}return false}
  // how much of a box the mesh covers, 0 to 1
  function covers(x0,z0,x1,z1){if(!ready)return 0;let n=0,k=0;for(let j=0;j<24;j++)for(let i=0;i<24;i++){const u=Math.floor((x0+(x1-x0)*(i+.5)/24-R[0])/(R[2]-R[0])*NC),v=Math.floor((z0+(z1-z0)*(j+.5)/24-R[1])/(R[3]-R[1])*NC);n++;if(u>=0&&v>=0&&u<NC&&v<NC&&cov[v*NC+u])k++}return k/n}
  return {area,update,stats,covers,get ready(){return ready},get on(){return on},get bad(){return bad},
