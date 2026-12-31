@@ -35,8 +35,8 @@ async def main():
             if m:
                 await g.locator('.wkh .cta:visible').first.click();await g.wait_for_timeout(45000)
             else:
-                await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",.95);await g.wait_for_timeout(75000)
+                await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",.95);await g.wait_for_timeout(200000)
             await shot(g,f'fin_{i}{m}');print(i,m,await g.evaluate('document.querySelector("#credit").textContent+document.documentElement.scrollWidth'),g.er,flush=True);await g.context.close()
-        for i,m in (('gaztelugatxe',0),('zarautz',0),('txindoki',0),('zumaia',0),('txindoki',1)):await part(i,lambda:fin(i,m))
+        for i,m in (('zumaia',0),('zarautz',0)):await part(i,lambda:fin(i,m))
         await b.close()
 asyncio.run(main())
