@@ -1,7 +1,7 @@
 import asyncio,time
 from playwright.async_api import async_playwright
 A=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
-U='http://localhost:8765'
+U='https://euskadioinez.com'
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=A)
@@ -30,11 +30,11 @@ async def main():
         async def ruta(m):
             g=await page(*((390,844) if m else (1100,760)),bool(m));await g.goto(U+'/rutas/anboto/');await g.wait_for_timeout(5000)
             await g.locator('.onm:visible').first.click();print('ruta',m,await ready(g));await g.wait_for_timeout(20000);await shot(g,f'ruta{m}');print(g.er,flush=True);await g.context.close()
-        for i in 'getxo gorliz serantes ulia laguardia mundaka lekeitio armintza higer valderejo nervion karria olarizu pagasarri aiako erlo'.split():
-            async def f():
-                g=await page(900,600);await g.goto(U+f'/rutas/{i}/');await g.wait_for_timeout(3000)
-                await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",.6);r=await ready(g,100);await g.wait_for_timeout(9000);await shot(g,i)
-                print('ruta',i,r,[e for e in g.er],flush=True);await g.context.close()
-            await part(i,f)
+        async def viva(i,m):
+            g=await page(*((390,844) if m else (1100,760)),bool(m));await g.goto(U+f'/rutas/{i}/');await g.wait_for_timeout(5000);await shot(g,f'{i}{m}_portada')
+            if m:await g.locator('.wkh .cta:visible').first.click()
+            else:await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",.6)
+            r=await ready(g,100);await g.wait_for_timeout(20000);await shot(g,f'{i}{m}_3d');print('ruta',i,m,r,g.er,flush=True);await g.context.close()
+        for i,m in (('anboto',0),('anboto',1),('zumaia',0)):await part(i,lambda:viva(i,m))
         await b.close()
 asyncio.run(main())
