@@ -36,7 +36,7 @@ async def main():
                 await g.locator('.wkh .cta:visible').first.click();await g.wait_for_timeout(45000)
             else:
                 await g.evaluate("u=>{const e=document.querySelector('#wk'),t=e.offsetTop+e.closest('.sheet').offsetTop;scrollTo(0,t+100+(e.offsetHeight-innerHeight)*u)}",.95);await g.wait_for_timeout(90000)
-            await shot(g,f'fin_{i}{m}');print(i,m,await g.evaluate('document.querySelector("#credit").textContent+document.documentElement.scrollWidth'),g.cnt,len(g.er),g.er[:14],flush=True);await g.context.close()
-        for i,m in (('zarautz',0),):await part(i,lambda:fin(i,m))
+            await shot(g,f'fin_{i}{m}');print(i,m,await g.evaluate('document.querySelector("#credit").textContent+document.documentElement.scrollWidth'),await g.evaluate("performance.getEntriesByType('resource').filter(e=>e.name.includes('geo.eus')).reduce((a,e)=>{const k=(e.startTime/30000|0)*30;a[k]=(a[k]||0)+1;return a},{})"),g.cnt,len(g.er),g.er[:14],flush=True);await g.context.close()
+        for i,m in (('zarautz',0),('anboto',0),('salburua',0),('zarautz',1)):await part(i,lambda:fin(i,m))
         await b.close()
 asyncio.run(main())
