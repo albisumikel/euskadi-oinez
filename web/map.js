@@ -193,7 +193,7 @@ function placeLabels(force){
  const z=ppk(),used=[],free=(x,y,w,h)=>{for(const u of used)if(x<u[0]+u[2]&&x+w>u[0]&&y<u[1]+u[3]&&y+h>u[1])return false;used.push([x,y,w,h]);return true};
  LB.classList.toggle('big',z>16);LB.classList.toggle('sml',z<4.2);
  // 1st pass: where everything falls; pins always win over text
- const vis=[];for(const it of items){v.copy(it.p).project(camera);const k=it.kind;let on=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
+ const vis=[],near=.15-Math.min(.15,camera.position.distanceTo(controls.target)*.012);for(const it of items){v.copy(it.p);if(it.ll)v.y-=near;v.project(camera);const k=it.kind;let on=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
   if(on){if(k==='pin')on=current?it.hk===grp(current)[0]||z>9:cb.shown(it.hk);else if(k==='com')on=!current&&z>5.5&&z<60;else if(k==='city')on=!current&&z>3;else on=!current&&z<9}
   it._v=on;if(on){it.x=(v.x+1)/2*W;it.y=(1-v.y)/2*Hh;vis.push(it);if(k==='pin')used.push([it.x-9,it.y-9,18,18])}}
  const rank=it=>it.kind==='pin'?(it.hk.id===HOT||it.hk.id===SEL?0:current?(it.hk===grp(current)[0]?0:6):3):it.kind==='city'?2:it.kind==='com'?(it.c.k===zone?5:4):5;
@@ -332,6 +332,6 @@ return {setMode,hover,select,resize,lang:labelText,
  xp(h,o){if(!XP)XP=createXP({THREE,scene,camera,renderer,U:XU,K:meta.mPerPx/1000,meta,EX:()=>1,GG:()=>GG,patches:()=>PATCHES,elevAt,LineMaterial,LineSegments2,LineSegmentsGeometry,touch:TOUCH,resize,labels:$('pano'),lang:cb.lang,fmt:cb.fmt,mesh:t=>mTick(camera,t),meshOn:()=>!!(MAL?.on&&MAL.ready),still:matchMedia('(prefers-reduced-motion: reduce)').matches,
    targets:()=>cb.peaks().map(t=>{const q=toXZ(t.ll[0],t.ll[1]);return {...t,x:q[0],z:q[1]}})});
   toReal();mArea();anim=null;controls.enabled=false;XSAVE=[camera.position.clone(),controls.target.clone()];const m=toXZ(o.top.ll[0],o.top.ll[1]);
-  XP.start({...o,pts:o.pts.map(p=>{const q=toXZ(p.la,p.lo);return {k:p.k,e:p.e,t:p.t,x:q[0],z:q[1]}}),top:{...o.top,x:m[0],z:m[1]}});return XP},
+  XP.start({...o,pts:o.pts.map(p=>{const q=toXZ(p.la,p.lo);return {k:p.k,e:p.e,t:p.t,x:q[0],z:q[1]}}),top:{...o.top,x:m[0],z:m[1],orb:o.top.orb?(()=>{const q=toXZ(o.top.orb[0],o.top.orb[1]);return {x:q[0],z:q[1],e:elevAt((q[0]+meta.w*meta.mPerPx/2000)/(meta.mPerPx/1000),(q[1]+meta.h*meta.mPerPx/2000)/(meta.mPerPx/1000)),r:.55}})():null}});return XP},
  xpEnd(){if(!XP?.on)return;XP.stop();toModel();camera.near=.5;camera.far=3000;controls.enabled=true;$('pano').hidden=true;setMode(MODE,true);resize();invalidate();camKey=''}};
 }

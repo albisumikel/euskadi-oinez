@@ -91,10 +91,13 @@ export function createXP(c){
  const soft=(k,r)=>{let x=0,z=0,e=0,n=0;for(let i=-4;i<=4;i++){const q=at(Math.max(0,Math.min(S.end,k+i*r/4)));x+=q.x;z+=q.z;e+=q.e;n++}return V(x/n,e/n/1000,z/n)};
  let yaw=0,pit=0,cam=null,dirS=null;
  function chase(k,snap){const X=U.uXEX.value,q=at(k),a=soft(k-.18,.3),b=soft(k+.22,.3),d=b.clone().sub(a);d.y=0;if(d.lengthSq()<1e-6)d.copy(dirS||V(0,0,-1));d.normalize();if(!dirS||snap)dirS=d.clone();else dirS.lerp(d,.022).normalize();
-  const h=Math.atan2(dirS.x,dirS.z)+yaw,back=.60,up=.17+pit*.5,p=V(q.x-Math.sin(h)*back,0,q.z-Math.cos(h)*back);p.y=Math.max(q.e/1000*X+up,elev(p.x,p.z)*X+.09);
+  const h=Math.atan2(dirS.x,dirS.z)+yaw,back=.52,up=.15+pit*.5,p=V(q.x-Math.sin(h)*back,0,q.z-Math.cos(h)*back);p.y=Math.max(q.e/1000*X+up,elev(p.x,p.z)*X+.09);
   let up2=0;for(let i=1;i<5;i++){const u=i/7,m=elev(p.x+(q.x-p.x)*u,p.z+(q.z-p.z)*u)*X+.035,l=p.y+(q.e/1000*X-p.y)*u;if(m>l)up2=Math.max(up2,(m-l)/(1-u))}p.y+=Math.min(up2,.45);
   if(!cam||snap)cam=p;else cam.lerp(p,.06);camera.position.copy(cam);camera.lookAt(q.x+Math.sin(h)*.5,q.e/1000*X+.10,q.z+Math.cos(h)*.5)}
- function pano(){const X=U.uXEX.value,q=S.top;camera.position.set(q.x,Math.max(q.e/1000,elev(q.x,q.z))*X+.022,q.z);const cp=Math.cos(pit);camera.lookAt(q.x+Math.sin(yaw)*cp,camera.position.y+Math.sin(pit),q.z-Math.cos(yaw)*cp)}
+ function pano(){const X=U.uXEX.value,q=S.top;
+  // no summit to look out from: fly round the place instead
+  if(q.orb){const o=q.orb,R=o.r,a=yaw+Math.PI,y=o.e/1000*X+R*(.42+pit*.8),x=o.x+Math.sin(a)*R,z=o.z-Math.cos(a)*R;camera.position.set(x,Math.max(y,elev(x,z)*X+.06),z);camera.lookAt(o.x,o.e/1000*X,o.z);return}
+  camera.position.set(q.x,Math.max(q.e/1000,elev(q.x,q.z))*X+.03,q.z);const cp=Math.cos(pit);camera.lookAt(q.x+Math.sin(yaw)*cp,camera.position.y+Math.sin(pit),q.z-Math.cos(yaw)*cp)}
  // summits in sight from the top: straight line over the relief, with the Earth's curvature and refraction
  function sights(){const q=S.top,e0=Math.max(q.e,elev(q.x,q.z)*1000)+3,o=[];for(const t of c.targets()){const dx=t.x-q.x,dz=t.z-q.z,d=Math.hypot(dx,dz);if(d<1.2||d>120)continue;const e1=t.e+15,dr=x=>x*x/(2*6371*1.15)*1000;let ok=true;const n=Math.min(700,Math.ceil(d/.08));for(let i=2;i<n-Math.max(3,.25/(d/n));i++){const u=i/n;if(elev(q.x+dx*u,q.z+dz*u)*1000-dr(d*u)>e0+(e1-dr(d)-e0)*u){ok=false;break}}if(ok)o.push({...t,d,p:V(t.x,t.e/1000*U.uXEX.value+.02,t.z)})}
   return o.sort((a,b)=>b.e/Math.sqrt(b.d)-a.e/Math.sqrt(a.d))}
@@ -116,7 +119,7 @@ export function createXP(c){
  function seek(k){S.k=Math.max(0,Math.min(S.end,k));if(S.mode!=='fly')mode('fly');chase(S.k,true);light(now(),true);S.dirty=4;tick(true)}
  // follow the page's scroll: the walker eases towards the point instead of jumping
  function glide(k){if(!S)return;S.to=Math.max(0,Math.min(S.end,k));S.play=false;S.dirty=Math.max(S.dirty,2)}
- function mode(m){S.mode=m;yaw=m==='pano'?S.top.look||0:0;pit=m==='pano'?-.02:0;if(m==='pano'){S.play=false;camera.fov=low?62:52;S.sg=sights();if(S.sg[0])yaw=Math.atan2(S.sg[0].x-S.top.x,-(S.sg[0].z-S.top.z))}else{camera.fov=low?58:48;cam=null}camera.updateProjectionMatrix();me.visible=m==='fly';ln.forEach(l=>l.visible=m==='fly');S.dt=0;S.dirty=4}
+ function mode(m){S.mode=m;yaw=m==='pano'?S.top.look||0:0;pit=m==='pano'?-.02:0;if(m==='pano'){S.play=false;camera.fov=S.top.orb?(low?52:42):low?62:52;S.sg=S.top.orb?[]:sights();if(S.sg[0])yaw=Math.atan2(S.sg[0].x-S.top.x,-(S.sg[0].z-S.top.z))}else{camera.fov=low?58:48;cam=null}camera.updateProjectionMatrix();me.visible=m==='fly';ln.forEach(l=>l.visible=m==='fly');S.dt=0;S.dirty=4}
  let pt=0,lt=0,sl=0,nf=-30,pr=0,ref=0,fix=false;const setQ=()=>{S.pr??=renderer.getPixelRatio();renderer.setPixelRatio(pr?Math.max(.6,S.pr*(pr===1?.7:.5)):S.pr);c.resize()};
  function tick(force){const L=S.last,q=at(S.mode==='pano'?S.end:S.k),ms=now(),sh=L&&L.s.alt>.01?(S.mode==='pano'?blocked(S.top.x,S.top.z,S.top.e/1000,L.s):blocked(q.x,q.z,q.e/1000,L.s)):true,fw=fore(ms),C=cond(fw,S.mode==='pano'?S.top.e:q.e);S.cb({k:q.k,e:q.e,ms,mode:S.mode,play:S.play,alt:L?.s.alt,sun:!sh&&C.veil<.55,shade:sh,wx:fw,clear:S.clear,inside:!!C.inside,above:C.aboveLay&&!C.upL.length&&!C.wet,between:C.aboveLay&&C.upL.length>0,dull:C.veil>=.6})}
  function frame(t){if(!S)return;const raw=t-pt,dt=Math.min(.1,raw/1000);pt=t;
