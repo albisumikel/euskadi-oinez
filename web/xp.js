@@ -102,8 +102,9 @@ export function createXP(c){
   S={day:o.day,st:o.st,wx:null,p:P,f:P.slice(0,o.half+1),end:P[o.half].k,top:o.top,lat:o.lat,lon:o.lon,k:0,play:false,mode:'fly',dirty:4,cb:o.cb,sg:null,touched:0,save:[camera.fov,camera.near,camera.far]};
   const w=pB,mx=(w.z-w.x)*.12,mz=(w.w-w.y)*.12;U.uBxN.value.set(w.x-mx,w.y-mz,w.z+mx,w.w+mz);const cx=(w.x+w.z)/2,cz=(w.y+w.w)/2;U.uBxF.value.set(cx-38,cz-38,cx+38,cz+38);U.uShN.value=rN.texture;U.uShF.value=rF.texture;
   scene.add(sky,...cl);const seg=[];for(let i=0;i<S.f.length-1;i++){const a=S.f[i],b=S.f[i+1],n=Math.max(1,Math.ceil((b.k-a.k)/.03));for(let j=0;j<n;j++)for(const u of [j/n,(j+1)/n]){const x=a.x+(b.x-a.x)*u,z=a.z+(b.z-a.z)*u;seg.push(x,elev(x,z)*EX()+.006,z)}}
-  for(const [col,wd,ro] of [[0x0c2630,low?6:7,30],[0xffcd00,low?3.6:4.4,31]]){const g=new c.LineSegmentsGeometry();g.setPositions(seg);const m=lineMat(col,wd);m.resolution.set(cv.clientWidth,cv.clientHeight);const l=new c.LineSegments2(g,m);l.frustumCulled=false;l.renderOrder=ro;scene.add(l);ln.push(l)}
-  me=new THREE.Group();const b1=new THREE.Mesh(new THREE.SphereGeometry(.013,16,12),new THREE.MeshBasicMaterial({color:0xffffff})),b2=new THREE.Mesh(new THREE.SphereGeometry(.0095,16,12),new THREE.MeshBasicMaterial({color:0xffd21f}));b1.renderOrder=32;b2.renderOrder=33;b2.material.depthTest=false;b2.material.transparent=true;me.add(b1,b2);scene.add(me);
+  for(const [col,wd,ro,xr] of [[0xffcd00,low?2.4:2.8,29,1],[0x0c2630,low?6:7,30],[0xffcd00,low?3.6:4.4,31]]){const g=new c.LineSegmentsGeometry();g.setPositions(seg);const m=lineMat(col,wd);if(xr){m.depthTest=false;m.opacity=.6} // seen faintly through the trees
+   m.resolution.set(cv.clientWidth,cv.clientHeight);const l=new c.LineSegments2(g,m);l.frustumCulled=false;l.renderOrder=ro;scene.add(l);ln.push(l)}
+  me=new THREE.Group();const b1=new THREE.Mesh(new THREE.SphereGeometry(.013,16,12),new THREE.MeshBasicMaterial({color:0xffffff})),b2=new THREE.Mesh(new THREE.SphereGeometry(.0095,16,12),new THREE.MeshBasicMaterial({color:0xffd21f}));b1.renderOrder=32;b2.renderOrder=33;b1.material.depthTest=b2.material.depthTest=false;b1.material.transparent=b2.material.transparent=true;me.add(b1,b2);scene.add(me);
   U.uXP.value=1;camera.fov=low?58:48;camera.near=.02;camera.far=420;camera.updateProjectionMatrix();yaw=0;pit=0;cam=null;dirS=null;
   for(const [e,f] of [['pointerdown',pd],['pointermove',pm],['pointerup',pu],['pointercancel',pu]])cv.addEventListener(e,f);cv.addEventListener('wheel',wh,{passive:false});seek(0)}
  function stop(){if(!S)return;U.uXP.value=0;if(S.pr)renderer.setPixelRatio(S.pr);pr=ref=0;fix=false;nf=-30;scene.remove(sky,...cl,me,...ln);for(const l of ln){l.geometry.dispose();l.material.dispose()}ln=[];[camera.fov,camera.near,camera.far]=S.save;camera.updateProjectionMatrix();for(const [e,f] of [['pointerdown',pd],['pointermove',pm],['pointerup',pu],['pointercancel',pu],['wheel',wh]])cv.removeEventListener(e,f);S=null}
@@ -124,6 +125,7 @@ export function createXP(c){
   if(S.mode==='pano'&&!dn&&t-S.touched>2500&&!c.still){yaw+=dt*.045;S.dirty=2}
   if(S.mode==='fly'&&!dn&&S.play&&t-S.touched>2500){yaw*=.97;pit*=.97}
   const lay=U.uCld.value.z>0;if(lay&&!c.still&&t-lt>60)S.dirty=Math.max(S.dirty,1);
+  if(c.mesh?.(t))S.dirty=Math.max(S.dirty,2);
   if(S.dirty<=0)return;S.dirty--;if(S.mode==='fly'){chase(S.k,false);if(cam&&!S.play)S.dirty=Math.max(S.dirty,cam.distanceTo(camera.position)>.001?1:0);const q=at(S.k);me.position.set(q.x,elev(q.x,q.z)*EX()+.012,q.z);const sc=Math.max(.35,camera.position.distanceTo(me.position)*1.15);me.scale.setScalar(sc)}else pano();
   U.uTm.value=t/1000;S.last=light(now(),false);sky.position.copy(camera.position);camera.updateMatrixWorld();renderer.render(scene,camera);labels();if(t-lt>120){lt=t;tick()}}
  // ---------- names on the horizon ----------
