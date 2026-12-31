@@ -30,7 +30,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;to
 .in0 .ly>.nm>div{animation:nmu 1.25s cubic-bezier(.16,.8,.24,1) .25s backwards}.in0 .pic img{animation:pcu 1.3s cubic-bezier(.16,.8,.24,1) backwards}@keyframes nmu{from{translate:0 .62em}}@keyframes pcu{from{translate:0 7vh}}
 /* ---- header ---- */
 #top{position:fixed;inset:0 0 auto;height:var(--hd);z-index:20;display:flex;align-items:center;gap:6px;padding:0 var(--g);color:var(--ink);background:var(--bg)}
-.sth #top{color:#fff;background:none}.sth.scr #top{color:var(--ink);background:var(--bg)}.sth.scr.wkh #top{background:none;color:#fff}
+.sth #top{color:#fff;background:none}.sth.scr #top{color:var(--ink);background:var(--bg)}.sth.scr.wktop #top{background:none;color:#fff}
 .br{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:72%;font-size:27px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;margin-right:auto}
 #top nav{display:flex;height:100%}#top nav a{display:flex;align-items:center;padding:0 14px;text-decoration:none;font-weight:600;font-size:16px;white-space:nowrap}#top nav a:hover,#top nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--yel);text-underline-offset:9px}
 .lg3{display:flex;margin-left:14px}.lg3 button{border:0;background:none;padding:12px 7px;font-size:14px;font-weight:600;opacity:.66}.lg3 button[aria-pressed=true]{opacity:1}

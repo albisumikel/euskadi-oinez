@@ -29,7 +29,7 @@ void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.0);vXW=vec3(w.x,(w.y/uEX-uO
 void main(){if(vXW.x<uMR.x||vXW.z<uMR.y||vXW.x>uMR.z||vXW.z>uMR.w)discard;
 #include <logdepthbuf_fragment>
  vec3 t=texture2D(map,vU).rgb;vec3 n=normalize(vN);if(n.y<0.)n=-n;
- if(uXP>0.5){vec3 a=t*1.05;n=normalize(n+vec3(0.,.35,0.));vec3 c=xpShade(a,n,vXW);gl_FragColor=vec4(pow(max(c,0.),vec3(.4545)),1.);}
+ if(uXP>0.5){vec3 a=t*1.5;n=normalize(n+vec3(0.,.35,0.));vec3 c=xpShade(a,n,vXW);gl_FragColor=vec4(pow(max(c,0.),vec3(.4545)),1.);}
  else gl_FragColor=vec4(pow(t,vec3(.4545))*(.90+.10*n.y),1.);}`;
  const uEX={value:1},uOF={value:0};const mat=t=>{const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide,uniforms:{map:{value:t}}});Object.assign(m.uniforms,XU,{uMR:U.uMR,uEX,uOF});return m};
  // ---------- tree ----------
