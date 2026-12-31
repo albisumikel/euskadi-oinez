@@ -89,5 +89,5 @@ void main(){vec4 rc=${far?'uFR':'uMR'};if(vXW.x<rc.x||vXW.z<rc.y||vXW.x>rc.z||vX
  return {area,update,stats,covers,get ready(){return ready},get on(){return on},get bad(){return bad},
   // the ordinary map stretches heights; the 3D walk shows them true
   scale(ex,off){EX=ex;OFF=off;uEX.value=ex;uOF.value=off;G.matrix.makeScale(1,ex,1);G.matrix.setPosition(0,off*ex,0);G.matrixWorldNeedsUpdate=true;settled=false;lm=null},
-  use(v){on=v;if(!v){G.visible=false;U.uMK.value=0}else{settled=false;lm=null}},quality(q){Q=q;settled=false}};
+  use(v){if(on===v)return;on=v;if(!v){G.visible=false;U.uMK.value=0}else{settled=false;lm=null}},quality(q){if(q!==Q){Q=q;settled=false}}};
 }
