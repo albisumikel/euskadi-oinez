@@ -1,0 +1,20 @@
+# Prueba la web de la rama "rendimiento" en un navegador de verdad, con la malla de geoEuskadi en directo.
+name: Ensayo
+on:
+  push:
+    branches: [ensayo]
+permissions:
+  contents: write
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          R="https://github.com/${{ github.repository }}"
+          git clone -q --depth=1 -b rendimiento $R web; git clone -q --depth=1 -b assets $R assets
+          pip install -q playwright numpy pillow; google-chrome --version
+          cd web && python tools/build.py --out ../dist --hd ../assets/hd | tail -1; cd ..
+          (cd dist && nohup python -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2; mkdir -p s; timeout 1400 python ensayo.py || true
+          cd s && git init -q && git checkout -q -b ensayo-salida && git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm s && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ensayo-salida
