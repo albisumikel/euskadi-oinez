@@ -100,6 +100,7 @@ Para marcar una ruta como recorrida a mano: `"status": {"level": "recorrida", "d
 | `web/stage.js` | el escenario: cielo según la previsión, nombre detrás del monte, monte y ruta |
 | `web/mt/`, `web/og/` | retratos de los montes y tarjetas al compartir, hechos con `tools/retratos` |
 | `web/xp.js` | "Vivirla en 3D": sol, sombras, nubes y hielo previstos sobre el relieve real |
+| `web/malla.js` | la malla 3D pública de geoEuskadi (CC BY 4.0) pedida en directo, por piezas, encima del relieve; si no responde se ve el relieve de siempre |
 | `web/real.png` | relieve verdadero de toda la zona; el mapa general usa una maqueta con Euskadi elevada |
 
 `tools/build.py` marca cada versión con una huella para que nadie mezcle archivos viejos y nuevos.
