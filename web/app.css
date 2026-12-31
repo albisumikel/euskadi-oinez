@@ -147,6 +147,7 @@ dialog{border:0;padding:0;width:min(520px,100vw);max-height:min(800px,92dvh);bac
 .xr{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:15px}.xr input{width:100%;accent-color:var(--go);height:32px;margin:0}.xr b{display:inline-block;min-width:44px}.pm .xp,.pm #xe,.pl .xd,.pl .xr,.pl #xe{display:none}
 #pano{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}.pk{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;color:#fff;text-shadow:0 1px 3px #000b,0 0 8px #0007}.pk b{position:absolute;left:0;bottom:var(--h);translate:-50% 0;font-weight:700;font-stretch:88%;text-align:center;line-height:1.15}.pk b span{display:block;font-size:12px;font-weight:500}.pk i{position:absolute;left:0;bottom:4px;width:1px;height:calc(var(--h) - 6px);background:#fffc}
 @media (max-width:1100px){#top nav a:last-child{display:none}}
+.skb{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;min-height:40px;font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:4px;justify-self:start;pointer-events:auto}
 /* ---- phone ---- */
 @media (max-width:860px){
  :root{--hd:56px;--g:18px;--tab:calc(58px + var(--sn))}body{font-size:16.5px}

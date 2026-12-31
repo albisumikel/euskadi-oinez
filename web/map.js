@@ -291,12 +291,12 @@ function renderIfNeeded(){camera.updateMatrixWorld();
   renderer.render(scene,camera);lastCam.copy(camera.matrixWorld);lastProj.copy(camera.projectionMatrix);lastState=st;if(dirty>0)dirty--}}
 // ---------- geoEuskadi's photographic mesh: around the route, or wherever someone zooms in ----------
 const SAVEDATA=navigator.connection?.saveData;let MREAL=false;
-function malla(){if(SAVEDATA)return null;if(!MAL){MAL=createMalla({THREE,scene,renderer,U:MU,XU,SUNLIB,meta,K:meta.mPerPx/1000,low:TOUCH,invalidate});mScale()}return MAL}
+function malla(){if(SAVEDATA)return null;if(!MAL){globalThis.__mal=MAL=createMalla({THREE,scene,renderer,U:MU,XU,SUNLIB,meta,K:meta.mPerPx/1000,low:TOUCH,invalidate});mScale()}return MAL}
 const mScale=()=>MAL?.scale(MREAL?1:EX,MREAL?0:.14);
 function mArea(){if(current){const pts=(current.r3||[current.p]),b=new THREE.Box3().setFromPoints(pts),m=TOUCH?1.1:2.2;malla()?.area(b.min.x-m,b.min.z-m,b.max.x+m,b.max.z+m);MAL?.use(true);return}
  const r=camera.position.distanceTo(controls.target),t=controls.target;if(r>(TOUCH?6:8)){if(r>11)MAL?.use(false);return}
  const h=TOUCH?2.4:3.6,c=mArea.c;if(!c||Math.hypot(c[0]-t.x,c[1]-t.z)>h*.4||!MAL?.on){mArea.c=[t.x,t.z];malla()?.area(t.x-h,t.z-h,t.x+h,t.z+h);MAL?.use(true)}}
-const mTick=(cam,ts)=>{if(!MAL?.on)return false;const u=MAL.update(cam,canvas.clientHeight,ts),on=MAL.ready&&MAL.on;if(on!==mTick.o){mTick.o=on;cb.mesh?.(on)}return u};
+const mTick=(cam,ts)=>{if(!MAL?.on)return false;const u=MAL.update(cam,canvas.clientHeight,ts),on=MAL.ready&&MAL.on;if(on!==mTick.o||mTick.p!==patchMeshes){mTick.o=on;mTick.p=patchMeshes;for(const m of patchMeshes){const b=new THREE.Box3().setFromObject(m),w=(b.max.x-b.min.x)*.14;m.visible=!(on&&MAL.covers(b.min.x+w,b.min.z+w,b.max.x-w,b.max.z-w)>.97)}cb.mesh?.(on)}return u};
 function loop(ts){requestAnimationFrame(loop);if(!canvas.clientWidth)return;ts=ts||performance.now();if(XP?.on){XP.frame(ts);return}
  {const r=camera.position.distanceTo(controls.target),near=Math.max(.02,Math.min(.5,r*.12)),far=Math.min(3000,Math.max(120,r*60));controls.minDistance=MAL?.ready&&MAL.on?.35:2.5;if(Math.abs(near-camera.near)>near*.05){camera.near=near;camera.far=far;camera.updateProjectionMatrix()}mArea();if(mTick(camera,ts))invalidate()}
  if(anim)anim(performance.now());else controls.update();

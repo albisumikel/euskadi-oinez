@@ -42,7 +42,7 @@ export function createXP(c){
  function relief(){if(gFor!==c.GG()){gT?.dispose();gFor=c.GG();gT=tex(gFor);gB=box(gFor)}const P=c.patches();const w=P[P.length-1];if(w&&w!==pT?.src){pT?.dispose();pT=tex(w);pT.src=w;pB=box(w)}if(!w){pT=gT;pB=gB}
   Object.assign(sm.uniforms.uG,{value:gT});sm.uniforms.uGB.value=gB;sm.uniforms.uP.value=pT;sm.uniforms.uPB.value=pB}
  // ---------- cast shadows: every pixel of a map walks towards the sun over the real relief ----------
- const N=low?640:1024,rt=()=>new THREE.WebGLRenderTarget(N,N,{depthBuffer:false,generateMipmaps:false}),rN=rt(),rF=rt();
+ const N=low?512:768,rt=()=>new THREE.WebGLRenderTarget(N,N,{depthBuffer:false,generateMipmaps:false}),rN=rt(),rF=rt();
  const sm=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uG:{value:null},uP:{value:null},uGB:{value:null},uPB:{value:null},uB:{value:new THREE.Vector4()},uD:{value:new THREE.Vector2()},uT:{value:0}},
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`precision highp float;varying vec2 vU;uniform sampler2D uG;uniform sampler2D uP;uniform vec4 uGB;uniform vec4 uPB;uniform vec4 uB;uniform vec2 uD;uniform float uT;
@@ -66,11 +66,14 @@ export function createXP(c){
  function exposure(day,st){const o=[];for(let i=0;i<S.p.length;i+=1){const q=S.p[i],s=sunAt(madrid(day,st+q.t),S.lat,S.lon);o.push(s.alt<=.005?2:blocked(q.x,q.z,q.e/1000,s)?0:1)}return o}
  function blocked(x,z,h,s){const t=Math.tan(s.alt),dx=Math.sin(s.az),dz=-Math.cos(s.az);h+=.004;for(let d=.04;d<30;d+=Math.max(.03,d*.06)){const r=h+d*t;if(r>1.6)return false;if(elev(x+dx*d,z+dz*d)>r)return true}return false}
  // what the sky does at a given moment, from the hourly forecast (or a clear sky when there is none)
- function wx(ms){const w=S.wx;if(!w)return null;const i=Math.max(0,Math.min(w.t.length-1,Math.round((ms-w.t[0])/36e5)));return w.h[i]}
- let lastN=0,lastF=0,key='';
- function light(ms,force){const s=sunAt(ms,S.lat,S.lon),up=Math.max(0,Math.sin(s.alt)),w=wx(ms),ch=S.mode==='fly'?at(S.k).e:S.top.e,Ls=w?.layers||[],inside=Ls.find(l=>ch>=l[0]&&ch<=l[1]),dnL=Ls.filter(l=>l[1]<ch),upL=Ls.filter(l=>l[0]>ch),lay=inside||dnL[dnL.length-1]||upL[0]||null,aboveLay=!inside&&dnL.length>0,wet=(w?.mm||0)>=.2,over=w?Math.min(1,(w.cc||0)/100):0;
+ const wx=ms=>S.clear?null:fore(ms);
+ function fore(ms){const w=S.wx;if(!w)return null;const i=Math.max(0,Math.min(w.t.length-1,Math.round((ms-w.t[0])/36e5)));return w.h[i]}
+ let lastF=0,sN=[9,9],far=false;
+ // cloud layers around a height: inside one, above one, between two… and how much of the sun they take
+ function cond(w,ch){const Ls=w?.layers||[],inside=Ls.find(l=>ch>=l[0]&&ch<=l[1]),dnL=Ls.filter(l=>l[1]<ch),upL=Ls.filter(l=>l[0]>ch),lay=inside||dnL[dnL.length-1]||upL[0]||null,aboveLay=!inside&&dnL.length>0,wet=(w?.mm||0)>=.2,over=w?Math.min(1,(w.cc||0)/100):0;
   // cloud below the camera does not hide the sun; cloud above it does
-  const veil=lay?(aboveLay?Math.max((w.high||0)/100*.6,wet?.8:0,...upL.map(l=>l[2]*.9)):Math.max(over*.9,.8*lay[2])):over*.75;
+  return {inside,dnL,upL,lay,aboveLay,wet,veil:lay?(aboveLay?Math.max((w.high||0)/100*.6,wet?.8:0,...upL.map(l=>l[2]*.9)):Math.max(over*.9,.8*lay[2])):over*.75}}
+ function light(ms,force){const s=sunAt(ms,S.lat,S.lon),up=Math.max(0,Math.sin(s.alt)),w=wx(ms),ch=S.mode==='fly'?at(S.k).e:S.top.e,{inside,upL,lay,aboveLay,wet,veil}=cond(w,ch);
   U.uSunD.value.set(Math.sin(s.az)*Math.cos(s.alt),Math.sin(s.alt),-Math.cos(s.az)*Math.cos(s.alt));
   const warm=Math.exp(-up*7),day=Math.min(1,Math.max(0,(s.alt+.10)/.22));
   U.uSunC.value.setRGB(2.15,2.10-.85*warm,2.0-1.45*warm).multiplyScalar(Math.min(1,up*9)*(1-veil*.93));
@@ -80,7 +83,8 @@ export function createXP(c){
   U.uFrost.value=w&&w.fz!=null?w.fz/1000:99;
   if(lay){U.uCld.value.set(lay[0]/1000,lay[1]/1000,lay[2]);clM.uniforms.uA.value=lay[2];cl.forEach((m,i)=>{m.visible=true;m.position.set(camera.position.x,(lay[1]/1000-i*.035)*U.uXEX.value,camera.position.z)})}else{U.uCld.value.set(9,9,0);cl.forEach(m=>m.visible=false)}
   if(lay&&S.mode==='fly'&&ch<lay[1]+15&&camera.position.y*1000>lay[0])cl.forEach(m=>m.visible=false);U.uHazD.value+=((inside?.9:veil>.6?28:62)-U.uHazD.value)*(force?1:.08);
-  const f=performance.now(),k=s.alt.toFixed(3)+s.az.toFixed(3);if(force||k!==key){if(force||f-lastN>90){mask(rN,U.uBxN.value,s);lastN=f;key=k}if(force||f-lastF>700){mask(rF,U.uBxF.value,s);lastF=f}}
+  // shadows are redrawn when the sun has moved half a degree, and the near and far maps never in the same frame
+  const f=performance.now(),mv=Math.abs(s.alt-sN[0])+Math.abs(s.az-sN[1]);if(force){mask(rN,U.uBxN.value,s);mask(rF,U.uBxF.value,s);sN=[s.alt,s.az];lastF=f;far=false}else if(far&&f-lastF>1200){mask(rF,U.uBxF.value,s);lastF=f;far=false}else if(mv>.009){mask(rN,U.uBxN.value,s);sN=[s.alt,s.az];far=true}
   return {s,w,veil,lay,inside:!!inside,above:aboveLay&&!upL.length&&!wet,between:aboveLay&&upL.length>0,below:lay===upL[0],roof:upL[0]}}
  // ---------- cameras ----------
  const at=k=>{const a=S.f;let lo=0,hi=a.length-1;while(hi-lo>1){const m=lo+hi>>1;a[m].k<k?lo=m:hi=m}const A=a[lo],B=a[hi],u=B.k>A.k?Math.min(1,Math.max(0,(k-A.k)/(B.k-A.k))):0,x=n=>A[n]+(B[n]-A[n])*u;return {x:x('x'),z:x('z'),e:x('e'),t:x('t'),k:x('k')}};
@@ -106,7 +110,7 @@ export function createXP(c){
    m.resolution.set(cv.clientWidth,cv.clientHeight);const l=new c.LineSegments2(g,m);l.frustumCulled=false;l.renderOrder=ro;scene.add(l);ln.push(l)}
   me=new THREE.Group();const b1=new THREE.Mesh(new THREE.SphereGeometry(.013,16,12),new THREE.MeshBasicMaterial({color:0xffffff})),b2=new THREE.Mesh(new THREE.SphereGeometry(.0095,16,12),new THREE.MeshBasicMaterial({color:0xffd21f}));b1.renderOrder=32;b2.renderOrder=33;b1.material.depthTest=b2.material.depthTest=false;b1.material.transparent=b2.material.transparent=true;me.add(b1,b2);scene.add(me);
   U.uXP.value=1;camera.fov=low?58:48;camera.near=.02;camera.far=420;camera.updateProjectionMatrix();yaw=0;pit=0;cam=null;dirS=null;
-  for(const [e,f] of [['pointerdown',pd],['pointermove',pm],['pointerup',pu],['pointercancel',pu]])cv.addEventListener(e,f);cv.addEventListener('wheel',wh,{passive:false});seek(0)}
+  for(const [e,f] of [['pointerdown',pd],['pointermove',pm],['pointerup',pu],['pointercancel',pu]])cv.addEventListener(e,f);cv.addEventListener('wheel',wh,{passive:false});S.clear=o.clear;seek(0)}
  function stop(){if(!S)return;U.uXP.value=0;if(S.pr)renderer.setPixelRatio(S.pr);pr=ref=0;fix=false;nf=-30;scene.remove(sky,...cl,me,...ln);for(const l of ln){l.geometry.dispose();l.material.dispose()}ln=[];[camera.fov,camera.near,camera.far]=S.save;camera.updateProjectionMatrix();for(const [e,f] of [['pointerdown',pd],['pointermove',pm],['pointerup',pu],['pointercancel',pu],['wheel',wh]])cv.removeEventListener(e,f);S=null}
  const now=()=>S.mode==='pano'?madrid(S.day,S.st+at(S.end).t+(S.dt||0)):madrid(S.day,S.st+at(S.k).t);
  function seek(k){S.k=Math.max(0,Math.min(S.end,k));if(S.mode!=='fly')mode('fly');chase(S.k,true);light(now(),true);S.dirty=4;tick(true)}
@@ -114,7 +118,7 @@ export function createXP(c){
  function glide(k){if(!S)return;S.to=Math.max(0,Math.min(S.end,k));S.play=false;S.dirty=Math.max(S.dirty,2)}
  function mode(m){S.mode=m;yaw=m==='pano'?S.top.look||0:0;pit=m==='pano'?-.02:0;if(m==='pano'){S.play=false;camera.fov=low?62:52;S.sg=sights();if(S.sg[0])yaw=Math.atan2(S.sg[0].x-S.top.x,-(S.sg[0].z-S.top.z))}else{camera.fov=low?58:48;cam=null}camera.updateProjectionMatrix();me.visible=m==='fly';ln.forEach(l=>l.visible=m==='fly');S.dt=0;S.dirty=4}
  let pt=0,lt=0,sl=0,nf=-30,pr=0,ref=0,fix=false;const setQ=()=>{S.pr??=renderer.getPixelRatio();renderer.setPixelRatio(pr?Math.max(.6,S.pr*(pr===1?.7:.5)):S.pr);c.resize()};
- function tick(force){const L=S.last,q=at(S.mode==='pano'?S.end:S.k),ms=now(),sh=L&&L.s.alt>.01?(S.mode==='pano'?blocked(S.top.x,S.top.z,S.top.e/1000,L.s):blocked(q.x,q.z,q.e/1000,L.s)):true;S.cb({k:q.k,e:q.e,ms,mode:S.mode,play:S.play,alt:L?.s.alt,sun:!sh&&(L?.veil??0)<.55,shade:sh,wx:L?.w,inside:L?.inside,above:L?.above,between:L?.between,dull:(L?.veil??0)>=.6})}
+ function tick(force){const L=S.last,q=at(S.mode==='pano'?S.end:S.k),ms=now(),sh=L&&L.s.alt>.01?(S.mode==='pano'?blocked(S.top.x,S.top.z,S.top.e/1000,L.s):blocked(q.x,q.z,q.e/1000,L.s)):true,fw=fore(ms),C=cond(fw,S.mode==='pano'?S.top.e:q.e);S.cb({k:q.k,e:q.e,ms,mode:S.mode,play:S.play,alt:L?.s.alt,sun:!sh&&C.veil<.55,shade:sh,wx:fw,clear:S.clear,inside:!!C.inside,above:C.aboveLay&&!C.upL.length&&!C.wet,between:C.aboveLay&&C.upL.length>0,dull:C.veil>=.6})}
  function frame(t){if(!S)return;const raw=t-pt,dt=Math.min(.1,raw/1000);pt=t;
   // a phone that cannot keep up draws fewer pixels instead of stuttering
   if(!S.play&&!(S.to!=null&&Math.abs(S.to-S.k)>.002)){if(S.to==null){nf=-30;sl=0}}else if(raw<400&&++nf>0){sl+=raw;if(nf===40){const av=sl/nf;nf=-10;sl=0;
@@ -133,6 +137,6 @@ export function createXP(c){
   const LL=S.last||{},lay=LL.lay;S.sg.forEach((t,i)=>{const e=els[i];v.copy(t.p).project(camera);let ok=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1.2;if(ok&&lay&&(LL.inside||(!LL.below&&t.e<lay[1])||(LL.roof&&t.e>LL.roof[0])))ok=false;if(ok){const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh,w=e._w||(e.style.display='',e._w=e.firstChild.offsetWidth+8);let h=24,k=0,b;while((b=use.find(u=>Math.abs(u[0]-x)<(u[1]+w)/2&&Math.abs(u[2]-(y-h))<34))&&k++<9)h=Math.max(h+2,y-b[2]+35);if(b||h>170||y-h-32<56)ok=false;else{use.push([x,w,y-h]);e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;e.style.setProperty('--h',h.toFixed(0)+'px')}}e.style.display=ok?'':'none'})}
  return {start,stop,seek,glide,frame,mode:m=>{mode(m);S.last=light(now(),true);tick(true)},get on(){return !!S},get S(){return S},
   play(v,dur){S.dur=dur||S.dur||60;if(v&&S.mode==='pano')mode('fly');if(v&&S.k>=S.end-.001){S.k=0;cam=null}S.play=v;S.toPano=true;S.dirty=2;tick(true)},
-  when(day,st){S.day=day;S.st=st;light(now(),true);S.last=light(now(),false);S.dirty=4;tick(true)},hour(m){S.dt=m;S.last=light(now(),true);S.dirty=3;tick(true)},
+  when(day,st){S.day=day;S.st=st;light(now(),true);S.last=light(now(),false);S.dirty=4;tick(true)},clear(v){S.clear=v;light(now(),true);S.last=light(now(),false);S.dirty=4;tick(true)},hour(m){S.dt=m;S.last=light(now(),true);S.dirty=3;tick(true)},
   weather(w){S.wx=w;light(now(),true);S.dirty=4;tick(true)},exposure,resize(){for(const l of ln)l.material.resolution.set(cv.clientWidth,cv.clientHeight);if(S)S.dirty=4},relief(){if(S){relief();light(now(),true);S.dirty=4}},sights}
 }

@@ -63,25 +63,27 @@ void main(){if(vXW.x<uMR.x||vXW.z<uMR.y||vXW.x>uMR.z||vXW.z>uMR.w)discard;
    stats.mb+=(gb.byteLength+tb.size)/1048576;const max=low?512:1024;let bmp=await createImageBitmap(tb);if(bmp.width>max){const b2=await createImageBitmap(bmp,{resizeWidth:max,resizeHeight:Math.round(bmp.height*max/bmp.width),resizeQuality:'medium'});bmp.close();bmp=b2}
    const g=await new Promise((r,j)=>draco.parse(gb,r,j));if(n.T.dead){g.dispose();bmp.close();n.s=0;return}
    if(!g.attributes.normal)g.computeVertexNormals();const t=new THREE.Texture(bmp);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(low?2:8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
-   const m=new THREE.Mesh(g,mat(t));m.matrixAutoUpdate=false;m.matrix.set(S,0,0,n.x, 0,0,.001,n.y, 0,-S,0,n.z, 0,0,0,1);m.frustumCulled=false;m.visible=false;m.renderOrder=1;G.add(m);n.obj=m;n.px=bmp.width*bmp.height*5.4/1048576+g.attributes.position.count*32/1048576;stats.tx+=n.px;stats.n++;all.add(n);n.s=2;if(!T.mk.has(n)&&n.r<=DR){T.mk.add(n);if(n.r>.25||!ready)mark(g,n)}
-  }catch(e){n.s=3;n.wait=performance.now()+5000;bad++}finally{flying--;settled=false;invalidate()}}
+   n.fin=()=>{const m=new THREE.Mesh(g,mat(t));m.matrixAutoUpdate=false;m.matrix.set(S,0,0,n.x, 0,0,.001,n.y, 0,-S,0,n.z, 0,0,0,1);m.frustumCulled=false;m.visible=false;m.renderOrder=1;G.add(m);n.obj=m;n.px=bmp.width*bmp.height*5.4/1048576+g.attributes.position.count*32/1048576;stats.tx+=n.px;stats.n++;all.add(n);n.s=2;if(!T.mk.has(n)&&n.r<=DR){T.mk.add(n);if(n.r>.25||!ready)mark(g,n)}renderer.initTexture(t);settled=false};fin.push(n)
+  }catch(e){n.s=3;n.wait=performance.now()+5000;bad++}finally{flying--;invalidate()}}
  function drop(n){G.remove(n.obj);n.obj.geometry.dispose();n.obj.material.uniforms.map.value.image.close?.();n.obj.material.uniforms.map.value.dispose();n.obj.material.dispose();n.obj=null;n.s=0;stats.tx-=n.px;stats.n--;all.delete(n)}
  // ---------- api ----------
  function area(x0,z0,x1,z1){const a=[x0,z0,x1,z1];if(R&&a.every((v,i)=>Math.abs(v-R[i])<.01))return;R=a;U.uMR.value.set(...a);cov.fill(0);ct.needsUpdate=true;ready=false;settled=false;U.uMK.value=0;
   const keep=new Map(trees.map(t=>[t.id,t]));trees=[];for(const [id,e] of Object.entries(SHEETS)){const w=mapX(e[0]),s=mapZ(e[1]),q=mapX(e[2]),n=mapZ(e[3]);if(q<x0||w>x1||s<z0||n>z1)continue;const t=keep.get(id)||{id,url:SRV+id+'/SceneServer/layers/0/',pg:{},mk:new Set()};t.mk.clear();keep.delete(id);trees.push(t)}
   for(const t of keep.values())t.dead=true;for(const n of [...all])if(n.T.dead||!inR(n))drop(n);for(const n of all){n.T.mk.add(n);if(n.r>.12)mark(n.obj.geometry,n)}}
- let lm=null,lk=0;
- function update(cam,h,now){if(!on||!R)return false;const same=lm&&lm.equals(cam.matrixWorld)&&settled;if(same&&!flying&&!need.size)return false;if(now-lk<(settled?0:70)&&lm)return pump();lk=now;lm=(lm||new THREE.Matrix4()).copy(cam.matrixWorld);
+ let lm=null,lk=0;const fin=[];
+ function update(cam,h,now){if(!on||!R)return false;let nw=false;for(let i=ready?1:8;i&&fin.length;i--){const n=fin.shift(),f=n.fin;n.fin=null;if(n.T.dead||!inR(n)){n.s=0;continue}f();nw=true}const same=lm&&lm.equals(cam.matrixWorld)&&settled;if(same&&!flying&&!need.size&&!nw)return false;if(now-lk<(settled?0:90)&&lm){pump();return false}lk=now;lm=(lm||new THREE.Matrix4()).copy(cam.matrixWorld);
   mt.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);vf.setFromProjectionMatrix(mt);cp.setFromMatrixPosition(cam.matrixWorld);hv=h/2/Math.tan(cam.fov*Math.PI/360);
   seen++;need.clear();const old=drawn;drawn=[];wait=false;for(const T of trees){const r=node(T,0);if(r)sel(r,true);else wait=true}
-  if(!ready&&![...need.values()].some(p=>p>9e5)&&!flying&&drawn.length){ready=true}
+  if(!ready&&![...need.values()].some(p=>p>9e5)&&!flying&&!fin.length&&drawn.length){ready=true}
   if(ready){U.uMK.value=1;G.visible=true}else G.visible=false;
-  for(const n of old)if(n.obj)n.obj.visible=false;for(const n of drawn)n.obj.visible=true;settled=!wait&&!need.size;
+  for(const n of old)if(n.obj)n.obj.visible=false;for(const n of drawn)n.obj.visible=true;settled=!wait&&!need.size&&!fin.length;stats.tri=drawn.reduce((a,n)=>a+(n.obj.geometry.index?.count||0)/3,0);stats.drawn=drawn.length;
   // memory: let go of what has not been looked at for longest
   const cap=low?110:420;if(stats.tx>cap){const a=[...all].filter(n=>!n.obj.visible&&n.r<.5&&n.used<seen-20).sort((p,q)=>p.used-q.used);for(const n of a){if(stats.tx<cap*.85)break;drop(n)}}
   stats.q=need.size;pump();return true}
  function pump(){if(flying>=(low?6:12)||!need.size)return false;const a=[...need].sort((p,q)=>q[1]-p[1]);for(const [n] of a){if(flying>=(low?6:12))break;need.delete(n);if(n.s!==1&&n.s!==2)load(n)}return false}
- return {area,update,stats,get ready(){return ready},get on(){return on},get bad(){return bad},
+ // how much of a box the mesh covers, 0 to 1
+ function covers(x0,z0,x1,z1){if(!ready)return 0;let n=0,k=0;for(let j=0;j<24;j++)for(let i=0;i<24;i++){const u=Math.floor((x0+(x1-x0)*(i+.5)/24-R[0])/(R[2]-R[0])*NC),v=Math.floor((z0+(z1-z0)*(j+.5)/24-R[1])/(R[3]-R[1])*NC);n++;if(u>=0&&v>=0&&u<NC&&v<NC&&cov[v*NC+u])k++}return k/n}
+ return {area,update,stats,covers,get ready(){return ready},get on(){return on},get bad(){return bad},
   // the ordinary map stretches heights; the 3D walk shows them true
   scale(ex,off){EX=ex;OFF=off;uEX.value=ex;uOF.value=off;G.matrix.makeScale(1,ex,1);G.matrix.setPosition(0,off*ex,0);G.matrixWorldNeedsUpdate=true;settled=false;lm=null},
   use(v){on=v;if(!v){G.visible=false;U.uMK.value=0}else{settled=false;lm=null}},quality(q){Q=q;settled=false}};
