@@ -17,7 +17,7 @@ vec3 xpShade(vec3 alb,vec3 N,vec3 W){
  // the hill inside the cloud layer fades to white; its upper edge is soft
  float inC=smoothstep(uCld.x-.03,uCld.x+.05,h)*(1.-smoothstep(uCld.y-.05,uCld.y+.02,h))*uCld.z*smoothstep(.1,.8,d);
  vec3 cl=uSkyC*.75+uSunC*.30;c=mix(c,cl,inC*.9);
- float hz=1.-exp(-pow(d/uHazD,1.35));vec2 ed=uBnd-abs(W.xz);hz=max(hz,1.-smoothstep(3.,17.,min(ed.x,ed.y)));c=mix(c,uHazC,hz);return c*(1.+c*.16)/(1.+c*.62);}
+ float hz=1.-exp(-pow(d/uHazD,1.35));vec2 ed=uBnd-abs(W.xz);hz=max(hz,(1.-smoothstep(2.,14.,min(ed.x,ed.y)))*smoothstep(2.,13.,d));c=mix(c,uHazC,hz);return c*(1.+c*.16)/(1.+c*.62);}
 `;
 // cloud noise worked out once into a tile that repeats every 16 units; much cheaper than computing it in every pixel
 function noiseTex(THREE){const n=256,a=new Uint8Array(n*n*4),tb=m=>{const t=new Float32Array(m*m);let s=m*7919;for(let i=0;i<t.length;i++){s=(s*1103515245+12345)%2147483648;t[i]=s/2147483648}return (x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const g=(p,q)=>t[(q%m)*m+p%m];return (g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v}},A=tb(16),B=tb(37),C=tb(82);
