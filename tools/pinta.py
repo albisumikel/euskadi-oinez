@@ -2,12 +2,12 @@
 import sys;from malla import *;from malla import _S,_C;from ruta import *
 import subprocess,gc
 rid,part,parts,O=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4];solo=[int(x) for x in sys.argv[5:]]
-W,H,SPP=1920,1080,4;Q=float(os.environ.get('Q','6'));FAR=48000;BIG=4200;os.makedirs(O,exist_ok=True)
-t0=time.time();load(rid);e,t,pr,K,r=vuelo(rid);N=len(e);CAM=lambda k:cam(e[k],t[k],W,H,SPP)
+FMT=os.environ.get('FMT','h');W,H,SPP=(1920,1080,4) if FMT=='h' else (1080,1920,4);Q=float(os.environ.get('Q','6'));FAR=48000;BIG=4200;os.makedirs(O,exist_ok=True)
+t0=time.time();load(rid);e,t,pr,K,r=vuelo(rid);N=len(e);CAM=lambda k:camf(e[k],t[k],FMT,W,H,SPP)
 n=N*part//parts;m=N*(part+1)//parts;fr=solo or list(range(n,m))
 def geo(p):
   f=np.array([math.sin(p.yaw)*math.cos(p.pitch),-math.cos(p.yaw)*math.cos(p.pitch),math.sin(p.pitch)]);return np.array([p.cx,p.cy,p.cz]),f
-ALL=[geo(CAM(k)) for k in range(0,N,10)]+[geo(CAM(N-1))];E_=np.array([a for a,_ in ALL]);F_=np.array([b for _,b in ALL]);hv=H/math.tan(math.radians(20));hf=math.atan(math.tan(math.radians(20))*math.hypot(W/H,1))+.03
+ALL=[geo(CAM(k)) for k in range(0,N,10)]+[geo(CAM(N-1))];E_=np.array([a for a,_ in ALL]);F_=np.array([b for _,b in ALL]);FV=CAM(0).fov/2;hv=H/math.tan(FV);hf=math.atan(math.tan(FV)*math.hypot(W/H,1.2))+.03
 def area(c,r,E=E_,F=F_):
   d=c-E;L=np.linalg.norm(d,axis=1);near=L-r<FAR;a=np.arccos(np.clip((d*F).sum(1)/np.maximum(L,1e-6),-1,1));s=(L<r)|((a<hf+np.arcsin(np.minimum(1,r/np.maximum(L,1e-6))))&near)
   if not s.any():return 0
@@ -57,10 +57,10 @@ def linea(im,p,u):
     for rad,cl in ((15,(12,32,40)),(13,(255,255,255)),(9,(255,206,0))):
       m=np.zeros((H,W),np.uint8);cv2.circle(m,(int(x[-1]*16),int(y[-1]*16)),rad*16,255,-1,cv2.LINE_AA,4);im=im*(1-m[...,None]/255.)+np.array(cl,float)*(m[...,None]/255.)
   return im
-ff=None if solo else subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','medium','-crf','13','-pix_fmt','yuv420p',f'{O}/{rid}_{part:02d}.mp4'],stdin=subprocess.PIPE)
+ff=None if solo else subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','medium','-crf','13','-pix_fmt','yuv420p',f'{O}/{rid}-{FMT}_{part:02d}.mp4'],stdin=subprocess.PIPE)
 for k in fr:
   a=time.time();p=CAM(k);nd=R.raster_all(C.byref(p));b=time.time();o=tone(render(p),.50);al=o[...,3:]/255.;im=o[...,:3]*al+sky(p)*(1-al);c=time.time();im=np.clip(linea(im,p,pr[k])+.5,0,255).astype(np.uint8)
   if ff:ff.stdin.write(im.tobytes())
-  else:cv2.imwrite(f'{O}/{rid}_{k:04d}.jpg',im[...,::-1],[1,93])
+  else:cv2.imwrite(f'{O}/{rid}-{FMT}_{k:04d}.jpg',im[...,::-1],[1,93])
   if solo or k%10==0:print(k,nd,f'{b-a:.1f} {c-b:.1f} {time.time()-c:.1f}',round(float((T>0).mean()),2),flush=True)
 if ff:ff.stdin.close();ff.wait()

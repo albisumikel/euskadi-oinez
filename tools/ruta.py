@@ -39,3 +39,7 @@ def proj(p,X):
 def sky(p):
   j,i=np.mgrid[0:p.Hh,0:p.W].astype(np.float32);k=math.tan(p.fov/2);b=-((j+.5)-p.Hh/2)/(p.Hh/2)*k;a=(i+.5-p.W/2)/(p.Hh/2)*k;el=np.degrees(np.arctan2(math.sin(p.pitch)+math.cos(p.pitch)*b,np.sqrt((math.cos(p.pitch)-math.sin(p.pitch)*b)**2+a*a)))
   X=[-3,0,2.5,7,16,35];K=np.array([[226,222,212],[224,222,214],[196,211,219],[150,186,212],[98,149,194],[52,104,160]],np.float32);return np.stack([np.interp(el,X,K[:,c]) for c in range(3)],-1).astype(np.float32)
+
+def camf(e,t,F,W,H,spp):
+  """the same flight on a wide screen and on a phone held upright"""
+  return cam(e,t,W,H,spp) if F=='h' else cam(e,t,W,H,spp,fov=58,shift=-.06)

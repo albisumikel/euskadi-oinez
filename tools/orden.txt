@@ -1,1 +1,1 @@
-python pinta.py anboto PARTE 6 $GITHUB_WORKSPACE/salida
+FMT=h python pinta.py anboto 0 1 $GITHUB_WORKSPACE/salida 560 700 && FMT=v python pinta.py anboto 0 1 $GITHUB_WORKSPACE/salida 0 200 420 560 900
