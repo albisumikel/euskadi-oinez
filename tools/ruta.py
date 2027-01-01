@@ -70,7 +70,9 @@ def vuelo(rid):
   # mist only on valley floors clearly below the whole walk
   a=np.random.RandomState(3);x=a.uniform(-9000,9000,(2,1500));z=HH(C[n//2,0]+x[0],C[n//2,1]+x[1]);sea=float((z<2).mean());mz=min(float(np.percentile(z,20))+70,float(Z.min())-60)
   ok=sea<.04 and mz>float(np.percentile(z,6))
-  LUZ[rid]=dict(sunaz=math.radians(az),mistz=mz if ok else -500.,misth=80,mist=.0005 if ok else 0.);LUZ['*']=LUZ[rid];LUZ['i']=dict(az=az,giro=gi,mar=round(sea,2),niebla=round(mz) if ok else 0,T=round(N/FPS,1),q=round(q,2),sube=round(float(need.max())))
+  # a finale that has to look towards the sun gets it higher, so that the near side is not all shade
+  hd=np.degrees(np.arctan2(tar[:,0]-eye[:,0],-(tar[:,1]-eye[:,1])))[f>tb+3];alt=25+15*float(np.clip((80-np.abs((az-hd+180)%360-180).mean())/50,0,1))
+  LUZ[rid]=dict(sunaz=math.radians(az),sunalt=math.radians(alt),mistz=mz if ok else -500.,misth=80,mist=.0005 if ok else 0.);LUZ['*']=LUZ[rid];LUZ['i']=dict(az=az,alt=round(alt),giro=gi,mar=round(sea,2),niebla=round(mz) if ok else 0,T=round(N/FPS,1),q=round(q,2),sube=round(float(need.max())))
   return eye,tar,pr,C,r
 def cam(e,t,W,Hh,spp,fov=40,**k):
   d=t-e;h=math.hypot(d[0],d[1]);q=dict(cx=e[0],cy=e[1],cz=e[2],yaw=math.atan2(d[0],-d[1]),pitch=math.atan2(d[2],h),fov=math.radians(fov),sunaz=math.radians(205),sunalt=math.radians(25),mistz=330,misth=80,mist=.0005,hazed=33000,shift=0,W=W,Hh=Hh,spp=spp,snow=0,maxd=90000);q.update(LUZ.get('*',{}));q.update(k);return P(**q)
