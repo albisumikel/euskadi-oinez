@@ -1,0 +1,13 @@
+name: Alturas
+on: {push: {branches: [datos2]}}
+permissions: {contents: write}
+jobs:
+  alturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q requests opencv-python-headless numpy; mkdir salida; python saca.py; ls -l salida
+          cd salida; git init -q -b datos2-salida; git add -A; git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm datos
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" datos2-salida
