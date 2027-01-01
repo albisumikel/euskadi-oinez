@@ -5,7 +5,7 @@ on:
     branches: [vuelo]
 permissions:
   contents: write
-concurrency: vuelo
+concurrency: {group: vuelo, cancel-in-progress: true}
 jobs:
   lista:
     runs-on: ubuntu-latest
