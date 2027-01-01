@@ -13,7 +13,7 @@
  "lead": {
   "es": "Desde Araia a la cima del Aratz, el gran mirador sobre la Llanada y Aizkorri.",
   "eu": "Araiatik Aratzeko gailurrera, Lautadaren eta Aizkorriren gaineko begiratoki handira.",
-  "en": "From Araia to the top of Aratz, a big viewpoint over the Álava plain and Aizkorri."
+  "en": "From Araia to the top of Aratz, a big viewpoint over the Araba plain and Aizkorri."
  },
  "refs": ["GR 120","GR 25","PR-A 11","PR-A 3012","SL-A 3006"],
  "src": [["OpenStreetMap","https://www.openstreetmap.org/#map=15/42.9210/-2.3049"]],
@@ -74,7 +74,7 @@
   },
   {
    "u": "/rutas-senderismo/monte-aratz-1-445-m-desde-araia-56541117",
-   "n": "Monte ARATZ 1.445 m. Desde Araia.",
+   "n": "Monte ARATZ 1.445 m. Desde Araia",
    "km": 10.1,
    "up": 849,
    "r": 5,
@@ -85,7 +85,7 @@
   },
   {
    "u": "/rutas-senderismo/tk-ruta-247-circular-aratz-pasando-por-las-cimas-de-allaitz-imeleku-aratz-elurzuloak-san-miguel-y-c-25482831",
-   "n": "TK. Ruta 247 Circular, Aratz pasando por las cimas de Allaitz, Imeleku, Aratz, Elurzuloak, San Miguel, y Castillo de Marutegui.",
+   "n": "TK. Ruta 247 Circular, Aratz pasando por las cimas de Allaitz, Imeleku, Aratz, Elurzuloak, San Miguel, y Castillo de Marutegui",
    "km": 12.5,
    "up": 865,
    "r": 5,

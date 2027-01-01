@@ -19,21 +19,54 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?2:1.5));
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(30,1,0.5,3000);
 const controls=new OrbitControls(camera,canvas);
-Object.assign(controls,{mouseButtons:{LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE},touches:{ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN},keyPanSpeed:25,zoomSpeed:TOUCH?1:1.6,panSpeed:1,enableDamping:true,dampingFactor:.08,minDistance:2.5,maxDistance:900,maxPolarAngle:1.2,minPolarAngle:.05,screenSpacePanning:false,zoomToCursor:true});
+Object.assign(controls,{mouseButtons:{LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE},touches:{ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN},keyPanSpeed:25,zoomSpeed:TOUCH?1:1.6,panSpeed:1,enableDamping:true,dampingFactor:.08,minDistance:2.5,maxDistance:900,maxPolarAngle:1.3,minPolarAngle:.05,screenSpacePanning:false,zoomToCursor:true});
 scene.add(new THREE.HemisphereLight(0xfffaf0,0xb8ad96,1.55));
 const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(-60,90,-50);scene.add(sun);
 let EX=1.9;const bgU={value:new THREE.Vector3(.925,.894,.827)};
 const comU={value:null},cSelU={value:0},cHovU={value:0},cOnU={value:0};const provU={value:null},pSelU={value:new THREE.Vector3(1,1,1)},pHovU={value:new THREE.Vector3()},pOnU={value:0},pBdU={value:1};
 const holeU={value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},bU={value:new THREE.Vector2(1,1)},sinkU={value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},sinkB={value:1};
+const lzU={value:null},lzOn={value:0},liU={value:1},hzU={value:100},inU={value:1};
 const XU=xpU(THREE);let XP=null;const MU=meshU(THREE);let MAL=null,FAR=null;
 const XPF='if(uXP>0.5){vec3 xc=xpShade(diffuseColor.rgb,normalize((vec4(normalize(vNormal),0.0)*viewMatrix).xyz),vXW);gl_FragColor.rgb=pow(max(xc,0.0),vec3(0.4545));}\n';
-function terrainMat(tex){const m=new THREE.MeshLambertMaterial({map:tex});
- m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,XU,MU,{uBg:bgU,uHole:holeU,uB:bU,uSink:sinkU,uSinkB:sinkB,uProv:provU,uPSel:pSelU,uPHov:pHovU,uPOn:pOnU,uPBd:pBdU,uCom:comU,uCSel:cSelU,uCHov:cHovU,uCOn:cOnU});
+// open water around the relief, out to a horizon that the sky of the page takes over from
+const FARZ=1.1;let AGUA=null;
+function agua(Wk,Hk){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{uB:bU,uHz:hzU},
+ vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:`varying vec3 vW;uniform vec2 uB;uniform float uHz;void main(){vec3 V=normalize(cameraPosition-vW);float gr=pow(1.0-clamp(V.y,0.,1.),3.0);vec3 c=vec3(.006,.030,.046)+gr*vec3(.05,.09,.13);
+  float n=-vW.z/uB.y,k=smoothstep(.45,${FARZ},n);c=mix(c,vec3(.50,.29,.22),k*k*.8);c=mix(c,vec3(.0037,.0194,.0296),smoothstep(-.3,.9,-n));float a=smoothstep(0.0,.035,${FARZ}-n);gl_FragColor=vec4(pow(c/(1.0+c*.18),vec3(.4545))*a,a);}`});
+ const g=new THREE.PlaneGeometry(Wk*6,Hk*(FARZ/2+2.5));g.rotateX(-Math.PI/2);AGUA=new THREE.Mesh(g,m);AGUA.position.set(0,-.06,Hk*(2.5-FARZ/2)/2);AGUA.renderOrder=-3;AGUA.frustumCulled=false;scene.add(AGUA)}
+function terrainMat(tex){const m=new THREE.MeshLambertMaterial({map:tex,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor});
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,XU,MU,{uBg:bgU,uHole:holeU,uB:bU,uSink:sinkU,uSinkB:sinkB,uProv:provU,uPSel:pSelU,uPHov:pHovU,uPOn:pOnU,uCom:comU,uCSel:cSelU,uCHov:cHovU,uCOn:cOnU});
   // under the detail patch the overview sinks out of sight, so the photo is never covered by the coarser relief
   sh.vertexShader=SINKV+'varying vec3 vW;varying vec3 vXW;uniform vec4 uSink;uniform float uSinkB;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w0=modelMatrix*vec4(transformed,1.0);vec2 dd=min(w0.xz-uSink.xy,uSink.zw-w0.xz);transformed.y-=smoothstep(0.0,uSinkB,min(dd.x,dd.y))*0.45+mSink(w0.xz);}').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.0)).xyz;vXW=(modelMatrix*vec4(position,1.0)).xyz;');
-  sh.fragmentShader='varying vec3 vXW;uniform float uMK;\n'+SUNLIB+'uniform vec3 uBg;uniform vec4 uHole;uniform vec2 uB;varying vec3 vW;uniform sampler2D uProv;uniform vec3 uPSel;uniform vec3 uPHov;uniform float uPOn;uniform float uPBd;uniform sampler2D uCom;uniform float uCSel;uniform float uCHov;uniform float uCOn;\n'+sh.fragmentShader
+  sh.uniforms.uLz=lzU;sh.uniforms.uLzOn=lzOn;sh.uniforms.uHz=hzU;sh.uniforms.uIn=inU;sh.uniforms.uLi=liU;
+  sh.fragmentShader='varying vec3 vXW;uniform float uMK;\n'+SUNLIB+'uniform vec3 uBg;uniform vec4 uHole;uniform vec2 uB;varying vec3 vW;uniform sampler2D uProv;uniform vec3 uPSel;uniform vec3 uPHov;uniform float uPOn;uniform sampler2D uCom;uniform float uCSel;uniform float uCHov;uniform float uCOn;uniform sampler2D uLz;uniform float uLzOn,uHz,uIn,uLi;\n'+sh.fragmentShader
    .replace('void main() {','void main() {\nif(vW.x>uHole.x&&vW.x<uHole.z&&vW.z>uHole.y&&vW.z<uHole.w)discard;')
-   .replace('#include <dithering_fragment>','if(uXP>0.5&&uPOn>0.5){vec3 p0=texture2D(uProv,vXW.xz/(2.0*uB)+0.5).rgb;diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.34,.42,.22),diffuseColor.rgb*vec3(.80,.86,.74),clamp(p0.r+p0.g+p0.b,0.0,1.0));float lg=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lg)*vec3(.80,.98,.72),.62*uMK+.2)*(1.0-.30*uMK);}'+XPF+'if(uXP<0.5&&uPOn>0.5){vec3 pm=texture2D(uProv,vW.xz/(2.0*uB)+0.5).rgb;float inE=clamp(pm.r+pm.g+pm.b,0.0,1.0);float sl=clamp(dot(pm,uPSel),0.0,1.0);vec3 c=gl_FragColor.rgb;{float lu=dot(c,vec3(.3,.59,.11));c=mix(vec3(.050,.165,.205)*(.45+lu*1.05),c*1.04,smoothstep(.15,.85,inE));c=mix(c,mix(vec3(lu)*vec3(.80,.95,.76),c,.45)*.66,uMK*inE);gl_FragColor.rgb=c;}float gy=dot(c,vec3(.3,.59,.11));gl_FragColor.rgb=mix(c,mix(c,vec3(gy),.65)*.86,(inE-sl));gl_FragColor.rgb+=clamp(dot(pm,uPHov),0.0,1.0)*vec3(.09,.08,.05);vec3 b3=1.0-smoothstep(vec3(0.0),vec3(.24),abs(pm-.5));float bd=max(b3.r,max(b3.g,b3.b));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.0,.98,.93),bd*.8*uPBd);}\nif(uXP<0.5&&uCOn>0.5){vec2 cq=vW.xz/(2.0*uB)+0.5;vec2 tx=vec2(1.0/675.0,1.0/576.0);float ci=floor(texture2D(uCom,cq).r*25.5+.5);float n1=floor(texture2D(uCom,cq+vec2(tx.x,0.)).r*25.5+.5),n2=floor(texture2D(uCom,cq-vec2(tx.x,0.)).r*25.5+.5),n3=floor(texture2D(uCom,cq+vec2(0.,tx.y)).r*25.5+.5),n4=floor(texture2D(uCom,cq-vec2(0.,tx.y)).r*25.5+.5);float cb=(ci>.5&&(n1!=ci||n2!=ci||n3!=ci||n4!=ci))?1.:0.;vec3 c2=gl_FragColor.rgb;bool sel=uCSel>.5&&abs(ci-uCSel)<.5;if(uCSel>.5&&!sel){float gy=dot(c2,vec3(.3,.59,.11));c2=mix(c2,vec3(gy),.62)*.84;}if(uCHov>.5&&abs(ci-uCHov)<.5)c2+=vec3(.09,.08,.05);gl_FragColor.rgb=c2;}\nvec2 q=vW.xz/(2.0*uB)+0.5;float eg=uXP>0.5?1.0:smoothstep(0.0,0.09,min(min(q.x,1.0-q.x),min(q.y,1.0-q.y)));gl_FragColor.rgb=mix(uBg,gl_FragColor.rgb,eg);\n#include <dithering_fragment>')};
+   .replace('#include <dithering_fragment>',`vec2 q=vW.xz/(2.0*uB)+0.5;float eg=1.0;
+if(uXP>0.5){diffuseColor.rgb*=.86;}
+`+XPF+`
+if(uXP<0.5){
+ // the ground is an aerial photo; the light, a low sun worked out once with its shadows (luz.webp: light, sea, shallows)
+ vec3 lz=uLzOn>.5?texture2D(uLz,q).rgb:vec3(.55,0.,0.);float L=lz.r,se=smoothstep(.35,.65,lz.g);
+ vec3 al=diffuseColor.rgb;float lu=dot(al,vec3(.3,.59,.11));
+ float ins=1.0;if(uPOn>.5){vec3 pm=texture2D(uProv,q).rgb;float inE=smoothstep(.3,.7,pm.r+pm.g+pm.b),sl=clamp(dot(pm,uPSel),0.,1.);ins=inE*mix(.0,1.,step(.5,sl));}
+ if(uCOn>.5){float ci=floor(texture2D(uCom,q).r*25.5+.5);if(uCSel>.5)ins*=abs(ci-uCSel)<.5?1.:.25;if(uCHov>.5&&abs(ci-uCHov)<.5)al*=1.35;}
+ ins=mix(1.0,ins,uIn);
+ vec3 lit=uLi*al*(mix(vec3(.24,.34,.48),vec3(3.3,2.6,1.8),L*1.2));
+ // what lies beyond is there, in the shade of the evening
+ vec3 dim=mix(al,vec3(lu),.55)*mix(vec3(.10,.18,.26),vec3(.56,.72,.86),L);
+ vec3 c=mix(dim,lit,ins);
+ vec3 V=normalize(cameraPosition-vW);float gr=pow(1.0-clamp(V.y,0.,1.),3.0);
+ vec3 sea=mix(vec3(.006,.030,.046),vec3(.030,.115,.155),clamp(lz.b,0.,1.)*.9)+gr*vec3(.05,.09,.13);
+ {float kk=smoothstep(.45,1.1,1.0-2.0*q.y);sea=mix(sea,vec3(.50,.29,.22),kk*kk*.8);}
+ c=mix(c,sea,se);
+ // evening air: thicker the farther away
+ float d=length(cameraPosition-vW)/uHz,hz=1.0-exp(-pow(max(d-.95,0.0),1.5)*1.6);c=mix(c,mix(vec3(.11,.16,.19),vec3(.36,.26,.27),step(.9,uLi)),hz*.75*(1.0-se));
+ c=c/(1.0+c*.18);gl_FragColor.rgb=pow(max(c,0.),vec3(.4545));
+ vec2 e2=min(q,1.0-q);eg=smoothstep(0.0,.13,e2.x)*smoothstep(0.0,mix(.10,.02,se),e2.y);
+}
+gl_FragColor=vec4(gl_FragColor.rgb*eg,eg);
+#include <dithering_fragment>`)};
  return m}
 function patchMat(tex){const m=new THREE.MeshLambertMaterial({map:tex,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,XU,MU);sh.vertexShader=SINKV+'varying vec3 vXW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y-=mSink((modelMatrix*vec4(transformed,1.0)).xz);').replace('#include <project_vertex>','#include <project_vertex>\nvXW=(modelMatrix*vec4(transformed,1.0)).xyz;');sh.fragmentShader='varying vec3 vXW;\n'+SUNLIB+sh.fragmentShader.replace('#include <dithering_fragment>',XPF+'gl_FragColor.a*=smoothstep(0.0,0.14,min(min(vMapUv.x,1.0-vMapUv.x),min(vMapUv.y,1.0-vMapUv.y)));\n#include <dithering_fragment>')};return m}
@@ -50,7 +83,7 @@ function gridMesh(G,c0,r0,cols,rows,mat){const K=meta.mPerPx/1000,cell=G.s*K;
  const geo=new THREE.PlaneGeometry(cols*cell,rows*cell,cols,rows);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;
  for(let r=0;r<=rows;r++)for(let c=0;c<=cols;c++)pos.setY(r*(cols+1)+c,G.d[(r0+r)*G.w+c0+c]/1000);
  geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.scale.y=EX;
- m.position.set((G.ox+c0*G.s)*K-meta.w*K/2+cols*cell/2,0,(G.oy+r0*G.s)*K-meta.h*K/2+rows*cell/2);return m}
+ m.renderOrder=mat.blending===THREE.CustomBlending?-2:0;m.position.set((G.ox+c0*G.s)*K-meta.w*K/2+cols*cell/2,0,(G.oy+r0*G.s)*K-meta.h*K/2+rows*cell/2);return m}
 let GG=null,HDX=null,base=null,hdBlocks=[];
 function readBg(){const m=getComputedStyle($('mapwrap')).backgroundColor.match(/[\d.]+/g);if(m)bgU.value.set(m[0]/255,m[1]/255,m[2]/255)}
 readBg();new MutationObserver(readBg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readBg);let meta,heights,toXZ,elevAt;
@@ -60,8 +93,8 @@ async function getBuf(url,onp){const r=await fetch(url);const tot=+r.headers.get
 
 async function boot(){
  meta=await (await fetch('meta.json')).json();
- const prog={a:[0,1.0e6],b:[0,0.5e6]};const upd=()=>{const g=prog.a[0]+prog.b[0],t=prog.a[1]+prog.b[1];cb.progress(Math.min(1,g/t))};
- const [jb,hb]=await Promise.all([getBuf('relief.jpg',(g,t)=>{prog.a=[g,t||1.0e6];upd()}),getBuf('height.png',(g,t)=>{prog.b=[g,t||0.5e6];upd()})]);
+ const prog={a:[0,.3e6],b:[0,.36e6]};const upd=()=>{const g=prog.a[0]+prog.b[0],t=prog.a[1]+prog.b[1];cb.progress(Math.min(1,g/t))};
+ const [jb,hb]=await Promise.all([getBuf('relief.webp',(g,t)=>{prog.a=[g,t||.3e6];upd()}),getBuf('height.png',(g,t)=>{prog.b=[g,t||.36e6];upd()})]);
  {const g=await heightsFrom(hb);heights=g.d}
  const {mw,mh,w,h,step,mPerPx}=meta,K=mPerPx/1000,N=2**meta.z*256;
  const Wk=w*K,Hk=h*K;
@@ -71,14 +104,14 @@ async function boot(){
  const geo=new THREE.PlaneGeometry(Wk,Hk,mw-1,mh-1);geo.rotateX(-Math.PI/2);
  const pos=geo.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,heights[i]/1000);
  geo.computeVertexNormals();
- const bmp=await createImageBitmap(new Blob([jb],{type:'image/jpeg'}),{imageOrientation:'flipY'});
+ const bmp=await createImageBitmap(new Blob([jb],{type:'image/webp'}),{imageOrientation:'flipY'});
  const tex=new THREE.Texture(bmp);tex.flipY=false;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
- base=new THREE.Mesh(geo,terrainMat(tex));base.scale.y=EX;scene.add(base);
+ base=new THREE.Mesh(geo,terrainMat(tex));base.scale.y=EX;base.renderOrder=-2;scene.add(base);agua(Wk,Hk);
  // skirt below the edges so the plinth reads as a slab
  bounds={x:Wk/2,z:Hk/2};
  drapeRoutes();drapeCom();buildBorders();buildRouteLines();
  buildLabels();labelText();resize();setMode(MODE,true);
- loadHD();loadProv();loadCom();
+ loadHD();loadProv();loadCom();loadLuz();
  loop();
 }
 let bounds={x:1,z:1},camKey='';
@@ -95,6 +128,7 @@ const ray=new THREE.Raycaster(),mxy=new THREE.Vector2();let hovProv=null,downXY=
 function pickProv(e){if(!PMASK||current)return null;const r=canvas.getBoundingClientRect();mxy.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mxy,camera);
  const hit=ray.intersectObjects(hdBlocks.length?hdBlocks:[base],false)[0];if(!hit)return null;const K=meta.mPerPx/1000;return provAtPx((hit.point.x+meta.w*K/2)/K,(hit.point.z+meta.h*K/2)/K)}
 function setHovProv(k){if(k===hovProv)return;hovProv=k;pHovU.value.copy(k?oneHot(k):new THREE.Vector3());canvas.style.cursor=k?'pointer':'';}
+async function loadLuz(){try{const t=new THREE.Texture(await createImageBitmap(await (await fetch('luz.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}));t.flipY=false;t.needsUpdate=true;lzU.value=t;lzOn.value=1;invalidate()}catch(e){console.warn('luz',e)}}
 let CMASK=null;
 async function loadCom(){try{const b=await (await fetch('com.png')).blob();const bmp=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
  const oc=new OffscreenCanvas(bmp.width,bmp.height),cx=oc.getContext('2d',{willReadFrequently:true});cx.drawImage(bmp,0,0);CMASK={d:cx.getImageData(0,0,bmp.width,bmp.height).data,w:bmp.width,h:bmp.height};
@@ -118,7 +152,7 @@ async function loadHD(){try{HDX=await (await fetch('hd/index.json')).json()}catc
  try{const g=HDX.global;if(!g)return;
  const G=await heightsFrom(await (await fetch('hd/g_h.png')).arrayBuffer());const s=g.step/2;const GH={...G,s,ox:0,oy:0};
  const cols=g.bw/g.step,rows=g.bh/g.step,blocks=[];
- for(let j=0;j<g.blocks[1];j++)for(let i=0;i<g.blocks[0];i++){const t=await texFrom(`hd/g_${i}_${j}.jpg`);blocks.push(gridMesh(GH,i*cols,j*rows,cols,rows,terrainMat(t)));await new Promise(r=>requestAnimationFrame(r))}
+ for(let j=0;j<g.blocks[1];j++)for(let i=0;i<g.blocks[0];i++){const t=await texFrom(`hd/g_${i}_${j}.webp`);blocks.push(gridMesh(GH,i*cols,j*rows,cols,rows,terrainMat(t)));await new Promise(r=>requestAnimationFrame(r))}
  while(XP?.on)await new Promise(r=>setTimeout(r,500));
  for(const b of blocks){b.scale.y=EX;scene.add(b)}hdBlocks=blocks;scene.remove(base);base.geometry.dispose();base.material.map.dispose();
  GG=GH;drapeAll()}catch(e){console.warn('HD relief not loaded',e)}}
@@ -192,6 +226,7 @@ function placeLabels(force){
  syncRouteLines();if(key===camKey&&!force)return;camKey=key;
  const W=canvas.clientWidth,Hh=canvas.clientHeight;if(!W)return;placeRoutes(W,Hh);
  if(USER){v.copy(P(USER[0],USER[1])).project(camera);ME.hidden=v.z>1;ME.style.transform=`translate(${(v.x+1)/2*W}px,${(1-v.y)/2*Hh}px)`;const r=Math.max(0,(USER[2]||0)/1000*ppk());ME.style.setProperty('--r',Math.min(r,400)+'px')}else ME.hidden=true;
+ {v.set(controls.target.x,0,-bounds.z*FARZ).project(camera);const y=v.z<1?(1-v.y)/2*Hh:-999;const hy=Math.round(Math.max(-400,Math.min(Hh,y)));if(hy!==placeLabels.hy){placeLabels.hy=hy;$('mapwrap').style.setProperty('--hz',hy+'px');$('mname').style.opacity=hy<Hh*.24?0:1}}
  const z=ppk(),used=[],free=(x,y,w,h)=>{for(const u of used)if(x<u[0]+u[2]&&x+w>u[0]&&y<u[1]+u[3]&&y+h>u[1])return false;used.push([x,y,w,h]);return true};
  LB.classList.toggle('big',z>16);LB.classList.toggle('sml',z<4.2);
  // 1st pass: where everything falls; pins always win over text
@@ -238,14 +273,14 @@ function fit(pts,polar,az,ms,min=4,near=1){const b=new THREE.Box3().setFromPoint
  if(ms===0){camera.position.setFromSpherical(new THREE.Spherical(d,polar,az)).add(c);controls.target.copy(c);controls.update();GOAL=null}else flyTo(c,d,polar,az,ms)}
 let MODE={kind:'home'};
 // kind: home | prov | com | route | list (list = whatever the filters leave)
-function setMode(m,now){MODE=m;if(!base)return;const ms=now?0:undefined,polar=TOUCH?.62:.92;
+function setMode(m,now){MODE=m;if(!base)return;const ms=now?0:undefined,polar=TOUCH?.8:.96;
  if(m.kind==='route'){const h=H.find(x=>x.id===m.id),g=grp(h),same=current&&grp(current)[0]===g[0];if(current&&!same)closePatch();current=h;mark();zone='all';cSelU.value=0;pSelU.value.set(1,1,1);setHovCom(null);setEX(1.3);patchP=openPatch(h);showBorders();
   const pts=h.r3||[h.p],b=new THREE.Box3().setFromPoints(pts),c=b.getCenter(new THREE.Vector3());let az=now?0:sph().theta;const st=pts[0],dx=st.x-c.x,dz=st.z-c.z;if(Math.hypot(dx,dz)>.3)az=Math.atan2(dx,dz);
   if(TOUCH)az=bestAz(pts,az);fit(pts,TOUCH?.62:.9,az,ms);camKey='';return}
  if(current){closePatch();current=null;mark()}setEX(1.9);const c=m.kind==='com'?COM.find(x=>x.k===m.k):null;zone=c?c.k:'all';cSelU.value=c?c.i:0;pSelU.value.copy(m.kind==='prov'?oneHot(m.k):new THREE.Vector3(1,1,1));selBorder();showBorders();
  for(const it of items)if(it.kind==='com')it.el.classList.toggle('on',zone===it.c.k);
  const hs=H.filter(h=>!h.of&&cb.shown(h));let pts=c?hs.filter(h=>h.r===c.k).map(h=>h.p).concat((c.l3||[]).flat()):m.kind==='prov'?COM.filter(x=>x.p===m.k).flatMap(x=>(x.l3||[]).flat()):m.kind==='list'&&hs.length?hs.flatMap(h=>h.r3||[h.p]):EUS3.flat();
- if(!pts.length)pts=EUS3.flat();fit(pts,polar,0,ms,18,TOUCH&&(m.kind==='home'||m.kind==='prov')?.5:1);camKey=''}
+ if(!pts.length)pts=EUS3.flat();fit(pts,polar,0,ms,18,TOUCH&&!c?.66:1);camKey=''}
 // on a tall screen, turn the map so the longest side of the hike runs up the screen, keeping the start at the bottom
 function bestAz(pts,az){const W=canvas.clientWidth,Hh=canvas.clientHeight-insets[0]-insets[1];if(!W||W>Hh)return az;let best=az,bd=1e9;
  for(let i=-6;i<=6;i++){const a=az+i*Math.PI/12,c=Math.cos(a),s=Math.sin(a);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of pts){const x=p.x*c-p.z*s,y=p.x*s+p.z*c;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
@@ -255,7 +290,7 @@ let GOAL=null;function zoom(f){const s=sph(),g=anim&&GOAL?GOAL:{t:controls.targe
 $('zin').onclick=()=>zoom(.6);$('zout').onclick=()=>zoom(1.65);
 $('fit').onclick=()=>setMode(MODE);
 $('compass').onclick=()=>{const s=sph();flyTo(controls.target.clone(),s.radius,s.phi,0,600)};
-$('tilt').onclick=()=>{const s=sph();flyTo(controls.target.clone(),s.radius,s.phi<.3?.95:.06,s.theta,700)};
+$('tilt').onclick=()=>{const s=sph();flyTo(controls.target.clone(),s.radius,s.phi<.3?.96:.06,s.theta,700)};
 controls.addEventListener('start',()=>{anim=null;cb.moved()});
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;for(const m of LMATS)m.resolution.set(w,h);invalidate();renderer.setSize(w,h,false);camera.aspect=w/h;
  // the centre of the map sits in the middle of what stays uncovered
@@ -271,23 +306,23 @@ const segsOf=rings=>{const a=[];for(const r of rings)for(let i=0;i<r.length-1;i+
 function lineObj(pos,mat,order){const g=new LineSegmentsGeometry();g.setPositions(pos);const o=new LineSegments2(g,mat);o.renderOrder=order;o.frustumCulled=false;scene.add(o);return o}
 function dropLines(list){for(const o of list){scene.remove(o);o.geometry.dispose()}list.length=0}
 function buildBorders(){if(BORD.all){scene.remove(BORD.all);BORD.all.geometry.dispose()}dropLines(BORD.eus);
- BORD.all=lineObj(segsOf(COM.flatMap(c=>c.l3||[])),lmat(0xfffdf4,1.2,.6),10);
- const e=segsOf(EUS3);BORD.eus.push(lineObj(e,lmat(0x2a2620,5,.22),11),lineObj(e,lmat(0xfffdf4,2.4,.95),12));selBorder();showBorders()}
+ BORD.all=lineObj(segsOf(COM.flatMap(c=>c.l3||[])),lmat(0xfffdf4,1,.26),10);
+ const e=segsOf(EUS3);BORD.eus.push(lineObj(e,lmat(0xffe9c4,1.6,.62),12));selBorder();showBorders()}
 function selBorder(){dropLines(BORD.sel);const c=COM.find(x=>x.k===zone);if(!c||!c.l3)return;const p=segsOf(c.l3);
- BORD.sel.push(lineObj(p,lmat(0x1d1b17,6,.35),13),lineObj(p,lmat(0xfffdf4,2.6,1),14));showBorders()}
+ BORD.sel.push(lineObj(p,lmat(0xfffdf4,2.2,.95),14));showBorders()}
 // overview trails: one GPU line per hike, built once; the camera moves for free
 const RL=new Map();
 function buildRouteLines(){for(const o of RL.values()){scene.remove(o);o.geometry.dispose()}RL.clear();
- for(const h of H){if(!h.r3||h.of)continue;if(!h._lm)h._lm=lmat(new THREE.Color(DCOL[h.diff]).lerp(new THREE.Color(0xffffff),.1),2,1);
+ for(const h of H){if(!h.r3||h.of)continue;if(!h._lm)h._lm=lmat(new THREE.Color(0xffcd00),2,.95);
   const o=lineObj(segsOf([h.r3]),h._lm,20);o.visible=false;RL.set(h.id,o)}syncRouteLines(true)}
 let rlKey='';
 function syncRouteLines(force){const k=[!!current,cb.key(),zone,HOT,SEL].join('|');if(k===rlKey&&!force)return;rlKey=k;
- for(const h of H){const o=RL.get(h.id);if(!o)continue;o.visible=!current&&cb.shown(h);const hot=HOT===h.id||SEL===h.id;o.material.linewidth=hot?4:2;o.renderOrder=hot?21:20}invalidate()}
+ for(const h of H){const o=RL.get(h.id);if(!o)continue;o.visible=!current&&cb.shown(h);const hot=HOT===h.id||SEL===h.id;o.material.linewidth=hot?4.5:1.6;o.renderOrder=hot?21:20}invalidate()}
 function showBorders(){const v=!current;if(BORD.all)BORD.all.visible=v;for(const o of [...BORD.eus,...BORD.sel])o.visible=v;invalidate()}
 // ---------- draw only when something changed: an idle map costs nothing ----------
 let dirty=3;function invalidate(){dirty=3}
 const lastCam=new THREE.Matrix4(),lastProj=new THREE.Matrix4();let lastState='';
-function renderIfNeeded(){camera.updateMatrixWorld();
+function renderIfNeeded(){camera.updateMatrixWorld();if(AGUA)AGUA.visible=!XP?.on&&!current;liU.value=current?.5:1;hzU.value=camera.position.distanceTo(controls.target);
  const st=[cHovU.value,cSelU.value,cOnU.value,pOnU.value,pSelU.value.toArray(),pHovU.value.toArray(),bgU.value.toArray(),holeU.value.toArray(),sinkU.value.toArray(),EX,!!comU.value,!!provU.value,scene.children.length,canvas.width,canvas.height].join();
  if(dirty>0||st!==lastState||!camera.matrixWorld.equals(lastCam)||!camera.projectionMatrix.equals(lastProj)){
   renderer.render(scene,camera);lastCam.copy(camera.matrixWorld);lastProj.copy(camera.projectionMatrix);lastState=st;if(dirty>0)dirty--}}
@@ -331,6 +366,8 @@ return {setMode,hover,select,resize,lang:labelText,
  dot(i){PDOT=i;camKey=''},
  user(ll,acc){USER=ll?[ll[0],ll[1],acc]:null;camKey=''},
  center(ll,dist){const s=sph();flyTo(P(ll[0],ll[1]),dist||Math.min(s.radius,10),s.phi,s.theta,900)},
+ // what the dots say: how hard, or what the sky will do that day
+ tint(f){for(const h of H)h.pin?.style.setProperty('--c',f(h));camKey=''},
  refresh(){camKey='';invalidate()},ready:()=>hdP.then(()=>patchP),
  // "live the route": see xp.js
  async xpLoad(){if(!REAL){const g=await heightsFrom(await (await fetch('real.png')).arrayBuffer());REAL={...g,s:3,ox:0,oy:0}}},

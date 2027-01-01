@@ -99,11 +99,11 @@
   "i": 8,
   "p": "gi",
   "c": "#d07a2a",
-  "n": {"es": "Donostialdea", "eu": "Donostialdea", "en": "San Sebastián area"},
+  "n": {"es": "Donostialdea", "eu": "Donostialdea", "en": "Donostialdea"},
   "d": {
-   "es": "Los montes que rodean Donostia, de Jaizkibel a Mendizorrotz y el Adarra.",
+   "es": "Los montes que rodean Donostia / San Sebastián, de Jaizkibel a Mendizorrotz y el Adarra.",
    "eu": "Donostia inguratzen duten mendiak, Jaizkibeletik Mendizorrotzera eta Adarrara.",
-   "en": "The hills around San Sebastián, from Jaizkibel to Mendizorrotz and Adarra."
+   "en": "The hills around Donostia / San Sebastián, from Jaizkibel to Mendizorrotz and Adarra."
   },
   "ll": [43.2562,-1.9762]
  },
@@ -114,9 +114,9 @@
   "c": "#b04a6a",
   "n": {"es": "Bidasoa", "eu": "Bidasoa", "en": "Bidasoa"},
   "d": {
-   "es": "Irun y Hondarribia, entre la bahía de Txingudi y las Peñas de Aia.",
+   "es": "Irun y Hondarribia, entre la bahía de Txingudi y Aiako Harria.",
    "eu": "Irun eta Hondarribia, Txingudiko badiaren eta Aiako Harriaren artean.",
-   "en": "Irun and Hondarribia, between Txingudi bay and the Peñas de Aia."
+   "en": "Irun and Hondarribia, between Txingudi bay and Aiako Harria."
   },
   "ll": [43.3362,-1.8141]
  },
@@ -192,9 +192,9 @@
   "c": "#5a8a6a",
   "n": {"es": "Ayala", "eu": "Aiaraldea", "en": "Ayala"},
   "d": {
-   "es": "El norte de Araba: Laudio, Amurrio y Artziniega, bajo la Sierra Salvada.",
-   "eu": "Arabako iparraldea: Laudio, Amurrio eta Artziniega, Gibijo mendilerroaren azpian.",
-   "en": "Northern Álava: Laudio, Amurrio and Artziniega, below the Sierra Salvada."
+   "es": "El norte de Araba: Laudio, Amurrio y Artziniega, bajo la sierra Salvada o Gorobel.",
+   "eu": "Arabako iparraldea: Laudio, Amurrio eta Artziniega, Gorobel mendilerroaren azpian.",
+   "en": "Northern Araba: Laudio, Amurrio and Artziniega, below the Sierra Salvada, or Gorobel."
   },
   "ll": [43.098,-3.0528]
  },
@@ -203,11 +203,11 @@
   "i": 16,
   "p": "ar",
   "c": "#3a7a5a",
-  "n": {"es": "Estribaciones del Gorbea", "eu": "Gorbeialdea", "en": "Gorbeia foothills"},
+  "n": {"es": "Estribaciones del Gorbeia", "eu": "Gorbeialdea", "en": "Gorbeia foothills"},
   "d": {
    "es": "La cara alavesa del Gorbeia, sus hayedos y los embalses de Zadorra.",
    "eu": "Gorbeiaren Arabako aldea, bere pagadiak eta Zadorrako urtegiak.",
-   "en": "The Álava side of Gorbeia, its beech woods and the Zadorra reservoirs."
+   "en": "The Araba side of Gorbeia, its beech woods and the Zadorra reservoirs."
   },
   "ll": [42.9775,-2.8331]
  },
@@ -216,11 +216,11 @@
   "i": 17,
   "p": "ar",
   "c": "#b08a3a",
-  "n": {"es": "Llanada Alavesa", "eu": "Arabako Lautada", "en": "Álava Plains"},
+  "n": {"es": "Llanada Alavesa", "eu": "Arabako Lautada", "en": "Araba Plains"},
   "d": {
-   "es": "La llanada al este de Gasteiz, cerrada al norte por Aratz y Elgea y al sur por Entzia.",
+   "es": "La llanada al este de Vitoria-Gasteiz, cerrada al norte por Aratz y Elgea y al sur por Entzia.",
    "eu": "Gasteiz ekialdeko lautada, iparraldean Aratzek eta Elgeak eta hegoaldean Entziak itxia.",
-   "en": "The plain east of Vitoria, closed by Aratz and Elgea to the north and Entzia to the south."
+   "en": "The plain east of Vitoria-Gasteiz, closed by Aratz and Elgea to the north and Entzia to the south."
   },
   "ll": [42.879,-2.4458]
  },
@@ -246,7 +246,7 @@
   "d": {
    "es": "Valderejo, las salinas de Añana y las sierras del oeste de Araba.",
    "eu": "Valderejo, Añanako gatzagak eta Arabako mendebaldeko mendilerroak.",
-   "en": "Valderejo, the Añana salt valley and the ranges of western Álava."
+   "en": "Valderejo, the Añana salt valley and the ranges of western Araba."
   },
   "ll": [42.8307,-2.9869]
  },
@@ -255,7 +255,7 @@
   "i": 20,
   "p": "ar",
   "c": "#6a6aa0",
-  "n": {"es": "Montaña Alavesa", "eu": "Arabako Mendialdea", "en": "Álava Highlands"},
+  "n": {"es": "Montaña Alavesa", "eu": "Arabako Mendialdea", "en": "Araba Highlands"},
   "d": {
    "es": "Izki, los montes de Iturrieta y la vertiente norte de la sierra de Cantabria.",
    "eu": "Izki, Iturrietako mendiak eta Kantauri mendilerroaren iparraldeko magala.",

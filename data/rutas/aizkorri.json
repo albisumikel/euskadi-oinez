@@ -13,7 +13,7 @@
  "lead": {
   "es": "Desde Arantzazu por el hayedo y las campas de Urbia hasta la cresta de Aizkorri, con opción a Aitxuri, el techo de Euskadi.",
   "eu": "Arantzazutik pagadian eta Urbiako zelaietan barrena Aizkorriko gailurreraino; Aitxurira joateko aukera, Euskadiko gailurrik garaiena.",
-  "en": "From Arantzazu through beech woods and the Urbia meadows to the Aizkorri ridge, with the option of Aitxuri, the highest point in the Basque Country."
+  "en": "From Arantzazu through beech woods and the Urbia meadows to the Aizkorri ridge, with the option of Aitxuri, the highest point in Euskadi."
  },
  "refs": ["GR 120","GR 121","GR 282","GR 283","GR 286","GR 289"],
  "src": [
@@ -69,7 +69,7 @@
   },
   {
    "u": "/rutas-senderismo/tk-ruta-231-subida-a-akategi-aitxuri-iraule-pasando-por-urbia-desde-aranzazu-22330207",
-   "n": "TK. Ruta 231 Subida a Akategi, e Iraule, pasando por Urbia,",
+   "n": "TK. Ruta 231 Subida a Akategi, e Iraule, pasando por Urbia",
    "km": 16.1,
    "up": 1039,
    "r": 5.0,

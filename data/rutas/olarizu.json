@@ -11,9 +11,9 @@
  "gq": "Mendiola Vitoria",
  "months": [1,1,2,2,2,2,2,2,2,2,2,1],
  "lead": {
-  "es": "Paseo corto desde Mendiola a la cruz de Olarizu, con Vitoria a los pies.",
+  "es": "Paseo corto desde Mendiola a la cruz de Olarizu, con Vitoria-Gasteiz a los pies.",
   "eu": "Ibilaldi laburra Mendiolatik Olarizuko gurutzera, Gasteiz oinetan duela.",
-  "en": "A short walk from Mendiola to the cross on Olarizu, with Vitoria below."
+  "en": "A short walk from Mendiola to the cross on Olarizu, with Vitoria-Gasteiz below."
  },
  "refs": ["GR 25","PR-A 20"],
  "src": [["OpenStreetMap","https://www.openstreetmap.org/#map=15/42.8170/-2.6626"]],
@@ -63,7 +63,7 @@
  "wikiloc": [
   {
    "u": "/rutas-senderismo/kutzemendi-709-olarizu-desde-mendiola-alava-256162480",
-   "n": "Kutzemendi 709 “Olarizu” desde Mendiola (Alava)",
+   "n": "Kutzemendi 709 “Olarizu” desde Mendiola",
    "km": 6.8,
    "up": 194,
    "r": 5,
@@ -74,7 +74,7 @@
   },
   {
    "u": "/rutas-senderismo/arkatxa-644-jaundonemikela-688-la-bandera-712-ostarana-634-urdibarro-682-olarizu-709-desde-mendiola-65701005",
-   "n": "Arkatxa 644 Jaundonemikela 688 La Bandera 712 Ostarana 634 Urdibarro 682 Olarizu 709 desde Mendiola(Alava)",
+   "n": "Arkatxa 644 Jaundonemikela 688 La Bandera 712 Ostarana 634 Urdibarro 682 Olarizu 709 desde Mendiola",
    "km": 12.6,
    "up": 471,
    "r": 5,

@@ -9,7 +9,7 @@ def need(cond, msg):
     if not cond: bad.append(msg)
 
 for f in ['index.html', '404.html', 'app.js', 'content.js', 'map.js', 'xp.js', 'malla.js', 'vuelo.js', 'stage.js', 'mt.json', 'rutas/index.html', 'mapa/index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'fonts/archivo.woff2', 'guardadas/index.html', 'comarcas/index.html', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'hd/index.json',
-          'meta.json', 'relief.jpg', 'height.png', 'real.png', 'prov.png', 'com.png', 'vendor/three.module.min.js', 'vendor/OrbitControls.js', 'vendor/lines/LineSegments2.js', 'vendor/lines/LineSegmentsGeometry.js', 'vendor/lines/LineMaterial.js', 'vendor/DRACOLoader.js', 'vendor/draco/draco_decoder.wasm', 'vendor/draco/draco_wasm_wrapper.js',
+          'cerca.json', 'hd/g_0_0.webp', 'hd/g_h.png', 'meta.json', 'relief.webp', 'luz.webp', 'height.png', 'real.png', 'prov.png', 'com.png', 'vendor/three.module.min.js', 'vendor/OrbitControls.js', 'vendor/lines/LineSegments2.js', 'vendor/lines/LineSegmentsGeometry.js', 'vendor/lines/LineMaterial.js', 'vendor/DRACOLoader.js', 'vendor/draco/draco_decoder.wasm', 'vendor/draco/draco_wasm_wrapper.js',
           'sitemap.xml', 'robots.txt']:
     need(os.path.exists(f'{D}/{f}'), f'falta {f}')
 
@@ -22,6 +22,19 @@ PH = json.load(open(f'{D}/ph/index.json'))
 MT = json.load(open(f'{D}/mt.json'))
 HD = json.load(open(f'{D}/hd/index.json'))
 need(set(R) == set(ids), f'routes.json y data.js no tienen las mismas rutas: {sorted(set(R) ^ set(ids))[:5]}')
+# words the site does not use: old spellings of our towns and territories, and labels that say whose a place is instead of what it is
+VOC = re.compile(r"españ|\bspain\b|\bspanish\b|\bguecho\b|vizca[yí]|(?<!bay of )\bbiscay\b|guip[uú]z|(?<!Araba / )\b[áa]lava\b|vascongad|\b(zumaya|zarauz|guetaria|lequeitio|motrico|plencia|baquio|fuenterrab[ií]a|renter[ií]a|guernica|valmaseda)\b", re.I)
+def voc(o, where):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k not in ('src', 'gq', 'i', 'w', 'page', 'art', 'u', 'MAP'): voc(v, f'{where}/{k}')
+    elif isinstance(o, list):
+        for v in o: voc(v, where)
+    elif isinstance(o, str) and not o.startswith('http'):
+        m = VOC.search(o.replace('Instituto Geográfico Nacional', ''))
+        need(not m, f'vocabulario: «{m and m[0]}» en {where}: {o[:90]}')
+voc(H, 'rutas'); voc(EO['COM'], 'comarcas'); voc(EO['MAP'].get('CITIES'), 'mapa'); voc(EO['MAP'].get('AREAS'), 'mapa')
+voc(json.load(open(f'{D}/cerca.json', encoding='utf-8')), 'cerca'); voc(json.load(open(f'{D}/wl.json', encoding='utf-8')), 'wikiloc'); voc(PH, 'fotos')
 for i, f in EO.get('FLY', {}).items():
     need(i in ids, f'vuelo de una ruta que no existe: {i}')
     need(os.path.exists(f'{D}/vuelo/{i}.json'), f'falta vuelo/{i}.json')

@@ -11,9 +11,9 @@
  "gq": "Berrostegieta",
  "months": [1,1,2,2,2,2,2,2,2,2,2,1],
  "lead": {
-  "es": "Desde Berrostegieta a la cima del Zaldiaran, el monte de la antena que se ve desde toda Vitoria.",
+  "es": "Desde Berrostegieta a la cima del Zaldiaran, el monte de la antena que se ve desde toda Vitoria-Gasteiz.",
   "eu": "Berrostegietatik Zaldiarango gailurrera, Gasteiz osotik ikusten den antenaren mendira.",
-  "en": "From Berrostegieta to the top of Zaldiaran, the hill with the mast that you see from all over Vitoria."
+  "en": "From Berrostegieta to the top of Zaldiaran, the hill with the mast that you see from all over Vitoria-Gasteiz."
  },
  "refs": [],
  "src": [["OpenStreetMap","https://www.openstreetmap.org/#map=15/42.7947/-2.7366"]],
