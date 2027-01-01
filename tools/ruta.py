@@ -71,7 +71,7 @@ def vuelo(rid):
   a=np.random.RandomState(3);x=a.uniform(-9000,9000,(2,1500));z=HH(C[n//2,0]+x[0],C[n//2,1]+x[1]);sea=float((z<2).mean());mz=min(float(np.percentile(z,20))+70,float(Z.min())-60)
   ok=sea<.04 and mz>float(np.percentile(z,6))
   # a finale that has to look towards the sun gets it higher, so that the near side is not all shade
-  hd=np.degrees(np.arctan2(tar[:,0]-eye[:,0],-(tar[:,1]-eye[:,1])))[f>tb+3];alt=25+15*float(np.clip((80-np.abs((az-hd+180)%360-180).mean())/50,0,1))
+  hd=np.degrees(np.arctan2(tar[:,0]-eye[:,0],-(tar[:,1]-eye[:,1])))[f>tb+3];alt=25+17*float(np.clip((85-np.percentile(np.abs((az-hd+180)%360-180),30))/50,0,1))
   LUZ[rid]=dict(sunaz=math.radians(az),sunalt=math.radians(alt),mistz=mz if ok else -500.,misth=80,mist=.0005 if ok else 0.);LUZ['*']=LUZ[rid];LUZ['i']=dict(az=az,alt=round(alt),giro=gi,mar=round(sea,2),niebla=round(mz) if ok else 0,T=round(N/FPS,1),q=round(q,2),sube=round(float(need.max())))
   return eye,tar,pr,C,r
 def cam(e,t,W,Hh,spp,fov=40,**k):
