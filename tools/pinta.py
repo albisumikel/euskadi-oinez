@@ -27,7 +27,8 @@ for i,b in SHEETS.items():
 print('piezas',len(out),round(time.time()-t0),'s',flush=True);
 def one(a):
   x=piece(a)
-  for u in [u for u in _C if '/nodes/' in u and f"/{a[1]['mesh']['geometry']['resource']}/" in u]:_C.pop(u,None)
+  me=a[1]['mesh']
+  for u in (f"nodes/{me['geometry']['resource']}/geometries/1",f"nodes/{me['material']['resource']}/textures/0"):_C.pop(a[0].u+u,None)
   return x
 tri=0
 with ThreadPoolExecutor(6) as ex:
