@@ -46,12 +46,6 @@ R.shade_near.argtypes=[C.c_double,C.c_double,C.c_void_p,C.c_float];R.shade_near(
 n2=min(len(K),max(300,min(len(K),620)));g=np.linspace(0,len(K)-1,n2);K=np.stack([np.interp(g,np.arange(len(K)),K[:,c]) for c in (0,1)],1);PU=pr/pr[-1]*(n2-1)
 # the line goes on the ground the mesh shows, a little above
 Zt=np.array([R.hh(x,y) for x,y in K]);X3=np.column_stack([K,Zt+4])
-def roca(im,T):
-  """gives the bare limestone nearby its texture back; woods, far hills and sky stay as they are"""
-  im=im.astype(np.float32);L=im@np.array([.3,.59,.11],np.float32);mx=im.max(2);mn=im.min(2);sat=(mx-mn)/np.maximum(mx,1);B=cv2.GaussianBlur
-  b=B(L,(0,0),10);s=B(L,(0,0),2.2);D=T[::2,::2];near=np.where(D>0,np.clip((9000-D)/5000,0,1),0).astype(np.float32)
-  m=np.clip((b-120)/50,0,1)*np.clip((.42-B(sat,(0,0),4))/.16,0,1)*(im[...,0]>=im[...,2]-4)*near;m=B(m.astype(np.float32),(0,0),6)*.8
-  d=(L-b)+(L-s)*.6-12;g=np.clip((L+d*m)/np.maximum(L,1),.35,1.5);o=im*g[...,None];l=L*g;k=(m*.38)[...,None];return o*(1-k)+l[...,None]*np.array([1.02,1.,.965],np.float32)*k
 def linea(im,p,u,T,W,H):
   i=int(u);q=np.vstack([X3[:i+1],X3[min(i,len(X3)-1)]*(1-(u-i))+X3[min(i+1,len(X3)-1)]*(u-i)]);a=proj(p,q);x,y,d=a.T;ok=np.isfinite(x)&(x>-400)&(x<W+400)&(y>-400)&(y<H+400);v=np.zeros(len(a))
   for j in np.nonzero(ok)[0]:

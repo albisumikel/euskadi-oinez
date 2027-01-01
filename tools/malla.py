@@ -58,3 +58,9 @@ def paint(p,far=14000,Q=7):
     for xyz,nr,uv,ix,t in ex.map(piece,L):
       R.raster(C.byref(p),len(xyz),vp(xyz),vp(nr),vp(uv),len(ix),vp(ix),t.shape[1],t.shape[0],vp(t));tri+=len(ix)
   return len(L),tri,float((T>0).mean())
+def roca(im,T):
+  """gives the bare limestone nearby its texture back; woods, far hills and sky stay as they are"""
+  im=im.astype(np.float32);L=im@np.array([.3,.59,.11],np.float32);mx=im.max(2);mn=im.min(2);sat=(mx-mn)/np.maximum(mx,1);B=cv2.GaussianBlur
+  b=B(L,(0,0),10);s=B(L,(0,0),2.2);D=T[::2,::2];near=np.where(D>0,np.clip((9000-D)/5000,0,1),0).astype(np.float32)
+  m=np.clip((b-120)/50,0,1)*np.clip((.42-B(sat,(0,0),4))/.16,0,1)*(im[...,0]>=im[...,2]-4)*near;m=B(m.astype(np.float32),(0,0),6)*.8
+  d=(L-b)+(L-s)*.6-12;g=np.clip((L+d*m)/np.maximum(L,1),.35,1.5);o=im*g[...,None];l=L*g;k=(m*.38)[...,None];return o*(1-k)+l[...,None]*np.array([1.02,1.,.965],np.float32)*k
