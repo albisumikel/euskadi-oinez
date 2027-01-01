@@ -1,5 +1,5 @@
 import ctypes as C,numpy as np,cv2,json,math,os
-D=os.path.dirname(os.path.abspath(__file__));R=C.CDLL(D+'/r.so');M=55.94797422992093
+D=os.path.dirname(os.path.abspath(__file__));R=C.CDLL(D+'/'+os.environ.get('RSO','r.so'));M=55.94797422992093
 ROOT=os.environ.get('EO_ROOT','/home/claude/eo');HD=os.environ.get('EO_HD','/home/claude/site/hd').rstrip('/')+'/';IX=json.load(open(HD+'index.json'));META=json.load(open(ROOT+'/web/meta.json'))
 class P(C.Structure):_fields_=[(n,C.c_double) for n in 'cx cy cz yaw pitch fov sunaz sunalt mistz misth mist hazed shift'.split()]+[(n,C.c_int) for n in ('W','Hh','spp')]+[('snow',C.c_double),('maxd',C.c_double)]
 R.hh.restype=C.c_float;R.hh.argtypes=[C.c_double]*2
@@ -21,6 +21,7 @@ def XY(lon,lat):
   x,y=merc(lon,lat);return (x-META['x0']*256-cx)*M,(y-META['y0']*256-cy)*M
 def load(pk):
   """near heights (8 m, smooth) and photo textures around a route"""
+  if pk not in IX['pack']:pk=json.load(open(os.environ.get('RUTAS','/home/claude/eo/data/rutas')+f'/{pk}.json'))['of']
   L=IX['pack'][pk];hf=L['hf']
   if hf not in _hc:_hc.clear();_hc[hf]=rd(cv2.imread(HD+hf+'.png'))-1000
   Hs=_hc[hf];J=cv2.imread(HD+f'p_{pk}.jpg')[...,::-1];lay=[]

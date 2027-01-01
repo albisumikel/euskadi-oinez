@@ -1,1 +1,0 @@
-if [ PARTE -lt 6 ]; then FMT=h python pinta.py anboto PARTE 6 $GITHUB_WORKSPACE/salida; else FMT=v python pinta.py anboto $((PARTE-6)) 6 $GITHUB_WORKSPACE/salida; fi

@@ -1,33 +1,40 @@
-# Pinta el vuelo de una ruta con la malla 3D pública de geoEuskadi (CC BY 4.0) y lo deja en la rama "vuelo-salida".
+# Pinta los vuelos con la malla 3D pública de geoEuskadi (CC BY 4.0): un trabajo por ruta de tools/lista.txt; el resultado queda en la versión "vuelos".
 name: Vuelo
 on:
   push:
     branches: [vuelo]
 permissions:
   contents: write
+concurrency: vuelo
 jobs:
-  pintar:
+  lista:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      max-parallel: 12
-      fail-fast: false
-      matrix:
-        parte: [0,1,2,3,4,5,6,7,8,9,10,11]
+    outputs: {rutas: "${{ steps.l.outputs.rutas }}"}
     steps:
       - uses: actions/checkout@v4
+      - id: l
+        run: echo "rutas=$(grep -v '^#' tools/lista.txt | jq -Rnc '[inputs|select(length>0)]')" >> $GITHUB_OUTPUT
       - run: |
+          gh release view vuelos >/dev/null 2>&1 || gh release create vuelos --latest=false --target vuelo -t "Vuelos" -n "Vídeos de los vuelos. Malla 3D y ortofoto © geoEuskadi, Gobierno Vasco (CC BY 4.0)."
+          gh release view vuelos-prueba >/dev/null 2>&1 || gh release create vuelos-prueba --latest=false --target vuelo -t "Pruebas de vuelos" -n "Fotogramas sueltos de prueba. © geoEuskadi, Gobierno Vasco (CC BY 4.0)."
+        env: {GH_TOKEN: "${{ github.token }}"}
+  pintar:
+    needs: lista
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      max-parallel: 8
+      fail-fast: false
+      matrix:
+        ruta: ${{ fromJSON(needs.lista.outputs.rutas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
           git clone --quiet --depth=1 --branch assets --single-branch "https://github.com/${{ github.repository }}" assets
-          pip install --quiet numpy opencv-python-headless requests DracoPy==1.5.0
-          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install --quiet numpy opencv-python-headless requests pillow DracoPy==1.5.0
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libsvtav1 || echo "::warning::sin libsvtav1"
           cd tools && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC r.c -o r.so -lm
           export EO_ROOT=$GITHUB_WORKSPACE EO_HD=$GITHUB_WORKSPACE/assets/hd RUTAS=$GITHUB_WORKSPACE/rutas
-          eval "$(sed "s/PARTE/${{ matrix.parte }}/g" orden.txt)"
-      - name: Guardar
-        run: |
-          git config --global user.name "github-actions[bot]"; git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
-          for n in 1 2 3 4 5 6 7 8 9 10; do
-            rm -rf s; if git ls-remote --exit-code --heads "$URL" vuelo-salida >/dev/null; then git clone --quiet --depth=1 --branch vuelo-salida "$URL" s; else git init -q s; git -C s checkout -q --orphan vuelo-salida; git -C s remote add origin "$URL"; fi
-            cp salida/* s/; cd s; git add -A; git commit -qm "Vuelo ${{ matrix.parte }}" || true; git push -q origin HEAD:vuelo-salida && exit 0; cd ..; sleep $((RANDOM % 12 + 3))
-          done; exit 1
+          source opciones.sh; nproc; free -g | sed -n 2p; bash trabajo.sh ${{ matrix.ruta }}; free -g | sed -n 2p
