@@ -1,0 +1,37 @@
+# Copia los vuelos de la versión "vuelos" al almacén R2 de Cloudflare. Necesita los secretos R2_ACCOUNT_ID, R2_ACCESS_KEY_ID y R2_SECRET_ACCESS_KEY y la variable o secreto R2_BUCKET.
+name: Subir vuelos
+on:
+  push:
+    branches: [subir-vuelos]
+permissions:
+  contents: read
+concurrency: subir-vuelos
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          CUENTA: ${{ secrets.R2_ACCOUNT_ID }}
+          CUBO: ${{ secrets.R2_BUCKET || vars.R2_BUCKET || 'vuelos' }}
+        run: |
+          for v in CUENTA AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do [ -n "${!v}" ] || { echo "::error::falta el secreto $v"; exit 1; }; done
+          E="https://$CUENTA.r2.cloudflarestorage.com"
+          mkdir f; gh release download vuelos -D f
+          git clone -q --depth=1 --branch assets --single-branch "https://github.com/$GH_REPO" a; cp a/vuelo/anboto-*.mp4 f/
+          git clone -q --depth=1 --branch main --single-branch "https://github.com/$GH_REPO" m; cp m/web/vuelo/anboto-*.jpg f/
+          # en R2 solo entran rutas completas
+          for r in $(ls f | sed -E 's/-[hv]0?\..*$//' | sort -u); do [ "$(ls f | grep -cE "^$r-[hv]0?\.")" = 8 ] || { echo "incompleta: $r"; ls f | grep -E "^$r-[hv]0?\." | sed 's#^#f/#' | xargs rm; }; done
+          du -sh f
+          [ "$(du -sm f | cut -f1)" -lt 9700 ] || { echo "::error::pasa de los 10 GB gratuitos"; exit 1; }
+          C="--endpoint-url $E --only-show-errors --cache-control public,max-age=31536000,immutable"
+          aws s3 sync f "s3://$CUBO" --size-only --exclude '*' --include '*.mp4' --content-type video/mp4 $C
+          aws s3 sync f "s3://$CUBO" --size-only --exclude '*' --include '*.jpg' --content-type image/jpeg $C
+          aws s3 ls "s3://$CUBO" --endpoint-url $E --summarize | tail -2
