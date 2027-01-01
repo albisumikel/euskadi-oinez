@@ -1,0 +1,116 @@
+{
+ "id": "olarizu",
+ "r": "vitoria",
+ "name": "Olarizu",
+ "ic": "forest",
+ "tags": ["family"],
+ "type": "oab",
+ "top": "707 m",
+ "ll": [42.81696,-2.66258],
+ "start": "Mendiola",
+ "gq": "Mendiola Vitoria",
+ "months": [1,1,2,2,2,2,2,2,2,2,2,1],
+ "lead": {
+  "es": "Paseo corto desde Mendiola a la cruz de Olarizu, con Vitoria a los pies.",
+  "eu": "Ibilaldi laburra Mendiolatik Olarizuko gurutzera, Gasteiz oinetan duela.",
+  "en": "A short walk from Mendiola to the cross on Olarizu, with Vitoria below."
+ },
+ "refs": ["GR 25","PR-A 20"],
+ "src": [["OpenStreetMap","https://www.openstreetmap.org/#map=15/42.8170/-2.6626"]],
+ "km": 2,
+ "gain": 150,
+ "time": "≈ 1 h",
+ "diff": 1,
+ "drv": [55,80,10],
+ "status": {"level": "calculada", "share": 0.46},
+ "photos": [
+  {
+   "f": "olarizu_0.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cruz_de_Ol%C3%A1rizu_01.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Olarizu · Cruz de Olárizu 01"
+  },
+  {
+   "f": "olarizu_1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vitoria_-_Panor%C3%A1mica_03.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Olarizu · Vitoria - Panorámica 03"
+  },
+  {
+   "f": "olarizu_2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Ol%C3%A1rizu_-_Llanada_Alavesa_-BT-_01.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Olarizu · Olárizu - Llanada Alavesa -BT- 01"
+  },
+  {
+   "f": "olarizu_3.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vitoria_-_Olarizu_-_GR25_01.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Olarizu · Vitoria - Olarizu - GR25 01"
+  },
+  {
+   "f": "olarizu_4.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vitoria_-_Olarizu_-_Cruz_01.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Olarizu · Vitoria - Olarizu - Cruz 01"
+  }
+ ],
+ "wikiloc": [
+  {
+   "u": "/rutas-senderismo/kutzemendi-709-olarizu-desde-mendiola-alava-256162480",
+   "n": "Kutzemendi 709 “Olarizu” desde Mendiola (Alava)",
+   "km": 6.8,
+   "up": 194,
+   "r": 5,
+   "nr": 7,
+   "tr": 87,
+   "fit": 2.415,
+   "m": true
+  },
+  {
+   "u": "/rutas-senderismo/arkatxa-644-jaundonemikela-688-la-bandera-712-ostarana-634-urdibarro-682-olarizu-709-desde-mendiola-65701005",
+   "n": "Arkatxa 644 Jaundonemikela 688 La Bandera 712 Ostarana 634 Urdibarro 682 Olarizu 709 desde Mendiola(Alava)",
+   "km": 12.6,
+   "up": 471,
+   "r": 5,
+   "nr": 1,
+   "tr": 75,
+   "fit": 5.295,
+   "m": true
+  }
+ ],
+ "track": [
+  [-2.65155,42.81627,564],
+  [-2.65178,42.81636,564],
+  [-2.65202,42.81659,562],
+  [-2.65243,42.81731,561],
+  [-2.65268,42.81734,561],
+  [-2.65362,42.8178,565],
+  [-2.65755,42.81728,598],
+  [-2.66009,42.81704,647],
+  [-2.66094,42.8169,670],
+  [-2.66141,42.81676,688],
+  [-2.66188,42.81686,699],
+  [-2.66204,42.81684,700],
+  [-2.66236,42.81698,704],
+  [-2.6628,42.81692,707],
+  [-2.66236,42.81698,704],
+  [-2.66204,42.81684,700],
+  [-2.66188,42.81686,699],
+  [-2.66141,42.81676,688],
+  [-2.66094,42.8169,670],
+  [-2.66009,42.81704,647],
+  [-2.65755,42.81728,598],
+  [-2.65362,42.8178,565],
+  [-2.65268,42.81734,561],
+  [-2.65243,42.81731,561],
+  [-2.65202,42.81659,562],
+  [-2.65178,42.81636,564],
+  [-2.65155,42.81627,564]
+ ]
+}

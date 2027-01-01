@@ -1,0 +1,65 @@
+"""python3 pinta.py ruta parte partes salida [fotogramas sueltos…]: paints a part of a flight with geoEuskadi's mesh"""
+import sys;from malla import *;from malla import _S,_C;from ruta import *
+import subprocess,gc
+rid,part,parts,O=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4];solo=[int(x) for x in sys.argv[5:]]
+W,H,SPP=1920,1080,4;Q=float(os.environ.get('Q','6'));FAR=13000;os.makedirs(O,exist_ok=True)
+t0=time.time();load(rid);e,t,pr,K,r=vuelo(rid);N=len(e);CAM=lambda k:cam(e[k],t[k],W,H,SPP)
+n=N*part//parts;m=N*(part+1)//parts;fr=solo or list(range(n,m))
+def geo(p):
+  f=np.array([math.sin(p.yaw)*math.cos(p.pitch),-math.cos(p.yaw)*math.cos(p.pitch),math.sin(p.pitch)]);return np.array([p.cx,p.cy,p.cz]),f
+ALL=[geo(CAM(k)) for k in range(0,N,10)]+[geo(CAM(N-1))];E_=np.array([a for a,_ in ALL]);F_=np.array([b for _,b in ALL]);hv=H/math.tan(math.radians(20));hf=math.atan(math.tan(math.radians(20))*math.hypot(W/H,1))+.03
+def area(c,r,E=E_,F=F_):
+  d=c-E;L=np.linalg.norm(d,axis=1);near=L-r<FAR;a=np.arccos(np.clip((d*F).sum(1)/np.maximum(L,1e-6),-1,1));s=(L<r)|((a<hf+np.arcsin(np.minimum(1,r/np.maximum(L,1e-6))))&near)
+  if not s.any():return 0
+  return float(np.max(np.where(L[s]<r,1e18,math.pi*(r/np.maximum(L[s],1e-6)*hv/2)**2)))
+sl=[geo(CAM(k)) for k in fr[::5]+[fr[-1]]];Es=np.array([a for a,_ in sl]);Fs=np.array([b for _,b in sl]);out=[]
+def rec(s,i):
+  q=s.node(i);b=q['obb'];c=np.array([mx(b['center'][0]),my(b['center'][1]),b['center'][2]]);rr=math.sqrt(sum(v*v for v in b['halfSize']))*max(S,.8)
+  if not area(c,rr*1.05,Es,Fs):return
+  A=area(c,rr);k=q.get('children') or []
+  if k and (A>q.get('lodThreshold',0)*Q or 'mesh' not in q or rr>1900):
+    for j in k:rec(s,j)
+    return
+  if 'mesh' in q and rr<=1900:out.append((s,q))
+for i,b in SHEETS.items():
+  x0,x1,y0,y1=mx(b[0]),mx(b[2]),my(b[3]),my(b[1]);X=np.clip(E_[:,0],x0,x1);Y=np.clip(E_[:,1],y0,y1)
+  if np.hypot(X-E_[:,0],Y-E_[:,1]).min()<FAR:rec(_S.setdefault(i,Sheet(i)),0)
+print('piezas',len(out),round(time.time()-t0),'s',flush=True);
+def one(a):
+  x=piece(a)
+  for u in [u for u in _C if '/nodes/' in u and f"/{a[1]['mesh']['geometry']['resource']}/" in u]:_C.pop(u,None)
+  return x
+tri=0
+with ThreadPoolExecutor(6) as ex:
+  for i in range(0,len(out),48):
+    for xyz,nr,uv,ix,tx in ex.map(one,out[i:i+48]):R.add_piece(len(xyz),vp(xyz),vp(nr),vp(uv),len(ix),vp(ix),tx.shape[1],tx.shape[0],vp(tx));tri+=len(ix)
+print('malla',tri,f'{BY[0]/1e6:.0f} MB',round(time.time()-t0),'s',flush=True)
+T=np.zeros((H*2,W*2),np.float32);Cc=np.zeros((H*2,W*2,3),np.uint8);Nn=np.zeros((H*2,W*2,3),np.int8);R.gbuf(W*2,H*2,vp(T),vp(Cc),vp(Nn))
+p0=CAM(fr[0]);Z=KEEP['N'];sh=np.zeros_like(Z);ng=IX['pack'][rid]
+R.shade_near.argtypes=[C.c_double,C.c_double,C.c_void_p,C.c_float];R.shade_near(p0.sunaz,p0.sunalt,vp(sh),40.);print('sombras',round(time.time()-t0),'s',flush=True)
+# the line goes on the ground the mesh shows, a little above
+Zt=np.array([R.hh(x,y) for x,y in K]);X3=np.column_stack([K,Zt+4])
+def linea(im,p,u):
+  i=int(u);q=np.vstack([X3[:i+1],X3[min(i,len(X3)-1)]*(1-(u-i))+X3[min(i+1,len(X3)-1)]*(u-i)]);a=proj(p,q);x,y,d=a.T;ok=np.isfinite(x)&(x>-400)&(x<W+400)&(y>-400)&(y<H+400);v=np.zeros(len(a))
+  for j in np.nonzero(ok)[0]:
+    X_=int(np.clip(x[j]*2,0,W*2-1));Y_=int(np.clip(y[j]*2,0,H*2-1));w=T[max(0,Y_-6):Y_+7,max(0,X_-6):X_+7];w=np.where(w>0,w,1e9);v[j]=np.clip((w+18+.012*d[j]>d[j]).mean()*1.6-.2,0,1)
+  v=np.convolve(np.pad(v,3,mode='edge'),np.ones(7)/7,'valid')
+  big=np.zeros((H,W),np.float32);brd=big.copy()
+  for lay,wd in ((brd,11),(big,6)):
+    for j in range(len(a)-1):
+      if ok[j] and ok[j+1]:
+        al=.38+.62*min(v[j],v[j+1]);seg=(int(x[j]*16),int(y[j]*16)),(int(x[j+1]*16),int(y[j+1]*16));x0=max(0,min(seg[0][0],seg[1][0])//16-10);x1=min(W,max(seg[0][0],seg[1][0])//16+11);y0=max(0,min(seg[0][1],seg[1][1])//16-10);y1=min(H,max(seg[0][1],seg[1][1])//16+11)
+        if x1<=x0 or y1<=y0:continue
+        m=np.zeros((y1-y0,x1-x0),np.uint8);cv2.line(m,(seg[0][0]-x0*16,seg[0][1]-y0*16),(seg[1][0]-x0*16,seg[1][1]-y0*16),255,wd,cv2.LINE_AA,4);lay[y0:y1,x0:x1]=np.maximum(lay[y0:y1,x0:x1],m/255.*al)
+  im=im*(1-brd[...,None]*.55)+np.array([12,32,40.])*brd[...,None]*.55;im=im*(1-big[...,None])+np.array([255,206,0.])*big[...,None]
+  if np.isfinite(x[-1]) and u<len(X3)-2:
+    for rad,cl in ((15,(12,32,40)),(13,(255,255,255)),(9,(255,206,0))):
+      m=np.zeros((H,W),np.uint8);cv2.circle(m,(int(x[-1]*16),int(y[-1]*16)),rad*16,255,-1,cv2.LINE_AA,4);im=im*(1-m[...,None]/255.)+np.array(cl,float)*(m[...,None]/255.)
+  return im
+ff=None if solo else subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','medium','-crf','13','-pix_fmt','yuv420p',f'{O}/{rid}_{part:02d}.mp4'],stdin=subprocess.PIPE)
+for k in fr:
+  a=time.time();p=CAM(k);nd=R.raster_all(C.byref(p));b=time.time();o=tone(render(p),.52);al=o[...,3:]/255.;im=o[...,:3]*al+sky(p)*(1-al);c=time.time();im=np.clip(linea(im,p,pr[k])+.5,0,255).astype(np.uint8)
+  if ff:ff.stdin.write(im.tobytes())
+  else:cv2.imwrite(f'{O}/{rid}_{k:04d}.jpg',im[...,::-1],[1,93])
+  if solo or k%10==0:print(k,nd,f'{b-a:.1f} {c-b:.1f} {time.time()-c:.1f}',round(float((T>0).mean()),2),flush=True)
+if ff:ff.stdin.close();ff.wait()
