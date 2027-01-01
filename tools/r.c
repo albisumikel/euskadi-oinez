@@ -96,7 +96,7 @@ void render(const P*p,float*out){initL();V f,r,u;basis(p,&f,&r,&u);double k=tan(
       float e=fmaxf(2.2f,fp),o1[3],o2[3];texs(x+e,y,fp,o1);texs(x,y+e,fp,o2);float g=1.1f/(lum+.05f)*.30f*(1-ss(6,12,fp));float gx=(o1[1]-o[1])*g*2,gy=(o2[1]-o[1])*g*2;gx=gx> .4f?.4f:gx<-.4f?-.4f:gx;gy=gy>.4f?.4f:gy<-.4f?-.4f:gy;n.x-=gx;n.y-=gy;float m=sqrtf(n.x*n.x+n.y*n.y+n.z*n.z);n.x/=m;n.y/=m;n.z/=m;}
     float nd=n.x*s.x+n.y*s.y+n.z*s.z,ng=nb.x*s.x+nb.y*s.y+nb.z*s.z;nd=nd<0?0:nd;nd*=ms?ss(-.25f,.05f,ng):ss(-.05f,.12f,ng);float zs=H(x,y)+4;if(z+3>zs)zs=z+3;float sh=nd>0?(SHG.d&&in(&SHG,x,y)?gs(&SHG,x,y):shadow(x,y,zs,s,ms?55:9)):0;float ao=in(&A,x,y)?gs(&A,x,y):.85f;ao=powf(ao,1.5f);
     // grade: calmer greens, warmer rock
-    float gr=ss(.0f,.10f,o[1]-(o[0]+o[2])*.5f+.03f);float c0=lum+(o[0]-lum)*1.15f,c1=lum+(o[1]-lum)*1.0f,c2=lum+(o[2]-lum)*1.1f;{float g=ms?1.20f/(1+lum*3.4f):1.12f/(1+lum*1.1f);c0*=1.12f*g;c1*=1.02f*g;c2*=.92f*g;}(void)gr;
+    float gr=ss(.0f,.10f,o[1]-(o[0]+o[2])*.5f+.03f);float c0=lum+(o[0]-lum)*1.15f,c1=lum+(o[1]-lum)*1.0f,c2=lum+(o[2]-lum)*1.1f;{float g=ms?1.16f/(1+lum*2.1f):1.12f/(1+lum*1.1f);c0*=1.12f*g;c1*=1.02f*g;c2*=.92f*g;}(void)gr;
     if(sea){c0=.012f;c1=.05f;c2=.075f;}
     float sl=1-n.z;if(p->snow>0){float sn=ss(p->snow-60,p->snow+140,z+90*(vn(x*.004f,y*.004f)-.5f)-sl*160);c0+=(.8f-c0)*sn;c1+=(.84f-c1)*sn;c2+=(.92f-c2)*sn;}
     float S0=5.0f,S1=3.35f,S2=1.85f,K0=.50f,K1=.74f,K2=1.14f;if(ms){float g=1.45f;K0*=g;K1*=g;K2*=g;ao=.35f+.65f*ao;}float bo=(1-n.z)*.25f*fmaxf(0,.6f+.4f*(-n.x*s.x-n.y*s.y));

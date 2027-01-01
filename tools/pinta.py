@@ -40,6 +40,12 @@ p0=CAM(fr[0]);Z=KEEP['N'];sh=np.zeros_like(Z);ng=IX['pack'][rid]
 R.shade_near.argtypes=[C.c_double,C.c_double,C.c_void_p,C.c_float];R.shade_near(p0.sunaz,p0.sunalt,vp(sh),40.);print('sombras',round(time.time()-t0),'s',flush=True)
 # the line goes on the ground the mesh shows, a little above
 Zt=np.array([R.hh(x,y) for x,y in K]);X3=np.column_stack([K,Zt+4])
+def roca(im):
+  """gives the bare limestone nearby its texture back; woods, far hills and sky stay as they are"""
+  im=im.astype(np.float32);L=im@np.array([.3,.59,.11],np.float32);mx=im.max(2);mn=im.min(2);sat=(mx-mn)/np.maximum(mx,1);B=cv2.GaussianBlur
+  b=B(L,(0,0),10);s=B(L,(0,0),2.2);D=T[::2,::2];near=np.where(D>0,np.clip((9000-D)/5000,0,1),0).astype(np.float32)
+  m=np.clip((b-120)/50,0,1)*np.clip((.42-B(sat,(0,0),4))/.16,0,1)*(im[...,0]>=im[...,2]-4)*near;m=B(m.astype(np.float32),(0,0),6)*.8
+  d=(L-b)+(L-s)*.6-12;g=np.clip((L+d*m)/np.maximum(L,1),.35,1.5);o=im*g[...,None];l=L*g;k=(m*.38)[...,None];return o*(1-k)+l[...,None]*np.array([1.02,1.,.965],np.float32)*k
 def linea(im,p,u):
   i=int(u);q=np.vstack([X3[:i+1],X3[min(i,len(X3)-1)]*(1-(u-i))+X3[min(i+1,len(X3)-1)]*(u-i)]);a=proj(p,q);x,y,d=a.T;ok=np.isfinite(x)&(x>-400)&(x<W+400)&(y>-400)&(y<H+400);v=np.zeros(len(a))
   for j in np.nonzero(ok)[0]:
@@ -59,7 +65,7 @@ def linea(im,p,u):
   return im
 ff=None if solo else subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','medium','-crf','13','-pix_fmt','yuv420p',f'{O}/{rid}-{FMT}_{part:02d}.mp4'],stdin=subprocess.PIPE)
 for k in fr:
-  a=time.time();p=CAM(k);nd=R.raster_all(C.byref(p));b=time.time();o=tone(render(p),.50);al=o[...,3:]/255.;im=o[...,:3]*al+sky(p)*(1-al);c=time.time();im=np.clip(linea(im,p,pr[k])+.5,0,255).astype(np.uint8)
+  a=time.time();p=CAM(k);nd=R.raster_all(C.byref(p));b=time.time();o=tone(render(p),.50);al=o[...,3:]/255.;im=o[...,:3]*al+sky(p)*(1-al);c=time.time();im=np.clip(linea(roca(im),p,pr[k])+.5,0,255).astype(np.uint8)
   if ff:ff.stdin.write(im.tobytes())
   else:cv2.imwrite(f'{O}/{rid}-{FMT}_{k:04d}.jpg',im[...,::-1],[1,93])
   if solo or k%10==0:print(k,nd,f'{b-a:.1f} {c-b:.1f} {time.time()-c:.1f}',round(float((T>0).mean()),2),flush=True)
