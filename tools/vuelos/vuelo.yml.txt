@@ -1,0 +1,40 @@
+# Pinta los vuelos con la malla 3D pública de geoEuskadi (CC BY 4.0): un trabajo por ruta de tools/lista.txt; el resultado queda en la versión "vuelos".
+name: Vuelo
+on:
+  push:
+    branches: [vuelo]
+permissions:
+  contents: write
+concurrency: {group: vuelo, cancel-in-progress: true}
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    outputs: {rutas: "${{ steps.l.outputs.rutas }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "rutas=$(grep -v '^#' tools/lista.txt | jq -Rnc '[inputs|select(length>0)]')" >> $GITHUB_OUTPUT
+      - run: |
+          gh release view vuelos >/dev/null 2>&1 || gh release create vuelos --latest=false --target vuelo -t "Vuelos" -n "Vídeos de los vuelos. Malla 3D y ortofoto © geoEuskadi, Gobierno Vasco (CC BY 4.0)."
+          gh release view vuelos-prueba >/dev/null 2>&1 || gh release create vuelos-prueba --latest=false --target vuelo -t "Pruebas de vuelos" -n "Fotogramas sueltos de prueba. © geoEuskadi, Gobierno Vasco (CC BY 4.0)."
+        env: {GH_TOKEN: "${{ github.token }}"}
+  pintar:
+    needs: lista
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      max-parallel: 8
+      fail-fast: false
+      matrix:
+        ruta: ${{ fromJSON(needs.lista.outputs.rutas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          git clone --quiet --depth=1 --branch assets --single-branch "https://github.com/${{ github.repository }}" assets
+          pip install --quiet numpy opencv-python-headless requests pillow DracoPy==1.5.0
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libsvtav1 || echo "::warning::sin libsvtav1"
+          cd tools && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC r.c -o r.so -lm
+          export EO_ROOT=$GITHUB_WORKSPACE EO_HD=$GITHUB_WORKSPACE/assets/hd RUTAS=$GITHUB_WORKSPACE/rutas
+          source opciones.sh; nproc; free -g | sed -n 2p; bash trabajo.sh ${{ matrix.ruta }}; free -g | sed -n 2p

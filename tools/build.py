@@ -38,6 +38,35 @@ def load():
     return com, mapa, routes
 
 
+def flights(out, hd):
+    """Routes with a flight: web/vuelo/<id>.json says where the names go; the films live next to the aerial photos (assets/vuelo)."""
+    reg, base = json.load(open(f'{ROOT}/data/vuelos.json', encoding='utf-8')) if os.path.exists(f'{ROOT}/data/vuelos.json') else {}, (SITE or {}).get('vuelos')
+    wait, res, src = [], {}, os.path.join(os.path.dirname(os.path.abspath(hd)), 'vuelo') if hd else ''
+    for f in sorted(glob.glob(f'{out}/vuelo/*.json')):
+        i = os.path.basename(f)[:-5]
+        j = json.load(open(f, encoding='utf-8'))
+        e = {'t': round(j['n'] / j['fps']), 'd': j.get('date', '2027-01-01')}
+        if base and i in reg:
+            # the film is in its own house (data/sitio.json, "vuelos"); data/vuelos.json keeps its weight and version
+            res[i] = {**e, **reg[i], 'r': 1}
+            continue
+        for side in 'hv':
+            e[side] = {}
+            for x in ('av1', 'h264'):
+                p = f'{src}/{i}-{side}.{x}.mp4'
+                if os.path.exists(p):
+                    shutil.copy(p, f'{out}/vuelo/')
+                    e[side][x] = os.path.getsize(p)
+        if all(e[s].get('h264') and os.path.exists(f'{out}/vuelo/{i}-{s}.jpg') and os.path.exists(f'{out}/vuelo/{i}-{s}0.jpg') for s in 'hv'):
+            res[i] = e
+        else:
+            # names without a film yet: they wait in web/vuelo and do not travel
+            os.remove(f); wait.append(i)
+    if wait:
+        print(f'vuelos sin vídeo todavía: {len(wait)}')
+    return res
+
+
 def validate(com, routes, hd=None):
     errs, warns = [], []
     ck = {c['k'] for c in com}
@@ -139,7 +168,10 @@ def site_config():
     tok = (cfg.get('cloudflare_analytics') or '').strip()
     if tok and not re.fullmatch(r'[0-9a-f]{32}', tok):
         sys.exit('data/sitio.json: cloudflare_analytics debe ser un token de 32 caracteres hexadecimales')
-    return {'cloudflare_analytics': tok}
+    vu = (cfg.get('vuelos') or '').strip()
+    if vu and not re.fullmatch(r'https://[\w.-]+/([\w-]+/)*', vu):
+        sys.exit('data/sitio.json: vuelos debe ser una dirección https que acabe en /')
+    return {'cloudflare_analytics': tok, 'vuelos': vu}
 
 
 SITE = None
@@ -154,10 +186,10 @@ def stats_tag():
 def stamp(out, preview):
     """Every text file carries the build's fingerprint (__V__), so a visitor never mixes two versions of the site."""
     h = hashlib.sha1()
-    for f in ['app.js', 'content.js', 'map.js', 'xp.js', 'malla.js', 'stage.js', 'mt.json', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
+    for f in ['app.js', 'content.js', 'map.js', 'xp.js', 'malla.js', 'vuelo.js', 'stage.js', 'mt.json', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
         h.update(open(f'{out}/{f}', 'rb').read())
     v = h.hexdigest()[:10]
-    for f in ['app.js', 'map.js', 'stage.js', 'sw.js']:
+    for f in ['app.js', 'map.js', 'vuelo.js', 'stage.js', 'sw.js']:
         t = open(f'{out}/{f}', encoding='utf-8').read()
         write(f'{out}/{f}', t.replace('?v=__V__', '') if preview else t.replace('__V__', v))
     return v
@@ -244,7 +276,8 @@ def main():
     main_routes = [r for r in routes if not r.get('of')]
     order = {c['k']: i for i, c in enumerate(com)}
     routes.sort(key=lambda r: (order[r['r']], r.get('of') or '', r['id']))
-    data = dict(COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
+    fly = flights(out, a.hd)
+    data = dict(FLY=fly, FLYB='vuelo/', FLYR=SITE['vuelos'], COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
                 WAY={r['id']: r['way'] for r in routes if r.get('way')}, MAP=mapa, BUILT=date.today().isoformat(), STATS=bool(SITE['cloudflare_analytics']))
     write(f'{out}/data.js', 'window.EO=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     write(f'{out}/routes.json', json.dumps({r['id']: r['track'] for r in routes}, separators=(',', ':')))
@@ -310,6 +343,11 @@ def main():
               'isAccessibleForFree': True, 'touristType': 'Senderismo'}
         img = photo_url(r)
         if img: ld['image'] = img
+        if r['id'] in fly:
+            f = fly[r['id']]
+            vb = SITE['vuelos'] if f.get('r') else f'{SITE_URL}/vuelo/'
+            ld['subjectOf'] = {'@type': 'VideoObject', 'name': f'Vuelo por la ruta de {full}', 'description': f'La ruta de {full} vista desde el aire, sobre la malla 3D de geoEuskadi.',
+                               'thumbnailUrl': f'{vb}{r["id"]}-h.jpg', 'contentUrl': f'{vb}{r["id"]}-h.h264.mp4', 'uploadDate': f['d'], 'duration': f'PT{f["t"]}S'}
         extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
         body = (f'<article class="intro"><p class="kick">{link("comarcas/" + c["k"] + "/", c["n"]["es"])} · {PROV[c["p"]]}</p><h1>{esc(full)}</h1>'
                 f'<p class="lead">{esc(r["lead"]["es"])}</p><ul class="seo"><li>Distancia: {r["km"]} km</li><li>Desnivel: +{r["gain"]} m</li><li>Tiempo: {esc(r["time"])}</li>'

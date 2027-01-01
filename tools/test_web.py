@@ -8,7 +8,7 @@ bad = []
 def need(cond, msg):
     if not cond: bad.append(msg)
 
-for f in ['index.html', '404.html', 'app.js', 'content.js', 'map.js', 'xp.js', 'malla.js', 'stage.js', 'mt.json', 'rutas/index.html', 'mapa/index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'fonts/archivo.woff2', 'guardadas/index.html', 'comarcas/index.html', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'hd/index.json',
+for f in ['index.html', '404.html', 'app.js', 'content.js', 'map.js', 'xp.js', 'malla.js', 'vuelo.js', 'stage.js', 'mt.json', 'rutas/index.html', 'mapa/index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'fonts/archivo.woff2', 'guardadas/index.html', 'comarcas/index.html', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'hd/index.json',
           'meta.json', 'relief.jpg', 'height.png', 'real.png', 'prov.png', 'com.png', 'vendor/three.module.min.js', 'vendor/OrbitControls.js', 'vendor/lines/LineSegments2.js', 'vendor/lines/LineSegmentsGeometry.js', 'vendor/lines/LineMaterial.js', 'vendor/DRACOLoader.js', 'vendor/draco/draco_decoder.wasm', 'vendor/draco/draco_wasm_wrapper.js',
           'sitemap.xml', 'robots.txt']:
     need(os.path.exists(f'{D}/{f}'), f'falta {f}')
@@ -22,6 +22,16 @@ PH = json.load(open(f'{D}/ph/index.json'))
 MT = json.load(open(f'{D}/mt.json'))
 HD = json.load(open(f'{D}/hd/index.json'))
 need(set(R) == set(ids), f'routes.json y data.js no tienen las mismas rutas: {sorted(set(R) ^ set(ids))[:5]}')
+for i, f in EO.get('FLY', {}).items():
+    need(i in ids, f'vuelo de una ruta que no existe: {i}')
+    need(os.path.exists(f'{D}/vuelo/{i}.json'), f'falta vuelo/{i}.json')
+    need(all(f[s_].get('h264') for s_ in 'hv'), f'{i}: vuelo sin h264')
+    if f.get('r'):
+        need(EO.get('FLYR', '').startswith('https://') and f.get('k'), f'{i}: vuelo remoto sin dirección o versión')
+        continue
+    for s_ in 'hv':
+        for p in [f'{i}-{s_}.jpg', f'{i}-{s_}0.jpg'] + [f'{i}-{s_}.{x}.mp4' for x in f[s_]]:
+            need(os.path.exists(f'{D}/vuelo/{p}'), f'falta vuelo/{p}')
 for h in H:
     need(os.path.exists(f'{D}/rutas/{h["id"]}/index.html'), f'falta la página de {h["id"]}')
     for p in PH.get(h['id'], []):
@@ -48,13 +58,13 @@ for page in ['index.html', f'rutas/{ids[0]}/index.html']:
     need('<!--' not in t.split('<body>')[0].replace('<!--HEAD', '') or True, '')
     need(not re.search(r'<!--(HEAD|LIST|HTMLATTR)-->', t), f'{page}: quedan marcadores sin rellenar')
 need('fonts.googleapis' not in open(f'{D}/index.html').read(), 'la web carga fuentes de Google')
-for f in ['app.js', 'map.js', 'xp.js', 'malla.js', 'stage.js', 'content.js', 'sw.js', 'index.html']:
+for f in ['app.js', 'map.js', 'xp.js', 'malla.js', 'vuelo.js', 'stage.js', 'content.js', 'sw.js', 'index.html']:
     need('__V__' not in open(f'{D}/{f}', encoding='utf-8').read(), f'{f}: queda la marca de versión sin rellenar')
 sw = open(f'{D}/sw.js', encoding='utf-8').read()
 for f in re.findall(r"'([\w./-]+)(?:\?v=)?'", sw.split('const FILES=')[1].split('];')[0]):
     if f != './': need(os.path.exists(f'{D}/{f}'), f'sw.js guarda un archivo que no existe: {f}')
 if shutil.which('node'):
-    for f in ['app.js', 'map.js', 'xp.js', 'malla.js', 'stage.js', 'content.js', 'sw.js']:
+    for f in ['app.js', 'map.js', 'xp.js', 'malla.js', 'vuelo.js', 'stage.js', 'content.js', 'sw.js']:
         r = subprocess.run(['node', '--input-type=module', '--check'], input=open(f'{D}/{f}').read(), capture_output=True, text=True)
         need(r.returncode == 0, f'{f} tiene un error de sintaxis: ' + r.stderr[:300])
 for b in bad: print('FALLO', b)

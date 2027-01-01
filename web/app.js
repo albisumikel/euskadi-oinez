@@ -268,10 +268,13 @@ function renderRoute(h){const v=$('view'),c=comOf(h),g=grp(h),pid=h.of||h.id,ph=
  if(lv&&st&&t)wireWalk(h,st,t);routeWx(h);nearby(h)}
 
 // ---------- the flight: a film of the route worked out beforehand, for those that have one ----------
-const flyOf=h=>EO.FLY?.[h.id]||null,FLYT=()=>L('Volar la ruta','Hegan egin ibilbidean','Fly the route');
-const flyPoster=(h,f)=>{const b=EO.FLYB,mb=x=>Math.round((f[x].av1||f[x].h264)/1e6);return `<button class="fy fyp"><picture><source media="(orientation:portrait)" srcset="${b}${h.id}-v.jpg"><img src="${b}${h.id}-h.jpg" alt="" loading="lazy"></picture><span class="fyb">${ic('play',34)}</span><span class="fyt"><b>${FLYT()}</b><span>${L(`${f.t} segundos, unos ${mb(mob()?'v':'h')} MB`,`${f.t} segundo, ${mb(mob()?'v':'h')} MB inguru`,`${f.t} seconds, about ${mb(mob()?'v':'h')} MB`)}</span></span></button>`};
+// films may live in another house (EO.FLYR); the names over them always come with the site
+const flyOf=h=>EO.FLY?.[h.id]||null,flyB=f=>f.r?EO.FLYR:EO.FLYB,FLYT=()=>L('Volar la ruta','Hegan egin ibilbidean','Fly the route');
+const flyPoster=(h,f)=>{const b=flyB(f),q=f.r?'?v='+f.k:'',mb=x=>Math.round((f[x].av1||f[x].h264)/1e6);return `<button class="fy fyp"><picture><source media="(orientation:portrait)" srcset="${b}${h.id}-v.jpg${q}"><img src="${b}${h.id}-h.jpg${q}" alt="" loading="lazy"></picture><span class="fyb">${ic('play',34)}</span><span class="fyt"><b>${FLYT()}</b><span>${L(`${f.t} segundos, unos ${mb(mob()?'v':'h')} MB`,`${f.t} segundo, ${mb(mob()?'v':'h')} MB inguru`,`${f.t} seconds, about ${mb(mob()?'v':'h')} MB`)}</span></span></button>`};
+// what the walker reaches: the place itself, or the end of a walk that goes on elsewhere
+const flyEnd=(h,S)=>h.type==='oab'?S.top.n:(h.type==='line'&&h.name.match(/–([^–·]+)$/)?.[1].trim())||steps(h)?.o.at(-1).n||S.top.n;
 async function fly(h,b){if(fly.b)return;fly.b=1;b.classList.add('ld1');try{const S=scene3D(h);S.sm=h.tags.includes('summit')&&!!topM(h);const day0=zoned(S.day),pk=Object.fromEntries(MAIN.map(x=>[x.id,x]));
- await (await import('./vuelo.js?v=__V__')).open(h,flyOf(h),{L,ic,km,mt,num,esc,hhmm,base:EO.FLYB,scene:S,day0,way:WAY[h.id]||[],peak:id=>{const x=pk[id];return x?{n:x.name.split(' · ')[0],e:topM(x)}:null},dir:dirUrl(start(h),'driving'),sum:`${km(h.km)}, +${mt(h.gain)}, ${time(h)}`,hourly:()=>hourly(h),go:{map:openMap,free:()=>open3D(h)}})}
+ await (await import('./vuelo.js?v=__V__')).open(h,flyOf(h),{L,ic,km,mt,num,esc,hhmm,base:EO.FLYB,film:flyB(flyOf(h)),ver:flyOf(h).r?'?v='+flyOf(h).k:'',fin:flyEnd(h,S),scene:S,day0,way:WAY[h.id]||[],peak:id=>{const x=pk[id];return x?{n:x.name.split(' · ')[0],e:topM(x)}:null},dir:dirUrl(start(h),'driving'),sum:`${km(h.km)}, +${mt(h.gain)}, ${time(h)}`,hourly:()=>hourly(h),go:{map:openMap,free:()=>open3D(h)}})}
  catch(e){console.error('fly',e);toast(L('El vuelo necesita conexión. Prueba otra vez.','Hegaldiak konexioa behar du. Saiatu berriro.','The flight needs a connection. Try again.'))}finally{fly.b=0;b.classList.remove('ld1')}}
 // midnight in Euskadi of a given day, whatever the clock of the device says
 const zoned=d=>{const u=Date.parse(d+'T00:00Z'),p=hhmm(new Date(u));return u-((+p.slice(0,2))*60+ +p.slice(3))*6e4};

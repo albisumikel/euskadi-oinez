@@ -9,17 +9,17 @@ export async function open(h,F,A){
  <div class="fb"><p class="fk"><b></b><span></span></p><p class="fw"></p>
   <div class="fs"><button class="ib" data-a="p"></button><div class="fp"><svg preserveAspectRatio="none" viewBox="0 0 1000 100" aria-hidden="true"><path class="a"/><path class="d"/><path class="l"/></svg><i></i><input type="range" min="0" max="1000" value="0" step="1" aria-label="${L('Punto del recorrido','Ibilbideko puntua','Point on the route')}"></div></div>
   <p class="fc">${L('Día despejado. ','Egun oskarbia. ','Shown on a clear day. ')}© geoEuskadi, ${L('Gobierno Vasco','Eusko Jaurlaritza','Basque Government')} (CC BY 4.0)</p></div>
- <div class="fe" hidden><h2>${esc(S.top.n)}</h2><p>${A.sum}</p><div><a class="cta" href="${A.dir}" target="_blank" rel="noopener">${ic('nav')}${L('Cómo llegar','Nola iritsi','Directions')}</a><button class="gh" data-a="m">${ic('gps')}${L('Mapa y GPS','Mapa eta GPSa','Map and GPS')}</button><button class="gh" data-a="3">${ic('cube')}${L('Explorar en 3D','Arakatu 3Dn','Explore in 3D')}</button><button class="gh" data-a="r">${ic('play')}${L('Ver otra vez','Ikusi berriro','Watch again')}</button></div></div>`;
+ <div class="fe" hidden><h2>${esc(S.sm?S.top.n:h.name)}</h2><p>${A.sum}</p><div><a class="cta" href="${A.dir}" target="_blank" rel="noopener">${ic('nav')}${L('Cómo llegar','Nola iritsi','Directions')}</a><button class="gh" data-a="m">${ic('gps')}${L('Mapa y GPS','Mapa eta GPSa','Map and GPS')}</button><button class="gh" data-a="3">${ic('cube')}${L('Explorar en 3D','Arakatu 3Dn','Explore in 3D')}</button><button class="gh" data-a="r">${ic('play')}${L('Ver otra vez','Ikusi berriro','Watch again')}</button></div></div>`;
  const q=s=>el.querySelector(s),v=q('video'),box=q('.fl'),rg=q('input'),ck=q('.fk b'),cs=q('.fk span'),fw=q('.fw'),fe=q('.fe'),pb=q('[data-a=p]'),dn=q('.fp .d');
  // ---------- the film: upright on a phone held upright, wide elsewhere ----------
  let side='',shut=false,raf=0,wx=null,ended=false;
  const want=()=>innerHeight>innerWidth?'v':'h';
  async function source(){const s=want();if(s===side)return;side=s;const f=F[s],t=v.currentTime||0,was=v.paused&&t>0;let av=false;
   if(f.av1&&v.canPlayType('video/mp4; codecs="av01.0.08M.08"')){av=true;try{const i=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="av01.0.08M.08"',width:s==='h'?1920:1080,height:s==='h'?1080:1920,bitrate:4e6,framerate:30}});av=i.supported&&i.smooth&&(i.powerEfficient||!matchMedia('(pointer:coarse)').matches)}catch(e){}}
-  if(shut||side!==s)return;const use=x=>{v.poster=`${BASE}${h.id}-${s}0.jpg`;v.src=`${BASE}${h.id}-${s}.${x}.mp4`;if(t)v.currentTime=t;if(!was)v.play().catch(()=>paint())};v.onerror=()=>{if(av){av=false;use('h264')}else if(!shut)fail()};use(av?'av1':'h264');names()}
+  if(shut||side!==s)return;const use=x=>{v.poster=`${A.film}${h.id}-${s}0.jpg${A.ver}`;v.src=`${A.film}${h.id}-${s}.${x}.mp4${A.ver}`;if(t)v.currentTime=t;if(!was)v.play().catch(()=>paint())};v.onerror=()=>{if(av){av=false;use('h264')}else if(!shut)fail()};use(av?'av1':'h264');names()}
  const fail=()=>{fw.textContent=L('El vídeo no se ha podido cargar. Comprueba la conexión.','Ezin izan da bideoa kargatu. Egiaztatu konexioa.','The film could not be loaded. Check your connection.')};
  // ---------- names, pinned to the place they belong to ----------
- const way=A.way,nm=p=>p.k==='s'?{n:h.start.replace(/ \(.*/,''),c:'st'}:p.k[0]==='w'?{n:way[+p.k.slice(1)]?.[0],c:'st'}:p.k==='top'?{n:S.top.n,e:S.top.e,c:'st'}:(()=>{const o=A.peak(p.k.slice(2));return o?{...o,c:'pe'}:null})();
+ const way=A.way,nm=p=>p.k==='s'?{n:h.start.replace(/ \(.*/,''),c:'st'}:p.k[0]==='w'?{n:way[+p.k.slice(1)]?.[0],c:'st'}:p.k==='top'?(/–/.test(S.top.n)?null:{n:S.top.n,e:S.sm?S.top.e:0,c:'st'}):(()=>{const o=A.peak(p.k.slice(2));return o?{...o,c:'pe'}:null})();
  let P=[];
  function names(){box.innerHTML='';P=[];for(const p of D.pts){const o=nm(p);if(!o?.n||!p[side]?.length)continue;const e=document.createElement('div');e.className='pk '+o.c;e.innerHTML=`<b>${esc(o.n)}${o.e?`<span>${mt(o.e)}</span>`:''}</b><i></i>`;box.append(e);P.push({e,s:p[side],w:e.firstChild.offsetWidth+14,hh:e.firstChild.offsetHeight+6,on:false})}}
  function pins(f){const W=innerWidth,H=innerHeight,[vw,vh]=side==='v'?[1080,1920]:[1920,1080],z=Math.max(W/vw,H/vh),ox=(W-vw*z)/2,oy=(H-vh*z)/2,floor=q('.fb').offsetTop+20,use=[];
@@ -35,7 +35,7 @@ export async function open(h,F,A){
   fw.innerHTML=`${L('Previsto','Iragarpena','Forecast')}: <b>${sky}</b>, ${Math.round(w.tp)}°, ${L('rachas de','boladak','gusts of')} ${Math.round(w.g)} km/h`}
  let hold=false,lastK=-1;
  function paint(){const f=(v.currentTime||0)*fps,u=uAt(f),k=u*end,o=at(k),ms=day0+(S.st+o.t)*6e4,arr=u>.999;
-  if(Math.abs(k-lastK)>.004||arr!==paint.arr){lastK=k;paint.arr=arr;ck.textContent=hhmm(new Date(ms));cs.textContent=arr?`${S.top.n}, ${mt(S.sm?S.top.e:o.e)}`:`${km(k)}, ${mt(o.e)}`;const x=u*1000;if(!hold)rg.value=x;rg.setAttribute('aria-valuetext',`${km(k)}, ${mt(o.e)}`);dn.style.clipPath=`inset(0 ${(100-x/10).toFixed(2)}% 0 0)`;q('.fp i').style.left=x/10+'%';weather(ms)}
+  if(Math.abs(k-lastK)>.004||arr!==paint.arr){lastK=k;paint.arr=arr;ck.textContent=hhmm(new Date(ms));cs.textContent=arr?`${A.fin}, ${mt(S.sm&&h.type==="oab"?S.top.e:o.e).replace(" ","\u00a0")}`:`${km(k)}, ${mt(o.e)}`;const x=u*1000;if(!hold)rg.value=x;rg.setAttribute('aria-valuetext',`${km(k)}, ${mt(o.e)}`);dn.style.clipPath=`inset(0 ${(100-x/10).toFixed(2)}% 0 0)`;q('.fp i').style.left=x/10+'%';weather(ms)}
   pins(f)}
  const loop=()=>{if(shut)return;paint();if(!v.paused)raf=requestAnimationFrame(loop)};
  const btn=()=>{pb.innerHTML=ic(v.paused?'play':'pause',26);pb.setAttribute('aria-label',v.paused?L('Seguir','Jarraitu','Play'):L('Parar','Gelditu','Pause'))};
