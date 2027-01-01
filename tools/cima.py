@@ -52,6 +52,8 @@ def pano(e):
     for a in range(n):
       yaw=a*360/n;p=cam(e,e+[math.sin(math.radians(yaw)),-math.cos(math.radians(yaw)),math.tan(math.radians(pit))],W,H,4,fov=FV,**KW)
       R.raster_all(C.byref(p));o=tone(render(p),.50);al=o[...,3:]/255.;f=roca(o[...,:3]*al+sky(p)*(1-al),T)
+      # dry grass under a high sun comes out too orange
+      l=(f@np.array([.3,.59,.11],np.float32))[...,None];sa=(f.max(2)-f.min(2))/np.maximum(f.max(2),1);f=l+(f-l)*(1-.38*np.clip((sa-.3)/.3,0,1)*(f[...,0]>f[...,1])*(l[...,0]>95))[...,None]
       half=33 if pit==0 else 62;x0=int((yaw-half)*PPD);x1=int((yaw+half)*PPD);az=np.radians((np.arange(x0,x1)+.5)/PPD-yaw);r0,r1=(0,int((TOP+26)*PPD)) if pit==0 else (int((TOP+17)*PPD),PH)
       E_=np.radians(el[r0:r1])[:,None];ca=np.cos(E_)*np.cos(az)[None];b=np.cos(E_)*np.sin(az)[None];c=np.sin(E_)*np.ones_like(az)[None];pr=math.radians(pit);d=ca*math.cos(pr)+c*math.sin(pr);u=-ca*math.sin(pr)+c*math.cos(pr)
       k=H/2/math.tan(math.radians(FV/2));d=np.maximum(d,1e-3);mxx=(W/2+b/d*k).astype(np.float32);myy=(H/2-u/d*k).astype(np.float32)
@@ -94,7 +96,7 @@ for a in ALT:
   e=np.array([X0,Y0,z0+a if len(ALT)>1 else max(z0+a,min(alto+15,z0+110))]);im,dp=pano(e);v=vistas(e,dp);sv=lambda n,i,q:cv2.imwrite(f'{O}/{n}.webp',i[...,::-1],[cv2.IMWRITE_WEBP_QUALITY,q])
   if MED:cv2.imwrite(f'{O}/{rid}-c{a:.0f}.jpg',im[...,::-1],[1,88]);continue
   # where to look first: the most outstanding neighbour
-  P=[x for x in v if isinstance(x[0],str)];L=max(P,key=lambda x:x[3]+6/math.sqrt(x[1]/4))[2] if P else 180.
+  P=[x for x in v if isinstance(x[0],str)];L=max(P,key=lambda x:max(x[3],-3)+14/math.sqrt(max(x[1],1.5)))[2] if P else 180.
   T4=PW//4
   for t in range(4):
     c=im[:,t*T4:(t+1)*T4];sv(f'{rid}-{t}',c,int(os.environ.get('Q1','74')));sv(f'{rid}-{t}m',cv2.resize(c,(2048,2048),interpolation=cv2.INTER_AREA),int(os.environ.get('Q2','74')))
