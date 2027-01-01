@@ -13,7 +13,7 @@ jobs:
       max-parallel: 6
       fail-fast: false
       matrix:
-        parte: [0]
+        parte: [0,1,2,3,4,5]
     steps:
       - uses: actions/checkout@v4
       - run: |
