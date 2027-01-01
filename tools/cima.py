@@ -82,6 +82,9 @@ def vistas(e,dp):
     for s in np.linspace(.01,.985,n):
       t=s*D
       if R.hh(e[0]+dx*s,e[1]+dy*s)-t*t/(2*6371000*1.15)>e[2]+dz*s+(8 if t<D*.9 else 16):ok=False;break
+    # and nothing of the mesh (trees, sharper ridges) in front of the top: just over it there has to be sky or something as far
+    if ok:
+      q=PPD/4;iy=np.arange(int((TOP-el-.30)*q),int((TOP-el-.06)*q)+1).clip(0,dp.shape[0]-1);jx=np.arange(int((az-.25)*q),int((az+.25)*q)+1)%dp.shape[1];w=dp[np.ix_(iy,jx)];ok=bool(((w<=0)|(w>D*.9)).mean()>.3)
     if ok:o.append([k,round(D/1000,1),round(az,2),round(el,2)])
   return o
 def encuadre(im,az,w,h,fov,pit):
