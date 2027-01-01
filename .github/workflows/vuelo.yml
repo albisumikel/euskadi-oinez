@@ -1,11 +1,11 @@
 # Pinta los vuelos con la malla 3D pública de geoEuskadi (CC BY 4.0): un trabajo por ruta de tools/lista.txt; el resultado queda en la versión "vuelos".
-name: Vuelo
+name: Vuelo 2
 on:
   push:
-    branches: [vuelo]
+    branches: [vuelo2]
 permissions:
   contents: write
-concurrency: {group: vuelo, cancel-in-progress: true}
+concurrency: {group: vuelo2, cancel-in-progress: true}
 jobs:
   lista:
     runs-on: ubuntu-latest
