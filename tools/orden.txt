@@ -1,1 +1,1 @@
-python pinta.py anboto 0 1 $GITHUB_WORKSPACE/salida 0 200 420 560 680 900
+python pinta.py anboto 0 1 $GITHUB_WORKSPACE/salida 0 420 560 900

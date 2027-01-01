@@ -32,7 +32,7 @@ def vuelo(rid,T1=3.5,T2=19.,T3=8.5,back=900.,up=330.,orb=1150.,oup=230.):
   if lift.max()>0:lift=np.array([lift[max(0,i-20):i+21].max() for i in range(N)]);eye[:,2]+=gs1(lift[:,None],12)[:,0]
   return eye,tar,pr,C,r
 def cam(e,t,W,Hh,spp,fov=40,**k):
-  d=t-e;h=math.hypot(d[0],d[1]);q=dict(cx=e[0],cy=e[1],cz=e[2],yaw=math.atan2(d[0],-d[1]),pitch=math.atan2(d[2],h),fov=math.radians(fov),sunaz=math.radians(205),sunalt=math.radians(25),mistz=520,misth=90,mist=.0007,hazed=36000,shift=0,W=W,Hh=Hh,spp=spp,snow=0,maxd=90000);q.update(k);return P(**q)
+  d=t-e;h=math.hypot(d[0],d[1]);q=dict(cx=e[0],cy=e[1],cz=e[2],yaw=math.atan2(d[0],-d[1]),pitch=math.atan2(d[2],h),fov=math.radians(fov),sunaz=math.radians(205),sunalt=math.radians(25),mistz=330,misth=80,mist=.0005,hazed=33000,shift=0,W=W,Hh=Hh,spp=spp,snow=0,maxd=90000);q.update(k);return P(**q)
 def proj(p,X):
   """pixels and distance"""
   sy,cy_,sp,cp=math.sin(p.yaw),math.cos(p.yaw),math.sin(p.pitch),math.cos(p.pitch);x,y,z=(X-[p.cx,p.cy,p.cz]).T;z=z-(x*x+y*y)/(2*6371000*1.15);a=x*sy*cp-y*cy_*cp+z*sp;b=x*cy_+y*sy;c=-x*sy*sp+y*cy_*sp+z*cp;k=p.Hh/2/math.tan(p.fov/2);a=np.where(a>1,a,np.nan);return np.stack([p.W/2+b/a*k,p.Hh/2-c/a*k+p.shift*p.Hh,np.sqrt(x*x+y*y+z*z)],1)

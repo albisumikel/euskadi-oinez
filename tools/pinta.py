@@ -2,7 +2,7 @@
 import sys;from malla import *;from malla import _S,_C;from ruta import *
 import subprocess,gc
 rid,part,parts,O=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4];solo=[int(x) for x in sys.argv[5:]]
-W,H,SPP=1920,1080,4;Q=float(os.environ.get('Q','6'));FAR=13000;os.makedirs(O,exist_ok=True)
+W,H,SPP=1920,1080,4;Q=float(os.environ.get('Q','6'));FAR=48000;BIG=4200;os.makedirs(O,exist_ok=True)
 t0=time.time();load(rid);e,t,pr,K,r=vuelo(rid);N=len(e);CAM=lambda k:cam(e[k],t[k],W,H,SPP)
 n=N*part//parts;m=N*(part+1)//parts;fr=solo or list(range(n,m))
 def geo(p):
@@ -17,10 +17,10 @@ def rec(s,i):
   q=s.node(i);b=q['obb'];c=np.array([mx(b['center'][0]),my(b['center'][1]),b['center'][2]]);rr=math.sqrt(sum(v*v for v in b['halfSize']))*max(S,.8)
   if not area(c,rr*1.05,Es,Fs):return
   A=area(c,rr);k=q.get('children') or []
-  if k and (A>q.get('lodThreshold',0)*Q or 'mesh' not in q or rr>1900):
+  if k and (A>q.get('lodThreshold',0)*Q or 'mesh' not in q or rr>BIG):
     for j in k:rec(s,j)
     return
-  if 'mesh' in q and rr<=1900:out.append((s,q))
+  if 'mesh' in q and rr<=BIG:out.append((s,q))
 for i,b in SHEETS.items():
   x0,x1,y0,y1=mx(b[0]),mx(b[2]),my(b[3]),my(b[1]);X=np.clip(E_[:,0],x0,x1);Y=np.clip(E_[:,1],y0,y1)
   if np.hypot(X-E_[:,0],Y-E_[:,1]).min()<FAR:rec(_S.setdefault(i,Sheet(i)),0)
@@ -58,7 +58,7 @@ def linea(im,p,u):
   return im
 ff=None if solo else subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','medium','-crf','13','-pix_fmt','yuv420p',f'{O}/{rid}_{part:02d}.mp4'],stdin=subprocess.PIPE)
 for k in fr:
-  a=time.time();p=CAM(k);nd=R.raster_all(C.byref(p));b=time.time();o=tone(render(p),.52);al=o[...,3:]/255.;im=o[...,:3]*al+sky(p)*(1-al);c=time.time();im=np.clip(linea(im,p,pr[k])+.5,0,255).astype(np.uint8)
+  a=time.time();p=CAM(k);nd=R.raster_all(C.byref(p));b=time.time();o=tone(render(p),.50);al=o[...,3:]/255.;im=o[...,:3]*al+sky(p)*(1-al);c=time.time();im=np.clip(linea(im,p,pr[k])+.5,0,255).astype(np.uint8)
   if ff:ff.stdin.write(im.tobytes())
   else:cv2.imwrite(f'{O}/{rid}_{k:04d}.jpg',im[...,::-1],[1,93])
   if solo or k%10==0:print(k,nd,f'{b-a:.1f} {c-b:.1f} {time.time()-c:.1f}',round(float((T>0).mean()),2),flush=True)
