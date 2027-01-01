@@ -34,5 +34,5 @@ jobs:
           cd tools && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC r.c -o r.so -lm
           export EO_ROOT=$GITHUB_WORKSPACE EO_HD=$GITHUB_WORKSPACE/assets/hd RUTAS=$GITHUB_WORKSPACE/rutas MAPA=$GITHUB_WORKSPACE/web/mapa.json
           source opciones.sh; python cima.py ${{ matrix.ruta }} $GITHUB_WORKSPACE/f $ALTURAS
-          cd $GITHUB_WORKSPACE/f; for f in *; do mv $f $PRE$f; done; ls -l
+          cd $GITHUB_WORKSPACE/f; ls -l
           for n in 1 2 3 4 5; do gh release upload cimas * --clobber && exit 0; sleep $((n*20)); done; exit 1

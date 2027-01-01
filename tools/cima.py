@@ -1,12 +1,15 @@
 """python3 cima.py ruta salida [altura…]: the whole view from a summit, all the way round, painted like the flights from geoEuskadi's mesh.
-Writes ruta-c.jpg (the lossless-enough original, equirectangular from +TOP to -BOT degrees, north at the left edge) and ruta-c.json (what can be seen and where).
+Equirectangular from +TOP to -BOT degrees, north at the left edge, cut in four: ruta-0…3.webp (3072 px), ruta-0…3m.webp (2048 px, phones),
+ruta-s.webp (the whole circle, tiny, shown at once), ruta-p.webp (the picture on the page) and ruta.json (what can be seen and where).
 With heights, or with MEDIA=1, it is only a trial."""
-import sys,glob;from malla import *;from malla import _S,_C;from ruta import *
-rid,O=sys.argv[1],sys.argv[2];ALT=[float(x) for x in sys.argv[3:]] or [float(os.environ.get('ALTO','30'))];MED=bool(os.environ.get('MEDIA'))
+import sys,glob,re;from malla import *;from malla import _S,_C;from ruta import *
+rid,O=sys.argv[1],sys.argv[2];ALT=[float(x) for x in sys.argv[3:]] or [float(os.environ.get('ALTO','70'))];MED=bool(os.environ.get('MEDIA'))
 TOP,BOT=22.,68.;PW=6144 if MED else 12288;PPD=PW/360;PH=int((TOP+BOT)*PPD);Q=float(os.environ.get('Q','6'));FAR=48000;BIG=4200;os.makedirs(O,exist_ok=True)
 t0=time.time();say=lambda *a:print(*a,round(time.time()-t0),'s',flush=True)
 load(rid);r=ruta(rid);ll=np.array(XY(r['ll'][1],r['ll'][0]))
 g=[(R.hh(ll[0]+a,ll[1]+b),ll[0]+a,ll[1]+b) for a in range(-60,61,10) for b in range(-60,61,10)];z0,X0,Y0=max(g)
+
+m=re.sub(r'[^0-9]','',str(r.get('top') or ''));z0=max(z0,min(float(m or 0),z0+60)) # the smoothed relief falls short on sharp tops
 eye=np.array([X0,Y0,z0+min(ALT)]);hv=2*PPD*180/math.pi
 def rec(s,i,out):
   q=s.node(i);b=q['obb'];c=np.array([mx(b['center'][0]),my(b['center'][1]),b['center'][2]]);rr=math.sqrt(sum(v*v for v in b['halfSize']))*max(S,.8);L=float(np.linalg.norm(c-eye))
@@ -36,11 +39,11 @@ with ThreadPoolExecutor(4) as ex:
       R.add_piece(len(xyz),vp(xyz),vp(nr),vp(uv),len(ix),vp(ix),tx.shape[1],tx.shape[0],vp(tx))
 say('malla',f'{BY[0]/1e6:.0f} MB','cima',round(z0),'lo mas alto cerca',round(alto))
 # high sun, from the south: the whole circle is seen, so nothing may stay in the dark
-AZ,EL=math.radians(float(os.environ.get('SOLAZ','200'))),math.radians(float(os.environ.get('SOL','40')))
+AZ,EL=math.radians(float(os.environ.get('SOLAZ','200'))),math.radians(float(os.environ.get('SOL','48')))
 rs=np.random.RandomState(3);x=rs.uniform(-9000,9000,(2,1500));z=HH(X0+x[0],Y0+x[1]);mz=float(np.percentile(z,16))+50;ok=float((z<2).mean())<.04 and z0-mz>250
 KW=dict(sunaz=AZ,sunalt=EL,mistz=mz if ok else -500.,misth=70,mist=.00028 if ok else 0.,hazed=42000)
 sh=np.zeros_like(KEEP['N']);R.shade_near.argtypes=[C.c_double,C.c_double,C.c_void_p,C.c_float];R.shade_near(AZ,EL,vp(sh),40.);say('sombras')
-W=H=int(2*math.tan(math.radians(25))*PPD*180/math.pi/2)*2;FV=50.
+W=H=int(2*math.tan(math.radians(27))*PPD*180/math.pi/2)*2;FV=54.
 T=np.zeros((H*2,W*2),np.float32);Cc=np.zeros((H*2,W*2,3),np.uint8);Nn=np.zeros((H*2,W*2,3),np.int8);R.gbuf(W*2,H*2,vp(T),vp(Cc),vp(Nn))
 def pano(e):
   im=np.zeros((PH,PW,3),np.float32);ws=np.zeros((PH,PW),np.float32);dp=np.zeros((PH//4,PW//4),np.float32)
@@ -79,7 +82,21 @@ def vistas(e,dp):
       if R.hh(e[0]+dx*s,e[1]+dy*s)-t*t/(2*6371000*1.15)>e[2]+dz*s+(8 if t<D*.9 else 16):ok=False;break
     if ok:o.append([k,round(D/1000,1),round(az,2),round(el,2)])
   return o
+def encuadre(im,az,w,h,fov,pit):
+  """an ordinary picture taken out of the circle"""
+  k=h/2/math.tan(math.radians(fov/2));j,i=np.mgrid[0:h,0:w].astype(np.float32);a=(i+.5-w/2)/k;b=-(j+.5-h/2)/k;p=math.radians(pit);f=math.cos(p)-b*math.sin(p);u=math.sin(p)+b*math.cos(p)
+  A=np.degrees(np.arctan2(a,f))+az;E=np.degrees(np.arctan2(u,np.hypot(a,f)));x=((A%360)*PPD-.5).astype(np.float32);y=((TOP-E)*PPD-.5).astype(np.float32)
+  big=np.hstack([im,im[:,:PW//8]]);s=max(1,PPD/(k*math.pi/180));big=cv2.GaussianBlur(big,(0,0),s*.4) if s>1.3 else big
+  # remap takes pictures up to 32767 wide
+  return cv2.remap(big,np.where(x<0,0,x),y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
 for a in ALT:
   # above whatever stands on the top, never below the height asked for
-  e=np.array([X0,Y0,z0+a if len(ALT)>1 else max(z0+a,min(alto+9,z0+75))]);im,dp=pano(e);n=f'{rid}-c'+(f'{a:.0f}' if len(ALT)>1 else '')
-  cv2.imwrite(f'{O}/{n}.jpg',im[...,::-1],[1,88 if MED else 95]);v=vistas(e,dp);json.dump(dict(top=TOP,bot=BOT,h=round(float(e[2]-z0)),v=v),open(f'{O}/{n}.json','w'),separators=(',',':'));say(n,im.shape,round(float(e[2]-z0)),'m;',len(v),'a la vista')
+  e=np.array([X0,Y0,z0+a if len(ALT)>1 else max(z0+a,min(alto+15,z0+110))]);im,dp=pano(e);v=vistas(e,dp);sv=lambda n,i,q:cv2.imwrite(f'{O}/{n}.webp',i[...,::-1],[cv2.IMWRITE_WEBP_QUALITY,q])
+  if MED:cv2.imwrite(f'{O}/{rid}-c{a:.0f}.jpg',im[...,::-1],[1,88]);continue
+  # where to look first: the most outstanding neighbour
+  P=[x for x in v if isinstance(x[0],str)];L=max(P,key=lambda x:x[3]+6/math.sqrt(x[1]/4))[2] if P else 180.
+  T4=PW//4
+  for t in range(4):
+    c=im[:,t*T4:(t+1)*T4];sv(f'{rid}-{t}',c,int(os.environ.get('Q1','74')));sv(f'{rid}-{t}m',cv2.resize(c,(2048,2048),interpolation=cv2.INTER_AREA),int(os.environ.get('Q2','74')))
+  sv(f'{rid}-s',cv2.resize(im,(1024,256),interpolation=cv2.INTER_AREA),60);sv(f'{rid}-p',encuadre(im,L,1920,1080,52,-7),80)
+  json.dump(dict(top=TOP,bot=BOT,h=round(float(e[2]-z0)),az=round(L),v=v),open(f'{O}/{rid}.json','w'),separators=(',',':'));say(rid,im.shape,round(float(e[2]-z0)),'m;',len(v),'a la vista')
