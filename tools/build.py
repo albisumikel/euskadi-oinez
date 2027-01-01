@@ -266,6 +266,7 @@ def main():
     shutil.copytree(f'{ROOT}/web', out, ignore=shutil.ignore_patterns('index.html', '.*'))
     shutil.copy(f'{ROOT}/data/cerca.json', f'{out}/cerca.json')
     if a.preview:
+        SITE['vuelos'] = ''   # films from outside do not load there
         shutil.rmtree(f'{out}/ph/t', ignore_errors=True)   # the preview has a file limit; cards fall back to the full photos
     if a.hd:
         shutil.copytree(a.hd, f'{out}/hd', ignore=shutil.ignore_patterns('src', '.*'))
