@@ -14,4 +14,8 @@ for a in A:
     if m[4]:d[m[2]][m[4]]=a['size']
 O={k:{'h':v['h'],'v':v['v'],'d':v['t'][:10],'k':re.sub(r'\D','',v['t'])[2:12]} for k,v in sorted(D.items()) if v['n']==8}
 print(len(O),'vuelos completos',sum(sum(v['h'].values())+sum(v['v'].values()) for v in O.values())//10**6,'MB')
+# the first film (Anboto) was made by hand: it is in R2 and in assets/vuelo, not in the release
+V=json.load(open(f'{ROOT}/data/vuelos.json')) if os.path.exists(f'{ROOT}/data/vuelos.json') else {}
+for k in ('anboto',):
+  if k not in O and k in V:O[k]=V[k]
 json.dump(O,open(f'{ROOT}/data/vuelos.json','w'),separators=(',',':'))

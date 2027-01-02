@@ -67,6 +67,26 @@ def flights(out, hd):
     return res
 
 
+def summits(out, hd, preview):
+    """Views from the tops (assets/cima, painted by tools/vuelos/cima.py): only the complete ones travel. In the preview, just one."""
+    src, res = os.path.join(os.path.dirname(os.path.abspath(hd)), 'cima') if hd else '', {}
+    for f in sorted(glob.glob(f'{src}/*.json')) if src else []:
+        i = os.path.basename(f)[:-5]
+        big, med, rest = [f'{i}-{t}.webp' for t in range(4)], [f'{i}-{t}m.webp' for t in range(4)], [f'{i}-s.webp', f'{i}-p.webp', f'{i}.json']
+        if not all(os.path.exists(f'{src}/{x}') for x in big + med + rest):
+            print('vista incompleta:', i); continue
+        if preview and i != 'pagasarri':
+            continue
+        os.makedirs(f'{out}/cima', exist_ok=True)
+        h, size = hashlib.sha1(), lambda l: sum(os.path.getsize(f'{src}/{x}') for x in l)
+        if preview:   # little room there: the light set for everyone
+            big = []
+        for x in big + med + rest:
+            shutil.copy(f'{src}/{x}', f'{out}/cima/'); h.update(open(f'{src}/{x}', 'rb').read())
+        res[i] = {'k': h.hexdigest()[:8], 'b': size(big or med), 'm': size(med), **({} if big else {'o': 1})}
+    return res
+
+
 def validate(com, routes, hd=None):
     errs, warns = [], []
     ck = {c['k'] for c in com}
@@ -186,7 +206,7 @@ def stats_tag():
 def stamp(out, preview):
     """Every text file carries the build's fingerprint (__V__), so a visitor never mixes two versions of the site."""
     h = hashlib.sha1()
-    for f in ['app.js', 'content.js', 'map.js', 'xp.js', 'malla.js', 'vuelo.js', 'stage.js', 'mt.json', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
+    for f in ['app.js', 'content.js', 'map.js', 'xp.js', 'malla.js', 'vuelo.js', 'cima.js', 'stage.js', 'mt.json', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
         h.update(open(f'{out}/{f}', 'rb').read())
     v = h.hexdigest()[:10]
     for f in ['app.js', 'map.js', 'vuelo.js', 'stage.js', 'sw.js']:
@@ -269,7 +289,7 @@ def main():
         SITE['vuelos'] = ''   # films from outside do not load there
         shutil.rmtree(f'{out}/ph/t', ignore_errors=True)   # the preview has a file limit; cards fall back to the full photos
     if a.hd:
-        shutil.copytree(a.hd, f'{out}/hd', ignore=shutil.ignore_patterns('src', '.*'))
+        shutil.copytree(a.hd, f'{out}/hd', ignore=shutil.ignore_patterns('src', '.*', 'g_?_?.jpg'))
     else:
         os.makedirs(f'{out}/hd', exist_ok=True)
         write(f'{out}/hd/index.json', '{}')
@@ -279,7 +299,7 @@ def main():
     order = {c['k']: i for i, c in enumerate(com)}
     routes.sort(key=lambda r: (order[r['r']], r.get('of') or '', r['id']))
     fly = flights(out, a.hd)
-    data = dict(FLY=fly, FLYB='vuelo/', FLYR=SITE['vuelos'], COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
+    data = dict(FLY=fly, CIMA=summits(out, a.hd, a.preview), FLYB='vuelo/', FLYR=SITE['vuelos'], COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
                 WAY={r['id']: r['way'] for r in routes if r.get('way')}, MAP=mapa, BUILT=date.today().isoformat(), STATS=bool(SITE['cloudflare_analytics']))
     write(f'{out}/data.js', 'window.EO=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     write(f'{out}/routes.json', json.dumps({r['id']: r['track'] for r in routes}, separators=(',', ':')))

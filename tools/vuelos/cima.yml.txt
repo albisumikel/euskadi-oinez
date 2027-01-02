@@ -1,0 +1,38 @@
+# Vista de 360° desde cada cima con la malla 3D pública de geoEuskadi (CC BY 4.0): un trabajo por línea de tools/lista.txt ("ruta" o "ruta altura altura…" para pruebas).
+name: Cima
+on:
+  push:
+    branches: [cima]
+permissions:
+  contents: write
+concurrency: {group: cima, cancel-in-progress: true}
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    outputs: {rutas: "${{ steps.l.outputs.rutas }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "rutas=$(grep -v '^#' tools/lista.txt | jq -Rnc '[inputs|select(length>0)]')" >> $GITHUB_OUTPUT
+      - run: gh release view cimas >/dev/null 2>&1 || gh release create cimas --latest=false --target cima -t "Cimas" -n "Vistas de 360° desde las cimas. Malla 3D y ortofoto © geoEuskadi, Gobierno Vasco (CC BY 4.0)."
+        env: {GH_TOKEN: "${{ github.token }}"}
+  pintar:
+    needs: lista
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        ruta: ${{ fromJSON(needs.lista.outputs.rutas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          git clone --quiet --depth=1 --branch assets --single-branch "https://github.com/${{ github.repository }}" assets
+          pip install --quiet numpy opencv-python-headless requests pillow DracoPy==1.5.0
+          cd tools && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC r.c -o r.so -lm
+          export EO_ROOT=$GITHUB_WORKSPACE EO_HD=$GITHUB_WORKSPACE/assets/hd RUTAS=$GITHUB_WORKSPACE/rutas MAPA=$GITHUB_WORKSPACE/web/mapa.json
+          source opciones.sh; python cima.py ${{ matrix.ruta }} $GITHUB_WORKSPACE/f $ALTURAS
+          cd $GITHUB_WORKSPACE/f; ls -l
+          for n in 1 2 3 4 5; do gh release upload cimas * --clobber && exit 0; sleep $((n*20)); done; exit 1

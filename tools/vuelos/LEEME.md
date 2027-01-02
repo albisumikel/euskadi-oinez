@@ -15,3 +15,12 @@ Vídeos de 20 a 40 segundos calculados de antemano con la malla 3D de geoEuskadi
 Una ruta sin vuelo sale con el paseo en 3D de siempre. Si cambia `ruta.py`, hay que repetir el vídeo y los rótulos de las rutas afectadas.
 
 El vuelo de Anboto se hizo con la primera versión de la cámara: no repitas solo sus rótulos.
+
+## La vista desde cada cima
+
+`cima.py` pinta la vuelta completa desde 70 metros por encima de la cima con la misma malla y la misma luz, y apunta qué montes se ven y dónde. `web/cima.js` la enseña.
+
+1. Apunta la cima en `tools/lista.txt` de la rama `cima` y súbela (`cima.yml.txt`, unos 10 minutos cada una). El resultado queda en la versión `cimas`.
+2. Copia los archivos a la carpeta `cima` de la rama `assets` (unos 7 MB por cima). `build.py` solo publica las que están completas.
+
+GitHub Pages admite 1 GB por web: con 61 cimas se ocupan unos 840 MB.
