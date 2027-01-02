@@ -1,0 +1,9 @@
+name: Comprobar
+on: {push: {branches: [datos]}}
+permissions: {contents: read}
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 c.py
