@@ -4,11 +4,11 @@ permissions: {contents: write}
 jobs:
   c:
     runs-on: ubuntu-latest
-    strategy: {fail-fast: false, matrix: {p: [0,1,2,3]}}
+    strategy: {fail-fast: false, matrix: {p: [0]}}
     steps:
       - uses: actions/checkout@v4
       - run: |
-          pip install -q pillow; python3 c.py ${{ matrix.p }} 4; cd out; tar cf ../fotos-${{ matrix.p }}.tar *; cd ..; ls -la *.tar
+          pip install -q pillow; python3 c.py ${{ matrix.p }} 1; cd out; tar cf ../nuevas-${{ matrix.p }}.tar *; cd ..; ls -la *.tar
           gh release view redes >/dev/null 2>&1 || gh release create redes --latest=false --target datos4 -t "Redes" -n "Material para los vídeos de redes sociales." || true
-          for n in 1 2 3 4; do gh release upload redes fotos-${{ matrix.p }}.tar --clobber && exit 0; sleep 15; done; exit 1
+          for n in 1 2 3 4; do gh release upload redes nuevas-${{ matrix.p }}.tar --clobber && exit 0; sleep 15; done; exit 1
         env: {GH_TOKEN: "${{ github.token }}"}
