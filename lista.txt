@@ -1,14 +1,3 @@
-adarra andasto erlaitz gorbeia-sarria kolitza olarizu sopela zarautz
-aiako andatza erlo gorliz kripan olazar tologorri zumaia
-aitzondo aratz ernio grazal laguardia oma tolono
-aitzorrotz arkamo eskutxi gujuli lekeitio opakua txarlazo
-aitzulo armanon flysch higer matxitxako pagasarri txindoki
-aizkorri armintza ganekogorta iturrieta mendizorrotz pagoeta udalatx
-aizkorri-otzaurte arno ganekogorta-zollo itxina moro palomares ulia
-akarregi artubi ganguren izki mugarra peregana urbia
-albina atxarre garaio jaizkibel mundaka salburua urko
-aldabide ausa gaztelugatxe kalamua murumendi sanadrian urregarai
-alluitz bizkargi getaria kamaraka nervion santirso usurbe
-anana burbona getxo kapildui ogono saturraran uzturre
-anboto elgea gorbeia karakate oiz serantes valderejo
-anboto-arrazola eretza gorbeia-etxaguen karria oketa sollube zaldiaran
+anboto elgea gorbeia
+karakate oiz serantes
+valderejo ogono

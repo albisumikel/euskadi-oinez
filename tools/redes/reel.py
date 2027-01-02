@@ -63,6 +63,7 @@ def hook(r):
     if r.get('of'): return 'Otra forma de subir a', n
     if r['id'] in ('gorbeia', 'oiz', 'sollube', 'ganekogorta', 'kolitza'): return 'Uno de los cinco bocineros:', n
     if r['diff'] == 3: return ('¿Te atreves con esta?', 'De las que cuestan y compensan:', 'Para ganarse la comida:')[h % 3], n
+    if r['id'] == 'ogono': return 'Monte y mar en la misma ruta:', n  # a cliff: not one to sell as a children's walk
     if fam and mins <= 150: return (f'Plan con niños, {t}:', f'Un paseo de {t}:', 'Para ir con toda la familia:')[h % 3], n
     if coast: return ('Monte y mar en la misma ruta:', 'Con el Cantábrico al lado:', 'Andando por la costa:')[h % 3], n
     if r['diff'] == 1: return (f'Fácil y en {t}:', 'Un plan sencillo para el finde:')[h % 2], n

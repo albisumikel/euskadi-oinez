@@ -23,6 +23,6 @@ jobs:
         run: |
           pip install --quiet numpy pillow scipy fonttools brotli; which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           mkdir -p f m v s; for p in fotos-0 fotos-1 fotos-2 fotos-3 nuevas-0; do gh release download redes -p $p.tar -O - | tar xf - -C f; done
-          for i in $T; do gh release download vuelos -p "$i-v.av1.mp4" -D v; done
+          for i in $T; do gh release download vuelos -p "$i-v.av1.mp4" -D v || curl -fsSL "https://video.euskadioinez.com/$i-v.av1.mp4" -o "v/$i-v.av1.mp4"; done
           python tools/redes/musica.py m; FOTOS=f MUSICA=m VUELOS=v python tools/redes/reel.py s $T; ls -l s
           for n in 1 2 3 4 5; do gh release upload reels s/*.mp4 --clobber && exit 0; sleep $((n*15)); done; exit 1
