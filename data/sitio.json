@@ -1,4 +1,8 @@
 {
  "cloudflare_analytics": "96e67ab2bedb4bbcabceae8c1705352e",
- "vuelos": "https://video.euskadioinez.com/"
+ "vuelos": "https://video.euskadioinez.com/",
+ "votos": {
+  "url": "https://votos.euskadioinez.com/",
+  "key": "0x4AAAAAAHODsAL7aY1FHlB-"
+ }
 }
