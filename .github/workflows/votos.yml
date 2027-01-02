@@ -1,0 +1,18 @@
+# Instala o actualiza el servicio de valoraciones en Cloudflare. Necesita el secreto CLOUDFLARE_API_TOKEN (votos/LEEME.md).
+name: Votos
+on: {push: {branches: [votos]}}
+permissions: {contents: write}
+jobs:
+  instalar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Falta el secreto CLOUDFLARE_API_TOKEN"; exit 1; }
+          python3 votos/instalar.py
+      - run: |
+          mkdir s; cp votos.json s/; cd s; git init -q; git config user.name b; git config user.email b@b; git add -A; git commit -qm votos
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/votos-salida

@@ -1,0 +1,375 @@
+{
+ "id": "saibi",
+ "r": "durangaldea",
+ "name": "Saibi",
+ "ic": "peak",
+ "tags": [
+  "summit",
+  "family"
+ ],
+ "type": "loop",
+ "start": "Toki Alai (Urkiola)",
+ "gq": "Toki Alai Urkiola",
+ "months": [
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Paseo por prados desde el puerto de Urkiola hasta la cruz del Saibi, el mejor balcón sobre Anboto, Mugarra y Untzillaitz.",
+  "eu": "Urkiolako mendatetik Saibiko gurutzeraino larreetan zehar, Anboto, Mugarra eta Untzillaitzen aurrez aurre.",
+  "en": "A grassy walk from the Urkiola pass to the cross on Saibi, with Anboto, Mugarra and Untzillaitz lined up in front."
+ },
+ "src": [
+  [
+   "Deia",
+   "https://www.deia.eus/rutas-y-naturaleza/2022/08/17/urkiola-caminos-olvidados-sendas-magicas-5920766.amp.html"
+  ],
+  [
+   "OpenStreetMap",
+   "https://www.openstreetmap.org/#map=15/43.0987/-2.6671"
+  ]
+ ],
+ "ll": [
+  43.09867,
+  -2.66712
+ ],
+ "km": 3.7,
+ "gain": 210,
+ "time": "≈ 1 h 15",
+ "diff": 1,
+ "top": "943 m",
+ "track": [
+  [
+   -2.65099,
+   43.10059,
+   756
+  ],
+  [
+   -2.65063,
+   43.10072,
+   752
+  ],
+  [
+   -2.6501,
+   43.10103,
+   745
+  ],
+  [
+   -2.64987,
+   43.10109,
+   742
+  ],
+  [
+   -2.64968,
+   43.10148,
+   745
+  ],
+  [
+   -2.6498,
+   43.10206,
+   748
+  ],
+  [
+   -2.64995,
+   43.10237,
+   746
+  ],
+  [
+   -2.65034,
+   43.10247,
+   752
+  ],
+  [
+   -2.65067,
+   43.10267,
+   759
+  ],
+  [
+   -2.65081,
+   43.10269,
+   760
+  ],
+  [
+   -2.65398,
+   43.10043,
+   808
+  ],
+  [
+   -2.6546,
+   43.10003,
+   816
+  ],
+  [
+   -2.65508,
+   43.09982,
+   820
+  ],
+  [
+   -2.65587,
+   43.09973,
+   829
+  ],
+  [
+   -2.65629,
+   43.09974,
+   831
+  ],
+  [
+   -2.65726,
+   43.09989,
+   839
+  ],
+  [
+   -2.65767,
+   43.09989,
+   839
+  ],
+  [
+   -2.65882,
+   43.0997,
+   836
+  ],
+  [
+   -2.65979,
+   43.0997,
+   837
+  ],
+  [
+   -2.66172,
+   43.09952,
+   853
+  ],
+  [
+   -2.66282,
+   43.09907,
+   860
+  ],
+  [
+   -2.6631,
+   43.09904,
+   866
+  ],
+  [
+   -2.66394,
+   43.09904,
+   882
+  ],
+  [
+   -2.66466,
+   43.09923,
+   903
+  ],
+  [
+   -2.66674,
+   43.09904,
+   936
+  ],
+  [
+   -2.66726,
+   43.09891,
+   939
+  ],
+  [
+   -2.66712,
+   43.09867,
+   943
+  ],
+  [
+   -2.66726,
+   43.09891,
+   939
+  ],
+  [
+   -2.66695,
+   43.099,
+   938
+  ],
+  [
+   -2.66504,
+   43.0992,
+   910
+  ],
+  [
+   -2.66466,
+   43.09923,
+   903
+  ],
+  [
+   -2.66394,
+   43.09904,
+   882
+  ],
+  [
+   -2.6631,
+   43.09904,
+   866
+  ],
+  [
+   -2.66282,
+   43.09907,
+   860
+  ],
+  [
+   -2.66172,
+   43.09952,
+   853
+  ],
+  [
+   -2.65979,
+   43.0997,
+   837
+  ],
+  [
+   -2.65882,
+   43.0997,
+   836
+  ],
+  [
+   -2.65767,
+   43.09989,
+   839
+  ],
+  [
+   -2.65726,
+   43.09989,
+   839
+  ],
+  [
+   -2.65629,
+   43.09974,
+   831
+  ],
+  [
+   -2.65587,
+   43.09973,
+   829
+  ],
+  [
+   -2.65508,
+   43.09982,
+   820
+  ],
+  [
+   -2.6546,
+   43.10003,
+   816
+  ],
+  [
+   -2.65398,
+   43.10043,
+   808
+  ],
+  [
+   -2.65081,
+   43.10269,
+   760
+  ],
+  [
+   -2.65067,
+   43.10267,
+   759
+  ],
+  [
+   -2.65034,
+   43.10247,
+   752
+  ],
+  [
+   -2.64995,
+   43.10237,
+   746
+  ],
+  [
+   -2.6498,
+   43.10206,
+   748
+  ],
+  [
+   -2.64968,
+   43.10148,
+   745
+  ],
+  [
+   -2.64987,
+   43.10109,
+   742
+  ],
+  [
+   -2.6501,
+   43.10103,
+   745
+  ],
+  [
+   -2.65063,
+   43.10072,
+   752
+  ],
+  [
+   -2.65099,
+   43.10059,
+   756
+  ]
+ ],
+ "status": {
+  "level": "oficial",
+  "share": 0.89
+ },
+ "refs": [
+  "PR-BI 83",
+  "PR-BI 80",
+  "GR 12",
+  "GR 282"
+ ],
+ "drv": [
+  40,
+  65,
+  35
+ ],
+ "photos": [
+  {
+   "f": "saibi.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Caballos_02.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Urkiola - Saibi - Caballos 02"
+  },
+  {
+   "f": "saibi_1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Vaca_01.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Urkiola - Saibi - Vaca 01"
+  },
+  {
+   "f": "saibi_2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cumbre_Saibigain_con_poste_indicador.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Cumbre Saibigain con poste indicador"
+  },
+  {
+   "f": "saibi_3.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Saibi_(cruz).jpg",
+   "art": "Lurdeswiki",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Saibi (cruz)"
+  },
+  {
+   "f": "saibi_4.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Paisaje_Saibigain.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Paisaje Saibigain"
+  }
+ ]
+}

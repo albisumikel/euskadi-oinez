@@ -1,0 +1,90 @@
+{
+ "id": "gujuli",
+ "r": "gorbeialdea",
+ "name": "Gujuli",
+ "ic": "falls",
+ "tags": ["family"],
+ "type": "oab",
+ "top": "≈ 620 m",
+ "ll": [42.97602,-2.91158],
+ "start": "Goiuri (Urkabustaiz)",
+ "gq": "Cascada de Gujuli",
+ "months": [2,2,2,2,2,1,1,1,1,1,2,2],
+ "lead": {
+  "es": "Paseo corto hasta el mirador de la cascada de Gujuli, que cae desde el borde de la meseta.",
+  "eu": "Ibilaldi laburra Gujuliko ur-jauziaren begiratokiraino, goi-ordokiaren ertzetik behera erortzen baita.",
+  "en": "A short walk to the viewpoint over the Gujuli waterfall, which drops from the edge of the plateau."
+ },
+ "note": {
+  "es": "Lleva más agua en invierno y primavera; en verano puede ir casi seca.",
+  "eu": "Neguan eta udaberrian ur gehiago dauka; udan ia lehor egon daiteke.",
+  "en": "It carries most water in winter and spring; in summer it can be almost dry."
+ },
+ "refs": ["GR 12"],
+ "src": [["OpenStreetMap","https://www.openstreetmap.org/#map=14/42.9760/-2.9116"]],
+ "km": 1.5,
+ "gain": 40,
+ "time": "≈ 30 min",
+ "diff": 1,
+ "drv": [35,85,30],
+ "status": {"level": "oficial", "share": 1.0},
+ "photos": [
+  {
+   "f": "gujuli.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mirador_de_la_cascada_de_Goiuri.jpg",
+   "art": "Julen Iturbe-Ormaetxe",
+   "lic": "CC BY-SA 2.0",
+   "alt": "Mirador de la cascada de Goiuri"
+  },
+  {
+   "f": "gujuli_1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Salto_Gujuli_o_Goiuri.jpg",
+   "art": "Gonzopowers",
+   "lic": "CC BY 2.0",
+   "alt": "Salto Gujuli o Goiuri"
+  },
+  {
+   "f": "gujuli_2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cascada_Gujuli_-_Flickr_-_teredura58.jpg",
+   "art": "Eduardo Martinez",
+   "lic": "CC BY 4.0",
+   "alt": "Cascada Gujuli - Flickr - teredura58"
+  }
+ ],
+ "wikiloc": [
+  {
+   "u": "/rutas-senderismo/molino-y-cascada-de-goiuri-o-gujuli-desde-la-iglesia-de-gujuli-ondona-91850553",
+   "n": "Molino y Cascada de Goiuri o Gujuli desde la Iglesia de Guju…",
+   "km": 0.7,
+   "up": 6,
+   "r": 4.3,
+   "nr": 1,
+   "tr": 44
+  }
+ ],
+ "track": [
+  [-2.91797,42.97661,630],
+  [-2.91813,42.97677,629],
+  [-2.91757,42.97674,625],
+  [-2.91622,42.97683,617],
+  [-2.91526,42.9767,618],
+  [-2.91452,42.97684,619],
+  [-2.91423,42.97684,619],
+  [-2.91415,42.97679,619],
+  [-2.91426,42.97649,617],
+  [-2.91422,42.97582,618],
+  [-2.91364,42.9751,621],
+  [-2.91158,42.97602,558],
+  [-2.91364,42.9751,621],
+  [-2.91422,42.97582,618],
+  [-2.91426,42.97649,617],
+  [-2.91415,42.97679,619],
+  [-2.91423,42.97684,619],
+  [-2.91452,42.97684,619],
+  [-2.91526,42.9767,618],
+  [-2.91622,42.97683,617],
+  [-2.91757,42.97674,625],
+  [-2.91813,42.97677,629],
+  [-2.91797,42.97661,630]
+ ]
+}
