@@ -4,7 +4,6 @@ jobs:
   c:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          for i in anboto txindoki jata saibi ungino izazpi argalario urdaburu; do for f in $i-h.jpg $i-h.av1.mp4 $i-v.av1.mp4 $i-h.h264.mp4 $i-v.h264.mp4; do echo "$f $(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}' -r 0-99 https://video.euskadioinez.com/$f)"; done; done
-          curl -si -H 'Origin: https://euskadioinez.com' https://votos.euskadioinez.com/v1
-          echo; curl -si -X OPTIONS -H 'Origin: https://euskadioinez.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' https://votos.euskadioinez.com/v1/jata
+          while read u; do curl -s -H 'Origin: https://euskadioinez.com' -o o.json -w 'TIEMPO %{http_code} %{size_download}\n' "$u"; head -c 160 o.json; echo; done < om.txt
