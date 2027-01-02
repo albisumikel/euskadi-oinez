@@ -191,10 +191,13 @@ def site_config():
     vu = (cfg.get('vuelos') or '').strip()
     if vu and not re.fullmatch(r'https://[\w.-]+/([\w-]+/)*', vu):
         sys.exit('data/sitio.json: vuelos debe ser una dirección https que acabe en /')
+    rs = (cfg.get('vuelos_reserva') or '').strip()   # the same films somewhere else, for when the first place does not answer
+    if rs and not re.fullmatch(r'https://[\w.-]+/([\w-]+/)*', rs):
+        sys.exit('data/sitio.json: vuelos_reserva debe ser una dirección https que acabe en /')
     vo = cfg.get('votos') or None   # {"url": "https://votos.euskadioinez.com/"}: without it nobody can vote
     if vo and not (re.fullmatch(r'https://[\w.-]+/', vo.get('url', ''))):
         sys.exit('data/sitio.json: votos necesita "url" (https, acabada en /)')
-    return {'cloudflare_analytics': tok, 'vuelos': vu, 'votos': vo}
+    return {'cloudflare_analytics': tok, 'vuelos': vu, 'reserva': rs, 'votos': vo}
 
 
 SITE = None
@@ -303,7 +306,7 @@ def main():
     order = {c['k']: i for i, c in enumerate(com)}
     routes.sort(key=lambda r: (order[r['r']], r.get('of') or '', r['id']))
     fly = flights(out, a.hd)
-    data = dict(FLY=fly, CIMA=summits(out, a.hd, a.preview), FLYB='vuelo/', FLYR=SITE['vuelos'], COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
+    data = dict(FLY=fly, CIMA=summits(out, a.hd, a.preview), FLYB='vuelo/', FLYR=SITE['vuelos'], **({'FLYS': SITE['reserva']} if SITE['vuelos'] and SITE['reserva'] else {}), COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
                 WAY={r['id']: r['way'] for r in routes if r.get('way')}, MAP=mapa, BUILT=date.today().isoformat(), STATS=bool(SITE['cloudflare_analytics']),
                 PARK={k: v for k, v in json.load(open(f'{ROOT}/data/aparca.json', encoding='utf-8')).items() if any(r['id'] == k for r in routes)},
                 PARKN=json.load(open(f'{ROOT}/data/aparca_notas.json', encoding='utf-8')), **({'VOTOS': SITE['votos']} if SITE['votos'] and not a.preview else {}))

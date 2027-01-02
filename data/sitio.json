@@ -3,5 +3,6 @@
  "vuelos": "https://video.euskadioinez.com/",
  "votos": {
   "url": "https://votos.euskadioinez.com/"
- }
+ },
+ "vuelos_reserva": "https://github.com/albisumikel/euskadi-oinez/releases/download/vuelos/"
 }

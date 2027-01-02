@@ -16,7 +16,13 @@ export async function open(h,F,A){
  const want=()=>innerHeight>innerWidth?'v':'h';
  async function source(){const s=want();if(s===side)return;side=s;const f=F[s],t=v.currentTime||0,was=v.paused&&t>0;let av=false;
   if(f.av1&&v.canPlayType('video/mp4; codecs="av01.0.08M.08"')){av=true;try{const i=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="av01.0.08M.08"',width:s==='h'?1920:1080,height:s==='h'?1080:1920,bitrate:4e6,framerate:30}});av=i.supported&&i.smooth&&(i.powerEfficient||!matchMedia('(pointer:coarse)').matches)}catch(e){}}
-  if(shut||side!==s)return;const use=x=>{v.poster=`${A.film}${h.id}-${s}0.jpg${A.ver}`;v.src=`${A.film}${h.id}-${s}.${x}.mp4${A.ver}`;if(t)v.currentTime=t;if(!was)v.play().catch(()=>paint())};v.onerror=()=>{if(av){av=false;use('h264')}else if(!shut)fail()};use(av?'av1':'h264');names()}
+  if(shut||side!==s)return;
+  // some networks in Spain cut off the films' server while there is football on: then the same film comes from the spare one
+  const hs=A.spare?(window.EO.FLYX?[A.spare,A.film]:[A.film,A.spare]):[A.film],Q=(av?['av1','h264']:['h264']).flatMap(x=>hs.map(b=>[b,x]));let tm=0;
+  const next=()=>{clearTimeout(tm);if(shut||side!==s)return;const c=Q.shift();if(!c)return fail();const [b,x]=c;v.poster=`${b}${h.id}-${s}0.jpg${A.ver}`;v.src=`${b}${h.id}-${s}.${x}.mp4${A.ver}`;if(t)v.currentTime=t;if(!was)v.play().catch(()=>paint());
+   if(Q.length)tm=setTimeout(()=>{if(v.readyState<1)bad(b)},7000)};
+  const bad=b=>{if(b===A.film&&A.spare)window.EO.FLYX=1;next()};
+  v.onloadedmetadata=()=>clearTimeout(tm);v.onerror=()=>bad(v.src.startsWith(A.film)?A.film:A.spare);next();names()}
  const fail=()=>{fw.textContent=L('El vídeo no se ha podido cargar. Comprueba la conexión.','Ezin izan da bideoa kargatu. Egiaztatu konexioa.','The film could not be loaded. Check your connection.')};
  // ---------- names, pinned to the place they belong to ----------
  const way=A.way,nm=p=>p.k==='s'?{n:h.start.replace(/ \(.*/,''),c:'st'}:p.k[0]==='w'?{n:way[+p.k.slice(1)]?.[0],c:'st'}:p.k==='top'?(/–/.test(S.top.n)?null:{n:S.top.n,e:S.sm?S.top.e:0,c:'st'}):(()=>{const o=A.peak(p.k.slice(2));return o?{...o,c:'pe'}:null})();
