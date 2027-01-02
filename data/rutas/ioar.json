@@ -1,0 +1,43 @@
+{
+ "id": "ioar",
+ "r": "montana",
+ "name": "Ioar · Codés",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "loop",
+ "start": "Santa Cruz de Campezo",
+ "gq": "Santa Cruz de Campezo",
+ "months": [
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Circular desde Santa Cruz de Campezo por el cordal de la sierra de Codés, en la muga con Navarra; buena para ver rapaces.",
+  "eu": "Santikurutze Kanpezutik Kodes mendilerroko gailurrerian barrena, Nafarroako mugan; harrapariak ikusteko leku ona.",
+  "en": "A loop from Santa Cruz de Campezo along the Codés ridge, on the border with Navarre; a good place to see birds of prey."
+ },
+ "src": [],
+ "od": {
+  "t": "Itinerarios ornitológicos",
+  "u": "https://www.euskadi.eus/itinerarios-ornitologicos/web01-a2lurral/es/",
+  "k": "gv",
+  "l": "CC BY 4.0"
+ },
+ "input": {
+  "gpx": "data/gpx/ioar.gpx",
+  "official": true,
+  "photo_candidates": []
+ }
+}

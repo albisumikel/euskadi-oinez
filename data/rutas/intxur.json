@@ -1,0 +1,46 @@
+{
+ "id": "intxur",
+ "r": "tolosaldea",
+ "name": "Intxur",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "loop",
+ "start": "Aldaba (Tolosa)",
+ "gq": "Aldaba Tolosa",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Vuelta por los bosques de Aldaba al monte donde estuvo el poblado fortificado de Intxur, de la Edad del Hierro.",
+  "eu": "Aldabako basoetan barrena, Burdin Aroko Intxur herri harresitua egon zen mendira.",
+  "en": "A loop through the woods of Aldaba to the hill where the Iron Age fort of Intxur once stood."
+ },
+ "src": [],
+ "od": {
+  "t": "Rutas de senderismo - Recorridos Cortos",
+  "u": "https://opendata.euskadi.eus/catalogo/-/rutas-senderismo-recorridos-cortos/",
+  "k": "gi",
+  "l": "ODC-BY 1.0"
+ },
+ "refs": [
+  "PR-GI 74"
+ ],
+ "input": {
+  "gpx": "data/gpx/intxur.gpx",
+  "official": true,
+  "photo_candidates": []
+ }
+}

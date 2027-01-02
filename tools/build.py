@@ -21,7 +21,7 @@ LEVELS = {'oficial', 'calculada', 'recorrida'}
 LANGS = ('es', 'eu', 'en')
 # what the page keeps in memory for every route (tracks, photos and Wikiloc go to their own files)
 LIGHT = ['id', 'of', 'lab', 'r', 'name', 'ic', 'tags', 'type', 'top', 'll', 'start', 'gq', 'months', 'lead', 'note', 'refs', 'src',
-         'km', 'gain', 'time', 'diff', 'status']
+         'km', 'gain', 'time', 'diff', 'status', 'od']
 
 
 def load():

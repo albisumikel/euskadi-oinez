@@ -234,11 +234,13 @@ def prepare(path, hd, meta, skip_patch=False):
                 say(f'   AVISO: cerca del objetivo hay un punto a {max(near):.0f} m y la ruta solo llega a {top[2]} m: revisa el último punto')
         share, refs = waymarked(track)
         st = r.get('status') or {}
-        if src == 'gpx' and inp.get('walked'):
+        if src == 'gpx' and inp.get('official'):   # the line published by the body that waymarks the trail (see "od")
+            r['status'] = dict(level='oficial', share=1.0)
+        elif src == 'gpx' and inp.get('walked'):
             r['status'] = dict(level='recorrida', date=inp['walked'], share=share)
         elif st.get('level') != 'recorrida':
             r['status'] = dict(level='oficial' if share >= 0.7 else 'calculada', share=share)
-        if refs: r['refs'] = refs
+        if refs: r['refs'] = list(dict.fromkeys((r.get('refs') or []) + refs))[:4]
         say(f'   señalización: {share:.0%} sobre senderos marcados {refs} -> {r["status"]["level"]}')
         try:
             r['drv'] = drive(track[0][1::-1])

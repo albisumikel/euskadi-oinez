@@ -1,0 +1,50 @@
+{
+ "id": "aiako-vuelta",
+ "r": "bidasoa",
+ "ic": "peak",
+ "tags": [],
+ "type": "loop",
+ "start": "Alto de Elurretxe (Oiartzun)",
+ "gq": "Alto de Elurretxe",
+ "months": [
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Vuelta completa a Aiako Harria por sus laderas, sin subir a las agujas.",
+  "eu": "Aiako Harriari bira osoa mendi-hegaletatik, orratzetara igo gabe.",
+  "en": "A full circuit of Aiako Harria along its slopes, without climbing the spires."
+ },
+ "src": [],
+ "od": {
+  "t": "Rutas de senderismo - Recorridos Cortos",
+  "u": "https://opendata.euskadi.eus/catalogo/-/rutas-senderismo-recorridos-cortos/",
+  "k": "gi",
+  "l": "ODC-BY 1.0"
+ },
+ "of": "aiako",
+ "lab": {
+  "es": "Vuelta entera",
+  "eu": "Bira osoa",
+  "en": "Full circuit"
+ },
+ "refs": [
+  "PR-GI 1010"
+ ],
+ "photos": [],
+ "input": {
+  "gpx": "data/gpx/aiako-vuelta.gpx",
+  "official": true,
+  "photo_candidates": []
+ }
+}

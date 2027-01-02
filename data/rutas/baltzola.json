@@ -1,0 +1,54 @@
+{
+ "id": "baltzola",
+ "r": "arratia",
+ "name": "Baltzola",
+ "ic": "forest",
+ "tags": [],
+ "type": "loop",
+ "start": "Indusi (Dima)",
+ "gq": "Indusi Dima",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Circular por las cuevas de Baltzola y el arco de Jentilzubi, en Dima, tierra de gentiles y lamias.",
+  "eu": "Baltzolako koben eta Jentilzubi arkuaren inguruko ibilbide zirkularra, Diman, jentilen eta lamien lurrean.",
+  "en": "A loop past the Baltzola caves and the Jentilzubi rock arch in Dima, home of giants and lamiak in local legend."
+ },
+ "src": [],
+ "od": {
+  "t": "Senderos PR",
+  "u": "https://www.opendatabizkaia.eus/es/catalogo/senderos-pr",
+  "k": "bi",
+  "l": "CC BY 4.0"
+ },
+ "note": {
+  "es": "De Indusi a la ermita de San Lorenzo es fácil para todos. La parte de Garaio es muy escarpada: camina con precaución.",
+  "eu": "Indusitik San Lorentzo ermitara edonorentzako modukoa da. Garaio inguruan malkar handiak daude: ibili kontuz.",
+  "en": "From Indusi to the chapel of San Lorenzo the going is easy. The ground around Garaio is very steep: take care."
+ },
+ "ll": [
+  43.1196,
+  -2.722
+ ],
+ "refs": [
+  "PR-BI 41"
+ ],
+ "input": {
+  "gpx": "data/gpx/baltzola.gpx",
+  "official": true,
+  "keep_ll": true,
+  "photo_candidates": []
+ }
+}

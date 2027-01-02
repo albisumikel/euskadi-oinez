@@ -1,0 +1,48 @@
+{
+ "id": "munain",
+ "r": "llanada",
+ "name": "Munain",
+ "ic": "forest",
+ "tags": [
+  "family"
+ ],
+ "type": "loop",
+ "start": "Munain",
+ "gq": "Munain San Millán",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Paseo desde Munain entre más de 500 robles centenarios, muchos con forma de candelabro por las podas antiguas.",
+  "eu": "Munaindik ehunka urteko 500 haritz baino gehiagoren artean; askok kandelabru-itxura dute, antzinako inausketengatik.",
+  "en": "A walk from Munain among more than 500 ancient oaks, many shaped like candelabra by old pollarding."
+ },
+ "src": [
+  [
+   "Rutas verdes de Álava",
+   "https://rutasverdes.araba.eus/es/web/rutasverdes/-/robles-centenarios-y-fuente-del-zadorra"
+  ]
+ ],
+ "od": {
+  "t": "Itinerarios verdes",
+  "u": "https://www.euskadi.eus/itinerarios-verdes/web01-a2arraku/es/",
+  "k": "ar",
+  "l": "ODC-PDDL"
+ },
+ "input": {
+  "gpx": "data/gpx/munain.gpx",
+  "official": true,
+  "photo_candidates": []
+ }
+}

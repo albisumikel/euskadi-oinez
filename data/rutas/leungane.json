@@ -1,0 +1,46 @@
+{
+ "id": "leungane",
+ "r": "arratia",
+ "name": "Leungane",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "loop",
+ "start": "Oba (Dima)",
+ "gq": "Oba Dima",
+ "months": [
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Desde el barrio de Oba, por Artaun y el karst de Legarmendi, hasta la cima de Leungane, por el camino de los carboneros.",
+  "eu": "Oba auzotik, Artaundik eta Legarmendiko karstetik, Leungane gailurreraino, izazkinen bidean.",
+  "en": "From the hamlet of Oba through Artaun and the Legarmendi karst to the top of Leungane, on the charcoal burners’ path."
+ },
+ "src": [],
+ "od": {
+  "t": "Senderos PR",
+  "u": "https://www.opendatabizkaia.eus/es/catalogo/senderos-pr",
+  "k": "bi",
+  "l": "CC BY 4.0"
+ },
+ "refs": [
+  "PR-BI 82"
+ ],
+ "input": {
+  "gpx": "data/gpx/leungane.gpx",
+  "official": true,
+  "photo_candidates": []
+ }
+}

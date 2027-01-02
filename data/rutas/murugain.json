@@ -1,0 +1,43 @@
+{
+ "id": "murugain",
+ "r": "debagoiena",
+ "name": "Murugain",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "loop",
+ "start": "Arrasate / Mondragón",
+ "gq": "Uribe Arrasate",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Circular desde Arrasate a la cruz del Murugain, con el Udalatx enfrente y el valle de Léniz debajo.",
+  "eu": "Arrasatetik Murugaingo gurutzera, Udalatx parean eta Leintz bailara azpian.",
+  "en": "A loop from Arrasate to the cross on Murugain, with Udalatx opposite and the Léniz valley below."
+ },
+ "src": [],
+ "od": {
+  "t": "Rutas de senderismo - Recorridos Cortos",
+  "u": "https://opendata.euskadi.eus/catalogo/-/rutas-senderismo-recorridos-cortos/",
+  "k": "gi",
+  "l": "ODC-BY 1.0"
+ },
+ "input": {
+  "gpx": "data/gpx/murugain.gpx",
+  "official": true,
+  "photo_candidates": []
+ }
+}

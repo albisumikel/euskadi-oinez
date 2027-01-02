@@ -1,0 +1,43 @@
+{
+ "id": "hernio-alkiza",
+ "r": "tolosaldea",
+ "name": "Hernio · Alkiza",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "loop",
+ "start": "Alkiza",
+ "gq": "Alkiza",
+ "months": [
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Desde Alkiza a las cruces del Hernio y vuelta por el collado de Zelatun, en el lado de Tolosaldea.",
+  "eu": "Alkizatik Hernioko gurutzeetara eta Zelatungo lepotik bueltan, Tolosaldeako aldetik.",
+  "en": "From Alkiza to the crosses of Hernio and back over the Zelatun pass, on the Tolosaldea side."
+ },
+ "src": [],
+ "od": {
+  "t": "Rutas de senderismo - Recorridos Cortos",
+  "u": "https://opendata.euskadi.eus/catalogo/-/rutas-senderismo-recorridos-cortos/",
+  "k": "gi",
+  "l": "ODC-BY 1.0"
+ },
+ "input": {
+  "gpx": "data/gpx/hernio-alkiza.gpx",
+  "official": true,
+  "photo_candidates": []
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "id": "antonana",
+ "r": "montana",
+ "name": "Antoñana · Korres",
+ "ic": "forest",
+ "tags": [],
+ "type": "loop",
+ "start": "Antoñana",
+ "gq": "Centro de interpretación Vasco-Navarro Antoñana",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Circular por Atauri y Korres tras los restos de las minas de asfalto, abiertas a finales del siglo XIX.",
+  "eu": "Atauritik eta Korrestik igarotzen den ibilbide zirkularra, XIX. mendearen amaieran irekitako asfalto-meatzeen aztarnen atzetik.",
+  "en": "A loop through Atauri and Korres past what is left of the asphalt mines opened in the late 19th century."
+ },
+ "src": [
+  [
+   "Rutas verdes de Álava",
+   "https://rutasverdes.araba.eus/es/-/ruta-asfaltos-naturales"
+  ]
+ ],
+ "od": {
+  "t": "Itinerarios verdes",
+  "u": "https://www.euskadi.eus/itinerarios-verdes/web01-a2arraku/es/",
+  "k": "ar",
+  "l": "ODC-PDDL"
+ },
+ "input": {
+  "gpx": "data/gpx/antonana.gpx",
+  "official": true,
+  "photo_candidates": []
+ }
+}

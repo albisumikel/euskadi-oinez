@@ -1,0 +1,46 @@
+{
+ "id": "jorrios",
+ "r": "enkarterri",
+ "name": "Los Jorrios",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "loop",
+ "start": "Trucíos-Turtzioz",
+ "gq": "La Iglesia Trucíos",
+ "months": [
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Circular desde Trucíos por el encinar y la roca caliza de Los Jorrios, en el parque natural de Armañón.",
+  "eu": "Turtzioztik Los Jorrios mendiko artaditik eta kareharritik igarotzen den ibilbide zirkularra, Armañongo parke naturalean.",
+  "en": "A loop from Trucíos through the holm oaks and limestone of Los Jorrios, in Armañón natural park."
+ },
+ "src": [],
+ "od": {
+  "t": "Senderos PR",
+  "u": "https://www.opendatabizkaia.eus/es/catalogo/senderos-pr",
+  "k": "bi",
+  "l": "CC BY 4.0"
+ },
+ "refs": [
+  "PR-BI 120"
+ ],
+ "input": {
+  "gpx": "data/gpx/jorrios.gpx",
+  "official": true,
+  "photo_candidates": []
+ }
+}
