@@ -40,7 +40,7 @@ export function mas(C){
  const LV=()=>[L('Mala','Txarra','Poor'),L('Regular','Erdipurdikoa','So-so'),L('Bien','Ondo','Good'),L('Muy bien','Oso ondo','Very good'),L('De las mejores','Onenetakoa','One of the best')];
  let pend=null;   // the vote on its way: its stars stay lit until the answer comes
  function rate(h,msg=''){const e=$('rate');if(!e||!h||e.dataset.id!==h.id)return;const pn=()=>pend?.id===h.id?pend.n:0,m=pn()||mine[h.id]||0,v=VT[h.id],a=avg(h.id),foc=e.querySelector('.vst')?.contains(document.activeElement);
-  e.innerHTML=`<div><h2>${L('¿La has hecho? Valórala','Egin duzu? Baloratu','Walked it? Rate it')}</h2><div class="vst" role="radiogroup" aria-label="${L('De una a cinco estrellas','Izar batetik bostera','One to five stars')}">${LV().map((n,i)=>`<button role="radio" aria-checked="${m===i+1}" class="${i<m?'on':''}" aria-label="${i+1}, ${n}">${ic('star',34)}</button>`).join('')}</div><p id="rlv" aria-hidden="true">${m?LV()[m-1]:''}</p><div id="tsb"></div><p class="nt" id="rms" role="status">${msg||(m?L('Puedes cambiarla cuando quieras.','Nahi duzunean alda dezakezu.','You can change it whenever you like.'):L('Sin registro. Un voto por dispositivo.','Izen-ematerik gabe. Boto bat gailuko.','No sign-up. One vote per device.'))}${DEMO?' '+L('Es la versión de prueba: el voto no se envía.','Probako bertsioa da: botoa ez da bidaltzen.','This is the test version: the vote is not sent.'):''}</p></div>
+  e.innerHTML=`<div><h2>${L('¿La has hecho? Valórala','Egin duzu? Baloratu','Walked it? Rate it')}</h2><div class="vst" role="radiogroup" aria-label="${L('De una a cinco estrellas','Izar batetik bostera','One to five stars')}">${LV().map((n,i)=>`<button role="radio" aria-checked="${m===i+1}" class="${i<m?'on':''}" aria-label="${i+1}, ${n}">${ic('star',34)}</button>`).join('')}</div><p id="rlv" aria-hidden="true">${m?LV()[m-1]:''}</p><p class="nt" id="rms" role="status">${msg||(m?L('Puedes cambiarla cuando quieras.','Nahi duzunean alda dezakezu.','You can change it whenever you like.'):L('Sin registro. Un voto por dispositivo.','Izen-ematerik gabe. Boto bat gailuko.','No sign-up. One vote per device.'))}${DEMO?' '+L('Es la versión de prueba: el voto no se envía.','Probako bertsioa da: botoa ez da bidaltzen.','This is the test version: the vote is not sent.'):''}</p></div>
   <div class="rsum">${a!=null?`<b>${num(a)}</b><span>${L('de 5','/ 5','out of 5')}, ${L(`${v[0]} votos`,`${v[0]} boto`,`${v[0]} votes`)}</span>`:`<span>${v?.[0]?L(`${v[0]===1?'1 voto':v[0]+' votos'} por ahora. La nota sale a partir de ${MINV}.`,`Oraingoz ${v[0]} boto. Nota ${MINV} bototik aurrera agertzen da.`,`${v[0]===1?'1 vote':v[0]+' votes'} so far. The score shows from ${MINV}.`):L('Nadie la ha valorado todavía.','Inork ez du oraindik baloratu.','Nobody has rated it yet.')}</span>`}</div>`;
   // the whole row listens, so there are no gaps between stars; the word below has its own line, always there, so nothing moves
   const g=e.querySelector('.vst'),B=[...g.children];let sh=m;
@@ -49,20 +49,30 @@ export function mas(C){
   g.onpointermove=x=>{if(x.pointerType==='mouse'&&!pn())show(at(x))};g.onpointerleave=rest;
   B.forEach((b,i)=>{b.tabIndex=(m?i===m-1:i===0)?0:-1;b.onclick=()=>vote(h,i+1);b.onfocus=()=>{if(b.matches(':focus-visible')&&!pn())show(i+1)};b.onblur=rest;
    b.onkeydown=x=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[x.key];if(d){x.preventDefault();x.stopPropagation();B[Math.max(0,Math.min(4,i+d))].focus()}}});
+  if(!e.seen){e.seen=1;RIO?.observe(e)}
   if(foc)B[Math.max(0,m-1)].focus({preventScroll:true})}
- // Cloudflare Turnstile tells people from robots; it only loads when somebody votes
- let TSP=null;const turnstile=()=>TSP=TSP||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>window.turnstile.ready(ok);s.onerror=()=>{TSP=null;no(new Error('ts'))};document.head.append(s)});
- let busy=false;
- async function vote(h,n){if(busy)return;
-  const ok=r=>{const first=!mine[h.id];mine[h.id]=n;store.set('votes',mine);VT[h.id]=[r.n,r.sum];keep();rate(h,first?L('Gracias, ya cuenta.','Eskerrik asko, kontuan hartu da.','Thanks, it counts.'):L('Cambiada.','Aldatuta.','Changed.'));paint()};
-  if(DEMO){const v=VT[h.id]||[0,0],b=mine[h.id]||0;return ok({n:v[0]+(b&&v[0]?0:1),sum:v[1]-(v[0]?b:0)+n})}
-  busy=true;pend={id:h.id,n};rate(h);$('rms').textContent=L('Comprobando que no eres un robot…','Robota ez zarela egiaztatzen…','Checking you are not a robot…');
-  try{await turnstile();const t=await new Promise((yes,no)=>{const box=$('tsb'),w=document.createElement('div');box.innerHTML='';box.append(w);const k=setTimeout(()=>no(new Error('ts')),9e4);window.turnstile.render(w,{sitekey:EO.VOTOS.key,appearance:'interaction-only',language:lang(),callback:x=>{clearTimeout(k);yes(x)},'error-callback':()=>{clearTimeout(k);no(new Error('ts'));return true}})});
-   let d=store.get('dev','');if(!d){d=crypto.randomUUID();store.set('dev',d)}
-   const r=await fetch(EO.VOTOS.url+'v1/'+h.id,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:n,d,t})}),j=await r.json();
-   pend=null;if(r.ok)ok(j);else rate(h,j.e==='many'?L('Hoy ya han llegado muchos votos desde esta conexión. Prueba mañana.','Gaur boto asko iritsi dira konexio honetatik. Saiatu bihar.','Too many votes from this connection today. Try again tomorrow.'):L('No se ha podido comprobar el voto. Prueba otra vez.','Ezin izan da botoa egiaztatu. Saiatu berriro.','The vote could not be verified. Please try again.'))}
-  catch(e){pend=null;rate(h,navigator.onLine?L('No se ha podido enviar. Si usas un bloqueador de anuncios, puede que corte la comprobación.','Ezin izan da bidali. Iragarki-blokeatzailea erabiltzen baduzu, egiaztapena eten dezake.','It could not be sent. An ad blocker may be stopping the check.'):L('Sin conexión. Vota cuando tengas cobertura.','Konexiorik gabe. Bozkatu estaldura duzunean.','No connection. Vote when you have signal.'))}
-  finally{busy=false;pend=null}}
+ // A vote needs a pass from our own server, asked for when the stars come near: by the time somebody votes it is ready,
+ // and the vote is one short request. The stars answer at once; if the server says no, they go back and say why
+ let PASS=null;const AGE=1700,pass=()=>PASS&&Date.now()-PASS.at<4*3600e3?PASS.p:(PASS={at:Date.now(),p:fetch(EO.VOTOS.url+'v1/pase',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{if(PASS)PASS.at=Date.now();return j.k}).catch(e=>{PASS=null;throw e})}).p;
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ async function send(id,n){let d=store.get('dev','');if(!d){d=crypto.randomUUID();store.set('dev',d)}
+  for(let go=0;;go++){const k=await pass(),left=AGE-(Date.now()-(PASS?.at||0));if(left>0)await wait(left);
+   const r=await fetch(EO.VOTOS.url+'v1/'+id,{method:'POST',credentials:'include',signal:AbortSignal.timeout?.(15000),headers:{'Content-Type':'application/json'},body:JSON.stringify({s:n,d,k})}),j=await r.json();
+   if(r.ok)return j;if(j.e==='pase'&&!go){PASS=null;continue}throw Object.assign(new Error(j.e),{e:j.e})}}
+ let busy=false,next=null;
+ const say=first=>first?L('Gracias, ya cuenta.','Eskerrik asko, kontuan hartu da.','Thanks, it counts.'):L('Cambiada.','Aldatuta.','Changed.');
+ async function vote(h,n){
+  if(busy){if(pend?.id===h.id){pend.n=n;next=n;rate(h,L('Enviando…','Bidaltzen…','Sending…'))}return}
+  const first=!mine[h.id],ok=r=>{mine[h.id]=n;store.set('votes',mine);VT[h.id]=[r.n,r.sum];keep()};
+  if(DEMO){const v=VT[h.id]||[0,0],b=mine[h.id]||0;ok({n:v[0]+(b&&v[0]?0:1),sum:v[1]-(v[0]?b:0)+n});rate(h,say(first));paint();return}
+  busy=true;next=null;pend={id:h.id,n};rate(h,L('Gracias. Enviando…','Eskerrik asko. Bidaltzen…','Thanks. Sending…'));let msg;
+  try{ok(await send(h.id,n));msg=say(first)}
+  catch(e){next=null;msg=e.e==='many'?L('Hoy ya han llegado muchos votos desde esta conexión. Prueba mañana.','Gaur boto asko iritsi dira konexio honetatik. Saiatu bihar.','Too many votes from this connection today. Try again tomorrow.')
+   :e.e==='robot'?L('Desde esta conexión no se puede votar. Si usas una VPN, desactívala un momento.','Konexio honetatik ezin da bozkatu. VPN bat erabiltzen baduzu, desaktibatu une batez.','This connection cannot vote. If you use a VPN, turn it off for a moment.')
+   :navigator.onLine?L('No se ha podido enviar el voto. Prueba otra vez.','Ezin izan da botoa bidali. Saiatu berriro.','The vote could not be sent. Please try again.'):L('Sin conexión. Vota cuando tengas cobertura.','Konexiorik gabe. Bozkatu estaldura duzunean.','No connection. Vote when you have signal.')}
+  busy=false;pend=null;const m=next;next=null;if(m&&m!==n)return vote(h,m);rate(h,msg);paint()}
+ // asks for the pass shortly before the stars are on screen
+ const RIO='IntersectionObserver'in window?new IntersectionObserver(l=>{if(l.some(x=>x.isIntersecting)&&EO.VOTOS)pass().catch(()=>{})},{rootMargin:'700px'}):null;
 
  // ---------- the five hills ----------
  const bocT=()=>L('Los montes bocineros','Deiadar-mendiak','The horn-blowing hills');

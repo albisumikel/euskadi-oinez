@@ -4,7 +4,7 @@ Cada visitante puede dar de una a cinco estrellas a una ruta sin registrarse. Lo
 
 ## Cómo evita los robots y los votos repetidos
 
-- **Robots**: al votar, Cloudflare Turnstile comprueba el navegador. Casi nunca pide nada al visitante.
+- **Robots**: no se le pide nada al visitante. El voto necesita un pase firmado que la página pide al llegar a las estrellas y que no vale hasta pasado segundo y medio, tiene que venir de nuestra web y no puede llegar desde un centro de datos, que es donde se alojan los robots. Quien use una VPN puede tener que apagarla.
 - **Un voto por dispositivo**: un número al azar queda en el navegador y en una cookie del servicio. Si alguien borra una de las dos, la otra lo reconoce. Volver a votar cambia el voto.
 - **Insistentes**: si alguien borra las dos o usa otro navegador, desde una misma conexión solo entran 4 votos nuevos por ruta y 40 en total al día.
 
@@ -18,6 +18,8 @@ No se guardan direcciones IP ni nombres. La nota se enseña a partir de 3 votos.
 2. En GitHub, el repositorio, Settings, Secrets and variables, Actions, New repository secret. Nombre `CLOUDFLARE_API_TOKEN` y el token como valor.
 3. Sube la rama `votos` con `votos.yml.txt` como `.github/workflows/votos.yml`. Deja en la rama `votos-salida` un `votos.json` que hay que copiar en `data/sitio.json`, clave `votos`.
 
-Hay que repetir el paso 3 cuando se añaden rutas, porque el servicio solo acepta votos de rutas que existen. Mientras falte la clave `votos`, la web no enseña las estrellas.
+Hay que repetir el paso 3 cuando se añaden rutas, porque el servicio solo acepta votos de rutas que existen. La ruta `prueba` solo la usa el instalador y nunca se enseña. Turnstile se queda para las páginas guardadas de la primera versión.
+
+Mientras falte la clave `votos`, la web no enseña las estrellas.
 
 Pruebas: `npm i miniflare@4 && node votos/test/prueba.mjs`.

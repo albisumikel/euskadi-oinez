@@ -191,9 +191,9 @@ def site_config():
     vu = (cfg.get('vuelos') or '').strip()
     if vu and not re.fullmatch(r'https://[\w.-]+/([\w-]+/)*', vu):
         sys.exit('data/sitio.json: vuelos debe ser una dirección https que acabe en /')
-    vo = cfg.get('votos') or None   # {"url": "https://votos.euskadioinez.com/", "key": "<public Turnstile key>"}: without it nobody can vote
-    if vo and not (re.fullmatch(r'https://[\w.-]+/', vo.get('url', '')) and re.fullmatch(r'[0-9A-Za-z_-]{10,60}', vo.get('key', ''))):
-        sys.exit('data/sitio.json: votos necesita "url" (https, acabada en /) y "key" (clave pública de Turnstile)')
+    vo = cfg.get('votos') or None   # {"url": "https://votos.euskadioinez.com/"}: without it nobody can vote
+    if vo and not (re.fullmatch(r'https://[\w.-]+/', vo.get('url', ''))):
+        sys.exit('data/sitio.json: votos necesita "url" (https, acabada en /)')
     return {'cloudflare_analytics': tok, 'vuelos': vu, 'votos': vo}
 
 
