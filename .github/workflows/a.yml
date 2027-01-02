@@ -1,0 +1,12 @@
+name: Copia del Anboto
+on: {push: {branches: [copia-anboto]}}
+permissions: {contents: write}
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          git clone -q --depth=1 -b assets "https://github.com/$GH_REPO" a; git clone -q --depth=1 -b main "https://github.com/$GH_REPO" m
+          mkdir f; cp a/vuelo/anboto-[hv].*.mp4 m/web/vuelo/anboto-[hv].jpg m/web/vuelo/anboto-[hv]0.jpg f/; ls -l f; [ "$(ls f | wc -l)" = 8 ]
+          gh release upload vuelos f/*
