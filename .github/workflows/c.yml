@@ -1,0 +1,12 @@
+name: Datos
+on: {push: {branches: [datos3]}}
+permissions: {contents: write}
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 c.py
+      - run: |
+          cd out; git init -q; git config user.name b; git config user.email b@b; git add -A; git commit -qm datos
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/datos3-salida
