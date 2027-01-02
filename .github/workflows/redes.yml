@@ -1,0 +1,28 @@
+# Pinta los vídeos cortos de tools/redes/reel.py: una tanda por línea de lista.txt. Salen en la versión "reels".
+name: Redes
+on: {push: {branches: [redes]}}
+permissions: {contents: write}
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    outputs: {t: "${{ steps.l.outputs.t }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "t=$(jq -Rnc '[inputs|select(length>0)]' lista.txt)" >> $GITHUB_OUTPUT
+      - run: gh release view reels >/dev/null 2>&1 || gh release create reels --latest=false --target redes -t "Vídeos para redes" -n "Un vídeo vertical de 22 segundos por ruta. Imagen 3D © geoEuskadi, Gobierno Vasco (CC BY 4.0). Cada foto lleva su autor y su licencia en el propio vídeo. Música propia."
+        env: {GH_TOKEN: "${{ github.token }}"}
+  pintar:
+    needs: lista
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, max-parallel: 14, matrix: {t: "${{ fromJSON(needs.lista.outputs.t) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: "${{ github.token }}", T: "${{ matrix.t }}"}
+        run: |
+          pip install --quiet numpy pillow scipy fonttools brotli; which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          mkdir -p f m v s; for p in fotos-0 fotos-1 fotos-2 fotos-3 nuevas-0; do gh release download redes -p $p.tar -O - | tar xf - -C f; done
+          for i in $T; do gh release download vuelos -p "$i-v.av1.mp4" -D v; done
+          python tools/redes/musica.py m; FOTOS=f MUSICA=m VUELOS=v python tools/redes/reel.py s $T; ls -l s
+          for n in 1 2 3 4 5; do gh release upload reels s/*.mp4 --clobber && exit 0; sleep $((n*15)); done; exit 1
