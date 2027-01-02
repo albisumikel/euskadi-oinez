@@ -374,6 +374,36 @@
   ],
   "zumaia": [
    "GIPUZKOA_COAST"
+  ],
+  "baltzola": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "leungane": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "jorrios": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "murugain": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "intxur": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "hernio-alkiza": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "aiako-vuelta": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "ioar": [
+   "TRANSITION"
+  ],
+  "munain": [
+   "TRANSITION"
+  ],
+  "antonana": [
+   "TRANSITION"
   ]
  }
 }
