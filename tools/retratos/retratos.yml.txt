@@ -1,0 +1,33 @@
+# Pinta los retratos de los montes con la malla 3D pública de geoEuskadi (CC BY 4.0) y los deja en la rama "retratos-salida".
+name: Retratos
+on:
+  push:
+    branches: [retratos]
+permissions:
+  contents: write
+jobs:
+  pintar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        parte: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone --quiet --depth=1 --branch assets --single-branch "https://github.com/${{ github.repository }}" assets
+          pip install --quiet numpy opencv-python-headless pillow requests DracoPy==1.5.0
+          python -c "from PIL import features;print('avif',features.check('avif'))"
+          cd tools/retratos && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC r.c -o r.so -lm
+          export EO_ROOT=$GITHUB_WORKSPACE EO_HD=$GITHUB_WORKSPACE/assets/hd
+          python lote.py $GITHUB_WORKSPACE/salida $(sed -n "$(( ${{ matrix.parte }} + 1 ))p" lista.txt)
+      - name: Guardar
+        run: |
+          git config --global user.name "github-actions[bot]"; git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          for n in 1 2 3 4 5 6 7 8; do
+            rm -rf s; if git ls-remote --exit-code --heads "$URL" retratos-salida >/dev/null; then git clone --quiet --depth=1 --branch retratos-salida "$URL" s; else git init -q s; git -C s checkout -q --orphan retratos-salida; git -C s remote add origin "$URL"; fi
+            cp salida/* s/; cd s; git add -A; git commit -qm "Retratos ${{ matrix.parte }}" || true; git push -q origin HEAD:retratos-salida && exit 0; cd ..; sleep $((RANDOM % 12 + 3))
+          done; exit 1
