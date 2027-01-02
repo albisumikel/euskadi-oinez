@@ -6,9 +6,9 @@
    "Bizkaia coast"
   ],
   "BIZKAIA_INTERIOR": [
-   "Interior de Bizkaia",
-   "Bizkaiko barnealdea",
-   "Inland Bizkaia"
+   "Interior de Bizkaia y Ayala",
+   "Bizkaiko barnealdea eta Aiara",
+   "Inland Bizkaia and Ayala"
   ],
   "GIPUZKOA_COAST": [
    "Costa de Gipuzkoa",
@@ -19,11 +19,6 @@
    "Interior de Gipuzkoa",
    "Gipuzkoako barnealdea",
    "Inland Gipuzkoa"
-  ],
-  "CANTABRIAN_VALLEYS": [
-   "Valles cantábricos de Álava",
-   "Arabako kantauriar haranak",
-   "Cantabrian valleys of Álava"
   ],
   "TRANSITION": [
    "Zona de transición (centro de Álava)",
@@ -54,10 +49,12 @@
    "GIPUZKOA_INTERIOR"
   ],
   "aizkorri-otzaurte": [
-   "GIPUZKOA_INTERIOR"
+   "GIPUZKOA_INTERIOR",
+   "TRANSITION"
   ],
   "aizkorri": [
-   "GIPUZKOA_INTERIOR"
+   "GIPUZKOA_INTERIOR",
+   "TRANSITION"
   ],
   "akarregi": [
    "BIZKAIA_INTERIOR"
@@ -72,7 +69,8 @@
    "BIZKAIA_INTERIOR"
   ],
   "anana": [
-   "TRANSITION"
+   "TRANSITION",
+   "CORE"
   ],
   "anboto-arrazola": [
    "BIZKAIA_INTERIOR"
@@ -88,7 +86,8 @@
    "GIPUZKOA_INTERIOR"
   ],
   "aratz": [
-   "TRANSITION"
+   "TRANSITION",
+   "GIPUZKOA_INTERIOR"
   ],
   "argalario": [
    "BIZKAIA_INTERIOR"
@@ -122,7 +121,8 @@
    "TRANSITION"
   ],
   "elgea": [
-   "TRANSITION"
+   "TRANSITION",
+   "GIPUZKOA_INTERIOR"
   ],
   "eretza": [
    "BIZKAIA_INTERIOR"
@@ -138,7 +138,8 @@
    "GIPUZKOA_INTERIOR"
   ],
   "eskutxi": [
-   "CANTABRIAN_VALLEYS"
+   "BIZKAIA_INTERIOR",
+   "TRANSITION"
   ],
   "flysch": [
    "GIPUZKOA_COAST"
@@ -210,7 +211,7 @@
    "GIPUZKOA_INTERIOR"
   ],
   "kamaraka": [
-   "CANTABRIAN_VALLEYS"
+   "BIZKAIA_INTERIOR"
   ],
   "kapildui": [
    "TRANSITION"
@@ -225,7 +226,8 @@
    "BIZKAIA_INTERIOR"
   ],
   "kripan": [
-   "CORE"
+   "CORE",
+   "TRANSITION"
   ],
   "laguardia": [
    "CORE"
@@ -252,7 +254,8 @@
    "GIPUZKOA_INTERIOR"
   ],
   "nervion": [
-   "CANTABRIAN_VALLEYS"
+   "BIZKAIA_INTERIOR",
+   "TRANSITION"
   ],
   "ogono": [
    "BIZKAIA_COAST"
@@ -283,10 +286,11 @@
    "GIPUZKOA_INTERIOR"
   ],
   "palomares": [
-   "CORE"
+   "CORE",
+   "TRANSITION"
   ],
   "peregana": [
-   "CANTABRIAN_VALLEYS"
+   "BIZKAIA_INTERIOR"
   ],
   "saibi": [
    "BIZKAIA_INTERIOR"
@@ -295,10 +299,12 @@
    "TRANSITION"
   ],
   "sanadrian": [
-   "GIPUZKOA_INTERIOR"
+   "GIPUZKOA_INTERIOR",
+   "TRANSITION"
   ],
   "santirso": [
-   "TRANSITION"
+   "TRANSITION",
+   "CORE"
   ],
   "saturraran": [
    "GIPUZKOA_COAST"
@@ -314,13 +320,16 @@
    "BIZKAIA_COAST"
   ],
   "tologorri": [
-   "BIZKAIA_INTERIOR"
+   "BIZKAIA_INTERIOR",
+   "TRANSITION"
   ],
   "tolono": [
-   "CORE"
+   "CORE",
+   "TRANSITION"
   ],
   "txarlazo": [
-   "BIZKAIA_INTERIOR"
+   "BIZKAIA_INTERIOR",
+   "TRANSITION"
   ],
   "txindoki": [
    "GIPUZKOA_INTERIOR"
@@ -332,10 +341,12 @@
    "GIPUZKOA_COAST"
   ],
   "ungino": [
-   "CANTABRIAN_VALLEYS"
+   "BIZKAIA_INTERIOR",
+   "TRANSITION"
   ],
   "urbia": [
-   "GIPUZKOA_INTERIOR"
+   "GIPUZKOA_INTERIOR",
+   "TRANSITION"
   ],
   "urdaburu": [
    "GIPUZKOA_INTERIOR"
