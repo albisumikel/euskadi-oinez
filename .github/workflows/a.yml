@@ -11,12 +11,9 @@ jobs:
           echo "clave: ${#EUSKALMET_KEY} letras, correo: ${#EUSKALMET_EMAIL} letras, $(echo "$EUSKALMET_KEY" | grep -c BEGIN) cabecera"
           pip install --quiet 'pyjwt[crypto]' tzdata
           python3 -c "import sys;sys.path.insert(0,'tools');import avisos;open('/tmp/t','w').write(avisos.token());print('clave legible')"
-          curl -s https://ipinfo.io/country
-          c(){ curl -s -m 20 -o /tmp/o -w "$2 %{http_code} ip %{remote_ip} conecta %{time_connect} tls %{time_appconnect} total %{time_total}\n" -A "$3" -H "Accept: application/json" ${1:+-H "Authorization: Bearer $(cat /tmp/t)"} "$2" || echo "fallo $?"; head -c 600 /tmp/o 2>/dev/null; echo; rm -f /tmp/o; }
-          c "" https://api.euskadi.eus/ curl/8
-          c "" https://opendata.euskadi.eus/ "Mozilla/5.0"
-          c 1 https://api.euskadi.eus/euskalmet/alerts/zones "euskadioinez.com"
-          c 1 https://api.euskadi.eus/euskalmet/alerts/zones "Mozilla/5.0"
-          c 1 https://api.euskadi.eus/euskalmet/alerts/zones/BIZKAIA_COAST/forecast/at/$(date +%Y/%m/%d) "Mozilla/5.0"
-          c 1 https://api.euskadi.eus/euskalmet/geo/regions/basque_country/zones "Mozilla/5.0"
+          D=$(date +%Y/%m/%d); g(){ curl -s -m 15 -w ' [%{http_code} %{time_total}]' -A "euskadioinez.com" -H "Accept: application/json" -H "Authorization: Bearer $(cat /tmp/t)" "https://api.euskadi.eus/euskalmet/$1" | tr -d '\n' | sed 's/  */ /g' | head -c 2600; echo; }
+          for z in BIZKAIA_COAST BIZKAIA_INTERIOR GIPUZKOA_COAST GIPUZKOA_INTERIOR TRANSITION CORE CANTABRIAN_VALLEYS EBRO EBRO_AXIS CANTABRIAN ARABA AYALA; do echo "== $z $(g alerts/zones/$z/forecast/at/$D | tail -c 110)"; done
+          for z in BIZKAIA_INTERIOR TRANSITION CORE; do for d in 0 1; do echo "## $z +$d"; g "alerts/zones/$z/forecast/at/$D/for/$(date -d "+$d day" +%Y%m%d)"; done; done
+          echo "## ayer"; g "alerts/zones/CORE/forecast/at/$(date -d '-1 day' +%Y/%m/%d)"
+          echo "## raiz"; g alerts; g alerts/zones/CORE; g alerts/forecast/at/$D
           echo MIRADO
