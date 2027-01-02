@@ -1,0 +1,848 @@
+{
+ "id": "murugain",
+ "r": "debagoiena",
+ "name": "Murugain",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "loop",
+ "start": "Arrasate / Mondragón",
+ "gq": "Uribe Arrasate",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Circular desde Arrasate a la cruz del Murugain, con el Udalatx enfrente y el valle de Léniz debajo.",
+  "eu": "Arrasatetik Murugaingo gurutzera, Udalatx parean eta Leintz bailara azpian.",
+  "en": "A loop from Arrasate to the cross on Murugain, with Udalatx opposite and the Léniz valley below."
+ },
+ "src": [],
+ "od": {
+  "t": "Rutas de senderismo - Recorridos Cortos",
+  "u": "https://opendata.euskadi.eus/catalogo/-/rutas-senderismo-recorridos-cortos/",
+  "k": "gi",
+  "l": "ODC-BY 1.0"
+ },
+ "input": {
+  "gpx": "data/gpx/murugain.gpx",
+  "official": true,
+  "photo_candidates": [
+   {
+    "title": "File:Puente de AVE - panoramio.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Puente_de_AVE_-_panoramio.jpg/1280px-Puente_de_AVE_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Puente_de_AVE_-_panoramio.jpg",
+    "art": "Marisol Murua",
+    "lic": "CC BY-SA 3.0"
+   },
+   {
+    "title": "File:Gellao, Eskoriatza - Gellao - Tagzania - 1773918391698.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Gellao%2C_Eskoriatza_-_Gellao_-_Tagzania_-_1773918391698.jpg/1280px-Gellao%2C_Eskoriatza_-_Gellao_-_Tagzania_-_1773918391698.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Gellao,_Eskoriatza_-_Gellao_-_Tagzania_-_1773918391698.jpg",
+    "art": "Ikerr (Tagzania user ID: 1)",
+    "lic": "CC BY-SA 4.0"
+   },
+   {
+    "title": "File:Gellao, Eskoriatza - Gellao - Tagzania - 1773918392536.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Gellao%2C_Eskoriatza_-_Gellao_-_Tagzania_-_1773918392536.jpg/1280px-Gellao%2C_Eskoriatza_-_Gellao_-_Tagzania_-_1773918392536.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Gellao,_Eskoriatza_-_Gellao_-_Tagzania_-_1773918392536.jpg",
+    "art": "Ikerr (Tagzania user ID: 1)",
+    "lic": "CC BY-SA 4.0"
+   },
+   {
+    "title": "File:Gellao, Eskoriatza - Gellao - Tagzania - 1773918392078.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Gellao%2C_Eskoriatza_-_Gellao_-_Tagzania_-_1773918392078.jpg/1280px-Gellao%2C_Eskoriatza_-_Gellao_-_Tagzania_-_1773918392078.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Gellao,_Eskoriatza_-_Gellao_-_Tagzania_-_1773918392078.jpg",
+    "art": "Ikerr (Tagzania user ID: 1)",
+    "lic": "CC BY-SA 4.0"
+   },
+   {
+    "title": "File:Gellao, Eskoriatza - Gellao - Tagzania - 1773918392304.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Gellao%2C_Eskoriatza_-_Gellao_-_Tagzania_-_1773918392304.jpg/1280px-Gellao%2C_Eskoriatza_-_Gellao_-_Tagzania_-_1773918392304.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Gellao,_Eskoriatza_-_Gellao_-_Tagzania_-_1773918392304.jpg",
+    "art": "Ikerr (Tagzania user ID: 1)",
+    "lic": "CC BY-SA 4.0"
+   },
+   {
+    "title": "File:Iglesia en Untzulla - panoramio.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Iglesia_en_Untzulla_-_panoramio.jpg/1280px-Iglesia_en_Untzulla_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Iglesia_en_Untzulla_-_panoramio.jpg",
+    "art": "Marisol Murua",
+    "lic": "CC BY-SA 3.0"
+   },
+   {
+    "title": "File:Vista del barrio de Untzilla en Aramio - panoramio.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Vista_del_barrio_de_Untzilla_en_Aramio_-_panoramio.jpg/1280px-Vista_del_barrio_de_Untzilla_en_Aramio_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Vista_del_barrio_de_Untzilla_en_Aramio_-_panoramio.jpg",
+    "art": "Marisol Murua",
+    "lic": "CC BY-SA 3.0"
+   },
+   {
+    "title": "File:Ingelsia de Untzilla - panoramio.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Ingelsia_de_Untzilla_-_panoramio.jpg/1280px-Ingelsia_de_Untzilla_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ingelsia_de_Untzilla_-_panoramio.jpg",
+    "art": "Marisol Murua",
+    "lic": "CC BY-SA 3.0"
+   },
+   {
+    "title": "File:Untzilla - panoramio.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Untzilla_-_panoramio.jpg/1280px-Untzilla_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Untzilla_-_panoramio.jpg",
+    "art": "Marisol Murua",
+    "lic": "CC BY-SA 3.0"
+   },
+   {
+    "title": "File:Santa Luzia eliza, Aretxabaleta - Galartza (Aretxabaleta) - Tagzania - 1795599590049.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Santa_Luzia_eliza%2C_Aretxabaleta_-_Galartza_%28Aretxabaleta%29_-_Tagzania_-_1795599590049.jpg/1280px-Santa_Luzia_eliza%2C_Aretxabaleta_-_Galartza_%28Aretxabaleta%29_-_Tagzania_-_1795599590049.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Luzia_eliza,_Aretxabaleta_-_Galartza_(Aretxabaleta)_-_Tagzania_-_1795599590049.jpg",
+    "art": "Mikel (Tagzania user ID: 16)",
+    "lic": "CC BY-SA 4.0"
+   },
+   {
+    "title": "File:Kurtzebarri eta Apotzaga.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Kurtzebarri_eta_Apotzaga.jpg/1280px-Kurtzebarri_eta_Apotzaga.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Kurtzebarri_eta_Apotzaga.jpg",
+    "art": "Keta",
+    "lic": "CC BY-SA 3.0"
+   },
+   {
+    "title": "File:Santa Luzia eliza, Aretxabaleta - Galartza (Aretxabaleta) - Tagzania - 1795599589882.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Santa_Luzia_eliza%2C_Aretxabaleta_-_Galartza_%28Aretxabaleta%29_-_Tagzania_-_1795599589882.jpg/1280px-Santa_Luzia_eliza%2C_Aretxabaleta_-_Galartza_%28Aretxabaleta%29_-_Tagzania_-_1795599589882.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Luzia_eliza,_Aretxabaleta_-_Galartza_(Aretxabaleta)_-_Tagzania_-_1795599589882.jpg",
+    "art": "Mikel (Tagzania user ID: 16)",
+    "lic": "CC BY-SA 4.0"
+   },
+   {
+    "title": "File:Santa Luzia eliza, Aretxabaleta - Galartza (Aretxabaleta) - Tagzania - 1795599589942.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Santa_Luzia_eliza%2C_Aretxabaleta_-_Galartza_%28Aretxabaleta%29_-_Tagzania_-_1795599589942.jpg/1280px-Santa_Luzia_eliza%2C_Aretxabaleta_-_Galartza_%28Aretxabaleta%29_-_Tagzania_-_1795599589942.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Luzia_eliza,_Aretxabaleta_-_Galartza_(Aretxabaleta)_-_Tagzania_-_1795599589942.jpg",
+    "art": "Mikel (Tagzania user ID: 16)",
+    "lic": "CC BY-SA 4.0"
+   },
+   {
+    "title": "File:Santa Luzia eliza, Aretxabaleta - Galartza (Aretxabaleta) - Tagzania - 1795599589996.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Santa_Luzia_eliza%2C_Aretxabaleta_-_Galartza_%28Aretxabaleta%29_-_Tagzania_-_1795599589996.jpg/1280px-Santa_Luzia_eliza%2C_Aretxabaleta_-_Galartza_%28Aretxabaleta%29_-_Tagzania_-_1795599589996.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Luzia_eliza,_Aretxabaleta_-_Galartza_(Aretxabaleta)_-_Tagzania_-_1795599589996.jpg",
+    "art": "Mikel (Tagzania user ID: 16)",
+    "lic": "CC BY-SA 4.0"
+   },
+   {
+    "title": "File:Ermita de San Cristóbal, interior.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Ermita_de_San_Crist%C3%B3bal%2C_interior.jpg/1280px-Ermita_de_San_Crist%C3%B3bal%2C_interior.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ermita_de_San_Crist%C3%B3bal,_interior.jpg",
+    "art": "Mentxuwiki",
+    "lic": "CC BY-SA 4.0"
+   },
+   {
+    "title": "File:Ermita de San Cristóbal (81393).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Ermita_de_San_Crist%C3%B3bal_%2881393%29.jpg/1280px-Ermita_de_San_Crist%C3%B3bal_%2881393%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ermita_de_San_Crist%C3%B3bal_(81393).jpg",
+    "art": "Mentxuwiki",
+    "lic": "CC BY-SA 4.0"
+   }
+  ],
+  "rebuild": false
+ },
+ "km": 11.2,
+ "gain": 640,
+ "time": "≈ 4 h 15",
+ "diff": 2,
+ "top": "776 m",
+ "ll": [
+  43.05227,
+  -2.52934
+ ],
+ "track": [
+  [
+   -2.5048,
+   43.05987,
+   234
+  ],
+  [
+   -2.50621,
+   43.05948,
+   243
+  ],
+  [
+   -2.50786,
+   43.05956,
+   250
+  ],
+  [
+   -2.50873,
+   43.059,
+   248
+  ],
+  [
+   -2.509,
+   43.05856,
+   240
+  ],
+  [
+   -2.50983,
+   43.05819,
+   241
+  ],
+  [
+   -2.50988,
+   43.05838,
+   246
+  ],
+  [
+   -2.51029,
+   43.05827,
+   251
+  ],
+  [
+   -2.51049,
+   43.05838,
+   259
+  ],
+  [
+   -2.51033,
+   43.05902,
+   276
+  ],
+  [
+   -2.51043,
+   43.05909,
+   276
+  ],
+  [
+   -2.51178,
+   43.05857,
+   301
+  ],
+  [
+   -2.51267,
+   43.05799,
+   325
+  ],
+  [
+   -2.51413,
+   43.05745,
+   356
+  ],
+  [
+   -2.51455,
+   43.05742,
+   363
+  ],
+  [
+   -2.51476,
+   43.05741,
+   366
+  ],
+  [
+   -2.51822,
+   43.05815,
+   394
+  ],
+  [
+   -2.51861,
+   43.05856,
+   394
+  ],
+  [
+   -2.51864,
+   43.05879,
+   396
+  ],
+  [
+   -2.51844,
+   43.05914,
+   397
+  ],
+  [
+   -2.51889,
+   43.05943,
+   411
+  ],
+  [
+   -2.52062,
+   43.05868,
+   412
+  ],
+  [
+   -2.52102,
+   43.05825,
+   402
+  ],
+  [
+   -2.5215,
+   43.05822,
+   394
+  ],
+  [
+   -2.52208,
+   43.05824,
+   392
+  ],
+  [
+   -2.5236,
+   43.05933,
+   388
+  ],
+  [
+   -2.52421,
+   43.05925,
+   397
+  ],
+  [
+   -2.52428,
+   43.05915,
+   400
+  ],
+  [
+   -2.52399,
+   43.05882,
+   409
+  ],
+  [
+   -2.5244,
+   43.05834,
+   418
+  ],
+  [
+   -2.52527,
+   43.05828,
+   423
+  ],
+  [
+   -2.52564,
+   43.05781,
+   426
+  ],
+  [
+   -2.52614,
+   43.05769,
+   417
+  ],
+  [
+   -2.52676,
+   43.05765,
+   430
+  ],
+  [
+   -2.53014,
+   43.05836,
+   466
+  ],
+  [
+   -2.53044,
+   43.05772,
+   481
+  ],
+  [
+   -2.5313,
+   43.05722,
+   489
+  ],
+  [
+   -2.5318,
+   43.05654,
+   496
+  ],
+  [
+   -2.53334,
+   43.05586,
+   501
+  ],
+  [
+   -2.53368,
+   43.0553,
+   503
+  ],
+  [
+   -2.53411,
+   43.05493,
+   496
+  ],
+  [
+   -2.53523,
+   43.05477,
+   498
+  ],
+  [
+   -2.53669,
+   43.05517,
+   501
+  ],
+  [
+   -2.53712,
+   43.05495,
+   503
+  ],
+  [
+   -2.53725,
+   43.05462,
+   507
+  ],
+  [
+   -2.5375,
+   43.05454,
+   496
+  ],
+  [
+   -2.53777,
+   43.05409,
+   492
+  ],
+  [
+   -2.53899,
+   43.05339,
+   490
+  ],
+  [
+   -2.53917,
+   43.05304,
+   487
+  ],
+  [
+   -2.53904,
+   43.05264,
+   493
+  ],
+  [
+   -2.53917,
+   43.05208,
+   483
+  ],
+  [
+   -2.53904,
+   43.05159,
+   480
+  ],
+  [
+   -2.53844,
+   43.05069,
+   472
+  ],
+  [
+   -2.53824,
+   43.04978,
+   457
+  ],
+  [
+   -2.53685,
+   43.04893,
+   469
+  ],
+  [
+   -2.53589,
+   43.04787,
+   482
+  ],
+  [
+   -2.53487,
+   43.04773,
+   486
+  ],
+  [
+   -2.53463,
+   43.04751,
+   489
+  ],
+  [
+   -2.53422,
+   43.04657,
+   490
+  ],
+  [
+   -2.53399,
+   43.04638,
+   493
+  ],
+  [
+   -2.53377,
+   43.04635,
+   497
+  ],
+  [
+   -2.53311,
+   43.04628,
+   507
+  ],
+  [
+   -2.53335,
+   43.04692,
+   513
+  ],
+  [
+   -2.53447,
+   43.04847,
+   523
+  ],
+  [
+   -2.53463,
+   43.0498,
+   557
+  ],
+  [
+   -2.53487,
+   43.05031,
+   570
+  ],
+  [
+   -2.53482,
+   43.05069,
+   579
+  ],
+  [
+   -2.53389,
+   43.0503,
+   602
+  ],
+  [
+   -2.5326,
+   43.05003,
+   627
+  ],
+  [
+   -2.5328,
+   43.05055,
+   647
+  ],
+  [
+   -2.53163,
+   43.05082,
+   662
+  ],
+  [
+   -2.53218,
+   43.05166,
+   689
+  ],
+  [
+   -2.53081,
+   43.05253,
+   719
+  ],
+  [
+   -2.5307,
+   43.05292,
+   717
+  ],
+  [
+   -2.52998,
+   43.0537,
+   736
+  ],
+  [
+   -2.52982,
+   43.05372,
+   737
+  ],
+  [
+   -2.52935,
+   43.05303,
+   754
+  ],
+  [
+   -2.52918,
+   43.05256,
+   766
+  ],
+  [
+   -2.52934,
+   43.05227,
+   776
+  ],
+  [
+   -2.52889,
+   43.05264,
+   755
+  ],
+  [
+   -2.52835,
+   43.05282,
+   746
+  ],
+  [
+   -2.5289,
+   43.05299,
+   744
+  ],
+  [
+   -2.52863,
+   43.05352,
+   718
+  ],
+  [
+   -2.52908,
+   43.05412,
+   695
+  ],
+  [
+   -2.52913,
+   43.0544,
+   684
+  ],
+  [
+   -2.52836,
+   43.05432,
+   662
+  ],
+  [
+   -2.52687,
+   43.05384,
+   644
+  ],
+  [
+   -2.52422,
+   43.05385,
+   581
+  ],
+  [
+   -2.52334,
+   43.05267,
+   561
+  ],
+  [
+   -2.52065,
+   43.0527,
+   497
+  ],
+  [
+   -2.52007,
+   43.05214,
+   487
+  ],
+  [
+   -2.51803,
+   43.05221,
+   465
+  ],
+  [
+   -2.51659,
+   43.05146,
+   460
+  ],
+  [
+   -2.51571,
+   43.05117,
+   460
+  ],
+  [
+   -2.51464,
+   43.05149,
+   457
+  ],
+  [
+   -2.51396,
+   43.05121,
+   454
+  ],
+  [
+   -2.51262,
+   43.05117,
+   459
+  ],
+  [
+   -2.51143,
+   43.05049,
+   459
+  ],
+  [
+   -2.51087,
+   43.05034,
+   457
+  ],
+  [
+   -2.51025,
+   43.05061,
+   456
+  ],
+  [
+   -2.50947,
+   43.0515,
+   452
+  ],
+  [
+   -2.50912,
+   43.05168,
+   446
+  ],
+  [
+   -2.50832,
+   43.0517,
+   433
+  ],
+  [
+   -2.50682,
+   43.05217,
+   408
+  ],
+  [
+   -2.50558,
+   43.05221,
+   387
+  ],
+  [
+   -2.50513,
+   43.05235,
+   383
+  ],
+  [
+   -2.5028,
+   43.05419,
+   376
+  ],
+  [
+   -2.5017,
+   43.05445,
+   374
+  ],
+  [
+   -2.50041,
+   43.05572,
+   367
+  ],
+  [
+   -2.49941,
+   43.05717,
+   341
+  ],
+  [
+   -2.4986,
+   43.05804,
+   319
+  ],
+  [
+   -2.49734,
+   43.05866,
+   306
+  ],
+  [
+   -2.49576,
+   43.06018,
+   265
+  ],
+  [
+   -2.49485,
+   43.06167,
+   227
+  ],
+  [
+   -2.49496,
+   43.06177,
+   226
+  ],
+  [
+   -2.49536,
+   43.06157,
+   224
+  ],
+  [
+   -2.49545,
+   43.06169,
+   222
+  ],
+  [
+   -2.49485,
+   43.06187,
+   224
+  ],
+  [
+   -2.49539,
+   43.06213,
+   217
+  ],
+  [
+   -2.49626,
+   43.06135,
+   218
+  ],
+  [
+   -2.4968,
+   43.06113,
+   218
+  ],
+  [
+   -2.49841,
+   43.06092,
+   219
+  ],
+  [
+   -2.49932,
+   43.06107,
+   220
+  ],
+  [
+   -2.49986,
+   43.06101,
+   220
+  ],
+  [
+   -2.50343,
+   43.06004,
+   233
+  ],
+  [
+   -2.50353,
+   43.06004,
+   233
+  ],
+  [
+   -2.50327,
+   43.06022,
+   228
+  ],
+  [
+   -2.5046,
+   43.0601,
+   229
+  ],
+  [
+   -2.50476,
+   43.05988,
+   234
+  ]
+ ],
+ "status": {
+  "level": "oficial",
+  "share": 1.0
+ },
+ "refs": [
+  "GR 121"
+ ],
+ "drv": [
+  50,
+  60,
+  30
+ ],
+ "photos": [
+  {
+   "f": "murugain.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Murugain_gurutzea.jpg",
+   "art": "Gartxoak",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Murugain gurutzea"
+  },
+  {
+   "f": "murugain_1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Murugain_eta_Udalaitz.jpg",
+   "art": "Gartxoak",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Murugain eta Udalaitz"
+  },
+  {
+   "f": "murugain_2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Murugain_mendia.jpg",
+   "art": "Gartxoak",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Murugain mendia"
+  }
+ ]
+}

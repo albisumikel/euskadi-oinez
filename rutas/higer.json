@@ -11,9 +11,9 @@
  "gq": "Hondarribia",
  "months": [1,1,2,2,2,2,2,2,2,2,2,1],
  "lead": {
-  "es": "Del puerto de Hondarribia al faro del cabo Higer, donde termina la costa vasca peninsular.",
+  "es": "Del puerto de Hondarribia al faro del cabo Higer, en el extremo oriental de la costa, frente a Hendaia.",
   "eu": "Hondarribiko portutik Higer lurmuturreko itsasargira, penintsulako euskal kostaldearen amaierara.",
-  "en": "From the harbour at Hondarribia to the lighthouse on Cape Higer, at the eastern end of the Spanish Basque coast."
+  "en": "From the harbour at Hondarribia to the lighthouse on Cape Higer, at the eastern end of the coast, facing Hendaia."
  },
  "refs": ["GR 11","GR 121"],
  "src": [["OpenStreetMap","https://www.openstreetmap.org/#map=14/43.3927/-1.7898"]],
@@ -36,14 +36,14 @@
    "page": "https://commons.wikimedia.org/wiki/File:Faro_de_Higuer_-_panoramio.jpg",
    "art": "cisko66",
    "lic": "CC BY 3.0",
-   "alt": "Faro de Higuer - panoramio"
+   "alt": "Hondarribia · Higer"
   },
   {
    "f": "higer_2.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Cape_Higuer_-_Hondarribia,_Spain_-_July_16,_2024_05.jpg",
    "art": "Giorgio Galeotti",
    "lic": "CC BY-SA 4.0",
-   "alt": "Cape Higuer - Hondarribia, Spain - July 16, 2024 05"
+   "alt": "Hondarribia · Higer"
   },
   {
    "f": "higer_3.jpg",

@@ -13,7 +13,7 @@
  "lead": {
   "es": "De Donostia a Pasaia por el monte Ulia: miradores sobre la Zurriola, acantilados y faro, y la motora a Pasai Donibane.",
   "eu": "Donostiatik Pasaiara Ulia mendian zehar: Zurriolaren gaineko begiratokiak, itsaslabarrak eta itsasargia, eta motora Pasai Donibanera.",
-  "en": "San Sebastián to Pasaia over Mount Ulia: viewpoints over Zurriola beach, cliffs and a lighthouse, then the ferry boat to Pasai Donibane."
+  "en": "Donostia to Pasaia over Mount Ulia: viewpoints over Zurriola beach, cliffs and a lighthouse, then the ferry boat to Pasai Donibane."
  },
  "refs": ["CdN","GR 121"],
  "src": [
@@ -40,7 +40,7 @@
    "page": "https://commons.wikimedia.org/wiki/File:Pla%C5%BEa_-_panoramio.jpg",
    "art": "nikola_pu",
    "lic": "CC BY-SA 3.0",
-   "alt": "Plaža - panoramio"
+   "alt": "Ulia · Donostia–Pasaia"
   }
  ],
  "wikiloc": [
@@ -64,7 +64,7 @@
   },
   {
    "u": "/rutas-senderismo/20140716-circular-ulia-por-la-senda-del-litoral-7305180",
-   "n": "(20140716) Circular Ulia por la senda del litoral.",
+   "n": "(20140716) Circular Ulia por la senda del litoral",
    "km": 11.4,
    "up": 504,
    "r": 4.7,
