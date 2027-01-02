@@ -1,0 +1,68 @@
+{
+ "id": "izazpi",
+ "r": "goierri",
+ "name": "Izazpi",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "oab",
+ "start": "Ermita de La Antigua (Zumarraga)",
+ "gq": "Ermita de La Antigua Zumarraga",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "De la ermita de La Antigua al monte de Zumarraga, por Beloki y el cordal, con Txindoki y Aizkorri a los lados.",
+  "eu": "Antiguako ermitatik Zumarragako mendira, Belokitik eta gailurreriatik, Txindoki eta Aizkorri alboetan.",
+  "en": "From the chapel of La Antigua to the hill of Zumarraga, over Beloki and along the ridge, with Txindoki and Aizkorri on either side."
+ },
+ "src": [
+  [
+   "OpenStreetMap",
+   "https://www.openstreetmap.org/#map=14/43.1066/-2.2793"
+  ]
+ ],
+ "ll": [
+  43.1066,
+  -2.27928
+ ],
+ "way": [
+  [
+   "Beloki",
+   43.09503,
+   -2.30288
+  ]
+ ],
+ "input": {
+  "waypoints": [
+   [
+    43.09205,
+    -2.30413
+   ],
+   [
+    43.09503,
+    -2.30288
+   ],
+   [
+    43.10753,
+    -2.28474
+   ],
+   [
+    43.1066,
+    -2.27928
+   ]
+  ]
+ }
+}

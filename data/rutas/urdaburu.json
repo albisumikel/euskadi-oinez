@@ -1,0 +1,54 @@
+{
+ "id": "urdaburu",
+ "r": "donostialdea",
+ "name": "Urdaburu",
+ "ic": "peak",
+ "tags": [
+  "summit",
+  "family"
+ ],
+ "type": "oab",
+ "start": "Listorreta (Errenteria)",
+ "gq": "Listorreta Errenteria",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Desde el área recreativa de Listorreta al monte de Errenteria, con Aiako Harria a un lado y la costa al otro.",
+  "eu": "Listorretako aisialdi-gunetik Errenteriako mendira, Aiako Harria alde batean eta kostaldea bestean.",
+  "en": "From the Listorreta picnic area to the hill of Errenteria, with Aiako Harria on one side and the coast on the other."
+ },
+ "src": [
+  [
+   "OpenStreetMap",
+   "https://www.openstreetmap.org/#map=14/43.2372/-1.9008"
+  ]
+ ],
+ "ll": [
+  43.2372,
+  -1.90084
+ ],
+ "input": {
+  "waypoints": [
+   [
+    43.26749,
+    -1.90121
+   ],
+   [
+    43.2372,
+    -1.90084
+   ]
+  ]
+ }
+}

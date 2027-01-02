@@ -1,0 +1,66 @@
+{
+ "id": "ungino",
+ "r": "ayala",
+ "name": "Ungino",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "oab",
+ "start": "Madaria",
+ "gq": "Madaria Ayala Álava",
+ "months": [
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1,
+  0
+ ],
+ "lead": {
+  "es": "Desde Madaria al peñón que sobresale en la sierra Salvada, por el portillo de Atatxa. Corto y muy empinado.",
+  "eu": "Madariatik Gorobel mendilerroan nabarmentzen den haitzera, Atatxako mendatetik. Laburra eta oso malkartsua.",
+  "en": "From Madaria to the crag that juts out of the Sierra Salvada, through the Atatxa gap. Short and very steep."
+ },
+ "note": {
+  "es": "El borde de la sierra cae a plomo: no te acerques con niebla o viento. Con nieve o hielo el portillo es peligroso.",
+  "eu": "Mendilerroaren ertza zuzen-zuzen erortzen da: ez hurbildu lainoarekin edo haizearekin. Elurrarekin edo izotzarekin mendatea arriskutsua da.",
+  "en": "The edge of the range drops sheer: stay away from it in fog or wind. With snow or ice the gap is dangerous."
+ },
+ "src": [
+  [
+   "Wikiloc",
+   "https://es.wikiloc.com/waypoints/QfBjWh/ungino"
+  ],
+  [
+   "OpenStreetMap",
+   "https://www.openstreetmap.org/#map=15/43.0328/-3.1016"
+  ]
+ ],
+ "ll": [
+  43.03281,
+  -3.10155
+ ],
+ "input": {
+  "waypoints": [
+   [
+    43.04397,
+    -3.08523
+   ],
+   [
+    43.02888,
+    -3.10628
+   ],
+   [
+    43.03281,
+    -3.10155
+   ]
+  ]
+ }
+}

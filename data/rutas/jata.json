@@ -1,0 +1,77 @@
+{
+ "id": "jata",
+ "r": "mungialdea",
+ "name": "Jata",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "loop",
+ "start": "Bakio",
+ "gq": "Bakio",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Circular desde Bakio al monte que queda encima de la playa, pasando por la ermita de San Miguel de Zumetzaga.",
+  "eu": "Bakiotik abiatuta, hondartzaren gainean dagoen mendira, Zumetzagako Done Mikel ermitatik pasatuz.",
+  "en": "A loop from Bakio to the hill above the beach, past the chapel of San Miguel de Zumetzaga."
+ },
+ "src": [
+  [
+   "Deia",
+   "https://www.deia.eus/rutas-y-naturaleza/2023/03/24/inmediaciones-jata-6606198.html"
+  ],
+  [
+   "OpenStreetMap",
+   "https://www.openstreetmap.org/#map=14/43.4040/-2.8421"
+  ]
+ ],
+ "ll": [
+  43.40403,
+  -2.8421
+ ],
+ "way": [
+  [
+   "San Miguel de Zumetzaga",
+   43.39835,
+   -2.82338
+  ],
+  [
+   "Jatatxiki",
+   43.4138,
+   -2.84451
+  ]
+ ],
+ "input": {
+  "waypoints": [
+   [
+    43.42304,
+    -2.81426
+   ],
+   [
+    43.39835,
+    -2.82338
+   ],
+   [
+    43.40403,
+    -2.8421
+   ],
+   [
+    43.4138,
+    -2.84451
+   ]
+  ]
+ }
+}

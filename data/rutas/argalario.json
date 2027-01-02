@@ -1,0 +1,64 @@
+{
+ "id": "argalario",
+ "r": "bilbao",
+ "name": "Argalario",
+ "ic": "peak",
+ "tags": [
+  "summit"
+ ],
+ "type": "oab",
+ "start": "Larreineta (estación del funicular)",
+ "gq": "Funicular de Larreineta",
+ "months": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Por la antigua zona minera desde el funicular de Larreineta hasta el Argalario, con la ría y Bilbao debajo.",
+  "eu": "Meatze-eremu zaharrean zehar, Larreinetako funikularretik Argalarioraino, itsasadarra eta Bilbo azpian.",
+  "en": "Across the old mining area from the Larreineta funicular to Argalario, with the estuary and Bilbao below."
+ },
+ "src": [
+  [
+   "OpenStreetMap",
+   "https://www.openstreetmap.org/#map=14/43.2736/-3.0245"
+  ]
+ ],
+ "ll": [
+  43.27363,
+  -3.02446
+ ],
+ "way": [
+  [
+   "La Arboleda",
+   43.28418,
+   -3.05458
+  ]
+ ],
+ "input": {
+  "waypoints": [
+   [
+    43.2926,
+    -3.0488
+   ],
+   [
+    43.28418,
+    -3.05458
+   ],
+   [
+    43.27363,
+    -3.02446
+   ]
+  ]
+ }
+}

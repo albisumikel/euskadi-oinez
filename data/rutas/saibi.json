@@ -1,0 +1,62 @@
+{
+ "id": "saibi",
+ "r": "durangaldea",
+ "name": "Saibi",
+ "ic": "peak",
+ "tags": [
+  "summit",
+  "family"
+ ],
+ "type": "loop",
+ "start": "Toki Alai (Urkiola)",
+ "gq": "Toki Alai Urkiola",
+ "months": [
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "lead": {
+  "es": "Paseo por prados desde el puerto de Urkiola hasta la cruz del Saibi, el mejor balcón sobre Anboto, Mugarra y Untzillaitz.",
+  "eu": "Urkiolako mendatetik Saibiko gurutzeraino larreetan zehar, Anboto, Mugarra eta Untzillaitzen aurrez aurre.",
+  "en": "A grassy walk from the Urkiola pass to the cross on Saibi, with Anboto, Mugarra and Untzillaitz lined up in front."
+ },
+ "src": [
+  [
+   "Deia",
+   "https://www.deia.eus/rutas-y-naturaleza/2022/08/17/urkiola-caminos-olvidados-sendas-magicas-5920766.amp.html"
+  ],
+  [
+   "OpenStreetMap",
+   "https://www.openstreetmap.org/#map=15/43.0987/-2.6671"
+  ]
+ ],
+ "ll": [
+  43.09869,
+  -2.66707
+ ],
+ "input": {
+  "waypoints": [
+   [
+    43.1005,
+    -2.65086
+   ],
+   [
+    43.09869,
+    -2.66707
+   ],
+   [
+    43.09932,
+    -2.6577
+   ]
+  ]
+ }
+}
