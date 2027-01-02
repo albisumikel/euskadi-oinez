@@ -1,7 +1,53 @@
-1 rutas pendientes
-## ulia
-   trazado (brouter): 6.3 km, +350 m, ≈ 2 h 15, dificultad 1, cima 219 m
-   aviso: Overpass no respondió, la ruta queda como "calculada": https://overpass-api.de/api/interpreter: HTTP Error 502: Bad Gateway
+6 rutas pendientes
+## argalario
+   trazado (brouter): 12.3 km, +480 m, ≈ 4 h, dificultad 2, cima 549 m
    señalización: 0% sobre senderos marcados [] -> calculada
-   en coche: Bilbao 80 min, Donostia 5 min, Vitoria 80 min
-   ortofoto de detalle: 3072x4096 px, 1.9 MB
+   en coche: Bilbao 25 min, Donostia 95 min, Vitoria 70 min
+   ortofoto de detalle: 2816x4864 px, 3.5 MB
+   aviso: Commons no respondió: 'query'
+## izazpi
+   trazado (brouter): 9.0 km, +610 m, ≈ 3 h 45, dificultad 2, cima 970 m
+   señalización: 27% sobre senderos marcados ['GR 286'] -> calculada
+   en coche: Bilbao 60 min, Donostia 50 min, Vitoria 45 min
+   ortofoto de detalle: 2560x4352 px, 2.6 MB
+   aviso: Commons no respondió: 'query'
+## jata
+   trazado (brouter): 11.4 km, +670 m, ≈ 4 h 15, dificultad 2, cima 597 m
+   señalización: 50% sobre senderos marcados ['GR 280', 'GR 123'] -> calculada
+   en coche: Bilbao 30 min, Donostia 95 min, Vitoria 85 min
+   ortofoto de detalle: 2560x5632 px, 3.0 MB
+   aviso: Commons no respondió: 'query'
+## saibi
+   trazado (brouter): 3.7 km, +210 m, ≈ 1 h 15, dificultad 1, cima 943 m
+   señalización: 89% sobre senderos marcados ['PR-BI 83', 'PR-BI 80', 'GR 12', 'GR 282'] -> oficial
+   en coche: Bilbao 40 min, Donostia 65 min, Vitoria 35 min
+   ortofoto de detalle: 2304x4096 px, 2.0 MB
+   16 fotos candidatas en Commons: elige las buenas en input.photos_pick (números desde 0)
+     0: File:Saibiko erpin geodesikoa.jpg · https://commons.wikimedia.org/wiki/File:Saibiko_erpin_geodesikoa.jpg
+     1: File:Saibi (cruz).jpg · https://commons.wikimedia.org/wiki/File:Saibi_(cruz).jpg
+     2: File:Urkiola - Saibi - Vaca 02.jpg · https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Vaca_02.jpg
+     3: File:Urkiola - Saibi - Vaca 01.jpg · https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Vaca_01.jpg
+     4: File:Paisaje Saibigain.jpg · https://commons.wikimedia.org/wiki/File:Paisaje_Saibigain.jpg
+     5: File:Urkiola - Saibi - Camino 01.jpg · https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Camino_01.jpg
+     6: File:Cumbre Saibigain con poste indicador.jpg · https://commons.wikimedia.org/wiki/File:Cumbre_Saibigain_con_poste_indicador.jpg
+     7: File:Urkiola - Saibi - Caballos 02.jpg · https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Caballos_02.jpg
+     8: File:Urkiola - Saibi - Caballos 02 (cropped).jpg · https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Caballos_02_(cropped).jpg
+     9: File:Urkiola - panoramio.jpg · https://commons.wikimedia.org/wiki/File:Urkiola_-_panoramio.jpg
+     10: File:Urkiola - panoramio (1).jpg · https://commons.wikimedia.org/wiki/File:Urkiola_-_panoramio_(1).jpg
+     11: File:Abadiño ermita de Santa Apolonia.jpg · https://commons.wikimedia.org/wiki/File:Abadi%C3%B1o_ermita_de_Santa_Apolonia.jpg
+     12: File:Urkiola - Aldazitala 01.jpg · https://commons.wikimedia.org/wiki/File:Urkiola_-_Aldazitala_01.jpg
+     13: File:Urkiola.(Abadin̈o) - Urkiola Natural Park - Tagzania - 1791115692756.jpg · https://commons.wikimedia.org/wiki/File:Urkiola.(Abadin%CC%88o)_-_Urkiola_Natural_Park_-_Tagzania_-_1791115692756.jpg
+     14: File:Urkiola.(Abadin̈o) - Urkiola Natural Park - Tagzania - 1791115692669.jpg · https://commons.wikimedia.org/wiki/File:Urkiola.(Abadin%CC%88o)_-_Urkiola_Natural_Park_-_Tagzania_-_1791115692669.jpg
+     15: File:P1090177 Urkiola Horses - panoramio.jpg · https://commons.wikimedia.org/wiki/File:P1090177_Urkiola_Horses_-_panoramio.jpg
+## ungino
+   trazado (brouter): 6.8 km, +660 m, ≈ 3 h 30, dificultad 2, cima 1.097 m
+   señalización: 3% sobre senderos marcados [] -> calculada
+   en coche: Bilbao 40 min, Donostia 100 min, Vitoria 50 min
+   ortofoto de detalle: 2304x4352 px, 2.2 MB
+   aviso: Commons no respondió: 'query'
+## urdaburu
+   trazado (brouter): 10.3 km, +480 m, ≈ 3 h 30, dificultad 2, cima 593 m
+   señalización: 83% sobre senderos marcados ['SL-GI 1003', 'PR-GI 1003', 'GR 121'] -> oficial
+   en coche: Bilbao 80 min, Donostia 20 min, Vitoria 85 min
+   ortofoto de detalle: 2048x5632 px, 2.5 MB
+   aviso: Commons no respondió: 'query'
