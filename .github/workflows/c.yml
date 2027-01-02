@@ -1,6 +1,6 @@
 name: Catalogo
 on: {push: {branches: [catalogo-od]}}
-permissions: {contents: read}
+permissions: {contents: write}
 jobs:
   c:
     runs-on: ubuntu-latest
@@ -8,3 +8,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 p.py
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git checkout --orphan catalogo-datos; git rm -rq --cached .; git add -f of.json; git commit -qm datos; git push -qf origin catalogo-datos
