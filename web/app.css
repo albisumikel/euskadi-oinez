@@ -210,3 +210,6 @@ dialog{border:0;padding:0;width:min(520px,100vw);max-height:min(800px,92dvh);bac
 .svk{margin:34px var(--g) 0;max-width:70ch}.svk p{color:var(--mute);margin-bottom:14px}.cpl{width:100%;padding:12px;font:inherit;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 :root{--star:#a66a00}
 @media(max-width:860px){.esc{grid-template-columns:1fr;gap:38px}.rate{grid-template-columns:1fr;gap:18px}.rsum{text-align:left;display:flex;align-items:baseline;gap:10px;max-width:none}.rsum b{display:inline;font-size:44px}.es li div>a{font-size:18px}.pkg{margin-top:26px}}
+
+/* official weather warnings: the colour is Euskalmet's, the words say it too */
+.als{display:grid;gap:8px;margin-bottom:22px}.als:empty{display:none}.av{display:flex;gap:14px;align-items:flex-start;padding:15px 17px;color:#0c2630;max-width:70ch}.av .ic{flex:none;margin-top:1px}.av b{font-size:19px;font-weight:700}.av p{margin:4px 0 5px;font-size:17px;line-height:1.4}.av span{font-size:14.5px;font-weight:600}.av1{background:#ffd633}.av2{background:#ff9d3c}.av3{background:#a81717;color:#fff}

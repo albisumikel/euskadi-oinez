@@ -4,5 +4,6 @@
  "votos": {
   "url": "https://votos.euskadioinez.com/"
  },
- "vuelos_reserva": "https://github.com/albisumikel/euskadi-oinez/releases/download/vuelos/"
+ "vuelos_reserva": "https://github.com/albisumikel/euskadi-oinez/releases/download/vuelos/",
+ "avisos": "https://raw.githubusercontent.com/albisumikel/euskadi-oinez/avisos/avisos.json"
 }

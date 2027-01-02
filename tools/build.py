@@ -194,10 +194,19 @@ def site_config():
     rs = (cfg.get('vuelos_reserva') or '').strip()   # the same films somewhere else, for when the first place does not answer
     if rs and not re.fullmatch(r'https://[\w.-]+/([\w-]+/)*', rs):
         sys.exit('data/sitio.json: vuelos_reserva debe ser una dirección https que acabe en /')
+    av = (cfg.get('avisos') or '').strip()   # Euskalmet's warnings, left there every half hour by .github/workflows/avisos.yml
+    if av and not re.fullmatch(r'https://[\w./-]+\.json', av):
+        sys.exit('data/sitio.json: avisos debe ser la dirección https de un .json')
     vo = cfg.get('votos') or None   # {"url": "https://votos.euskadioinez.com/"}: without it nobody can vote
     if vo and not (re.fullmatch(r'https://[\w.-]+/', vo.get('url', ''))):
         sys.exit('data/sitio.json: votos necesita "url" (https, acabada en /)')
-    return {'cloudflare_analytics': tok, 'vuelos': vu, 'reserva': rs, 'votos': vo}
+    return {'cloudflare_analytics': tok, 'vuelos': vu, 'reserva': rs, 'avisos': av, 'votos': vo}
+
+
+def alert_zones(url, preview):
+    """Which of Euskalmet's warning areas each route is in (tools/avisos_zonas.json). The preview cannot reach them and shows an example"""
+    z = json.load(open(f'{ROOT}/tools/avisos_zonas.json', encoding='utf-8')); k = list(z['zonas'])
+    return {'u': '' if preview else url, 'Z': z['zonas'], 'R': {r: ''.join(str(k.index(x)) for x in v) for r, v in z['rutas'].items()}}
 
 
 SITE = None
@@ -309,7 +318,8 @@ def main():
     data = dict(FLY=fly, CIMA=summits(out, a.hd, a.preview), FLYB='vuelo/', FLYR=SITE['vuelos'], **({'FLYS': SITE['reserva']} if SITE['vuelos'] and SITE['reserva'] else {}), COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
                 WAY={r['id']: r['way'] for r in routes if r.get('way')}, MAP=mapa, BUILT=date.today().isoformat(), STATS=bool(SITE['cloudflare_analytics']),
                 PARK={k: v for k, v in json.load(open(f'{ROOT}/data/aparca.json', encoding='utf-8')).items() if any(r['id'] == k for r in routes)},
-                PARKN=json.load(open(f'{ROOT}/data/aparca_notas.json', encoding='utf-8')), **({'VOTOS': SITE['votos']} if SITE['votos'] and not a.preview else {}))
+                PARKN=json.load(open(f'{ROOT}/data/aparca_notas.json', encoding='utf-8')), **({'VOTOS': SITE['votos']} if SITE['votos'] and not a.preview else {}),
+                **({'AV': alert_zones(SITE['avisos'], a.preview)} if SITE['avisos'] else {}))
     write(f'{out}/data.js', 'window.EO=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     write(f'{out}/routes.json', json.dumps({r['id']: r['track'] for r in routes}, separators=(',', ':')))
     write(f'{out}/wl.json', json.dumps({r['id']: r['wikiloc'] for r in routes if r.get('wikiloc')}, ensure_ascii=False, separators=(',', ':')))

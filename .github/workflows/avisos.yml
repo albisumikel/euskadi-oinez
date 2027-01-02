@@ -1,0 +1,25 @@
+# Lee cada hora los avisos oficiales de Euskalmet y los deja en la rama "avisos", de donde los coge la web.
+# Necesita los secretos EUSKALMET_KEY (la clave privada entera) y EUSKALMET_EMAIL. GitHub solo lo ejecuta desde main.
+name: Avisos
+on:
+  schedule: [{cron: '11,41 * * * *'}]
+  workflow_dispatch:
+  push: {branches: [avisos-prueba]}
+permissions: {contents: write}
+concurrency: avisos
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          EUSKALMET_KEY: ${{ secrets.EUSKALMET_KEY }}
+          EUSKALMET_EMAIL: ${{ secrets.EUSKALMET_EMAIL }}
+        run: |
+          if [ -z "$EUSKALMET_KEY" ] || [ -z "$EUSKALMET_EMAIL" ]; then echo "::notice::Faltan los secretos de Euskalmet: no se leen avisos"; exit 0; fi
+          pip install --quiet 'pyjwt[crypto]' tzdata
+          mkdir s; python3 tools/avisos.py s/avisos.json
+          cd s; git init -q; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Avisos de Euskalmet"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/avisos

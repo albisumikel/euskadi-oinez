@@ -81,11 +81,23 @@ export function mas(C){
  // asks for the pass shortly before the stars are on screen
  const RIO='IntersectionObserver'in window?new IntersectionObserver(l=>{if(l.some(x=>x.isIntersecting)&&EO.VOTOS)pass().catch(()=>{})},{rootMargin:'700px'}):null;
 
+ // ---------- Euskalmet's official warnings for the area of a route (EO.AV), read every half hour by a job of our own ----------
+ const AVC={1:['Aviso amarillo','Abisu horia','Yellow warning'],2:['Alerta naranja','Alerta laranja','Orange warning'],3:['Alarma roja','Alarma gorria','Red warning']},AVK=EO.AV?Object.keys(EO.AV.Z):[],AVW='https://www.euskalmet.euskadi.eus/';
+ let AVP=null;const ymd=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(d),avs=()=>AVP=AVP||fetch(EO.AV.u,{cache:'no-cache',signal:AbortSignal.timeout?.(9000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{if(Date.now()/1e3-j.t>5*3600)throw new Error('old');return j}).catch(()=>{AVP=null;return null});
+ async function alerts(h){const e=$('al');if(!EO.AV||!e)return;const zs=[...(EO.AV.R[h.id]||'')].map(i=>AVK[i]),nm=z=>L(...EO.AV.Z[z]),td=ymd(new Date()),tm=ymd(new Date(Date.now()+864e5)),link=t=>`<a href="${AVW}" target="_blank" rel="noopener">${t}</a>`;if(!zs.length)return;
+  const ex=!EO.AV.u,j=ex?{t:Date.now()/1e3,z:{[zs[0]]:[[td,1,'','Ejemplo: viento fuerte en zonas expuestas, con rachas de 90 km/h.','Adibidea: haize bortitza leku irekietan, 90 km/h-ko boladekin.']]}}:await avs();if($('al')!==e)return;
+  if(!j||zs.some(z=>!j.z[z])){e.innerHTML=`<p class="nt">${L('No se han podido leer los avisos oficiales de Euskalmet.','Ezin izan dira Euskalmeten abisu ofizialak irakurri.','Euskalmet’s official warnings could not be read.')} ${link(L('Míralos en su web','Ikusi haien webgunean','See them on its website'))}.</p>`;return}
+  const G=new Map();for(const z of zs)for(const a of j.z[z])if(a[0]>=td){const k=a.slice(0,4).join('|');(G.get(k)||G.set(k,{a,z:[]}).get(k)).z.push(z)}
+  const l=[...G.values()].sort((x,y)=>x.a[0].localeCompare(y.a[0])||y.a[1]-x.a[1]),day=d=>d===td?L('hoy','gaur','today'):d===tm?L('mañana','bihar','tomorrow'):lang()==='eu'?fmtDate(d):new Date(d+'T12:00').toLocaleDateString(lang()==='en'?'en-GB':'es-ES',{weekday:'long',day:'numeric',month:'long'}),lg=lang();
+  const at=new Date(j.t*1e3).toLocaleTimeString(lg==='en'?'en-GB':'es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}),src=`${ex?L('Ejemplo de la vista previa. ','Aurrebistako adibidea. ','Example for the preview. '):''}${L(`Avisos oficiales de ${link('Euskalmet')}, leídos a las ${at}.`,`${link('Euskalmet')}en abisu ofizialak, ${at}(e)an irakurriak.`,`Official warnings from ${link('Euskalmet')}, read at ${at}.`)}`;
+  e.innerHTML=l.length?l.map(({a,z})=>{const t=lg==='eu'&&a[4]||a[3];return `<div class="av av${a[1]}">${ic('warn',26)}<div><b>${L(...AVC[a[1]])}, ${day(a[0])}</b>${t?`<p${lg==='eu'&&a[4]?'':' lang="es"'}>${esc(t)}</p>`:''}<span>${z.map(nm).join(', ')}</span></div></div>`}).join('')+`<p class="nt">${src}</p>`
+   :`<p class="nt">${L(`Euskalmet no tiene avisos para esta zona (${zs.map(nm).join(', ')}).`,`Euskalmetek ez du abisurik eremu honetarako (${zs.map(nm).join(', ')}).`,`Euskalmet has no warnings for this area (${zs.map(nm).join(', ')}).`)} ${src}</p>`}
+
  // ---------- the five hills ----------
  const bocT=()=>L('Los montes bocineros','Deiadar-mendiak','The horn-blowing hills');
  function renderBoc(){const v=$('view'),l=BOC.map(id=>H.find(h=>h.id===id)).filter(Boolean),n=l.filter(h=>done()[h.id]).length;v.className='lst';
   v.innerHTML=`<div class="hd"><h1>${bocT()}</h1><p class="sub">${L('Cinco cimas de Bizkaia desde las que, según la tradición, se llamaba a las Juntas Generales con cuernos y hogueras. Cada una era de una merindad distinta.','Bizkaiko bost gailur: tradizioaren arabera, adarrak joz eta suak piztuz handik deitzen zen Batzar Nagusietara. Bakoitza merindade batekoa zen.','Five summits of Bizkaia from which, by tradition, horns and bonfires called people to the General Assemblies. Each one belonged to a different district.')}</p><p class="sub">${km(l.reduce((a,h)=>a+h.km,0))}, +${mt(l.reduce((a,h)=>a+h.gain,0))} ${L('entre las cinco','bosten artean','for the five of them')}. ${L(`Llevas ${n} de 5.`,`5etik ${n} egin dituzu.`,`You have done ${n} of 5.`)}</p></div><ul class="wall">${wall(l)}</ul><p class="nt">${L('Su historia, en','Haien historia:','Their history, at')} <a href="https://www.bizkaiatalent.eus/pais-vasco-te-espera/senas-de-identidad/montes-bocineros-llamada" target="_blank" rel="noopener">Bizkaia Talent</a>.</p>${foot()}`}
 
  const rated=()=>Object.values(VT).some(v=>v[0]>=MINV);
- return {matchQ,parking,eatSleep,rate,stars,fair,rated,votesOn,renderBoc,bocT,BOC}
+ return {alerts,matchQ,parking,eatSleep,rate,stars,fair,rated,votesOn,renderBoc,bocT,BOC}
 }
