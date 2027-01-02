@@ -1,0 +1,11 @@
+name: Mirar avisos
+on: {push: {branches: [avisos-prueba]}}
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: {EUSKALMET_KEY: "${{ secrets.EUSKALMET_KEY }}", EUSKALMET_EMAIL: "${{ secrets.EUSKALMET_EMAIL }}"}
+        run: |
+          echo "clave: ${#EUSKALMET_KEY} letras, correo: ${#EUSKALMET_EMAIL} letras"
+          pip install --quiet 'pyjwt[crypto]' tzdata; python3 tools/mira.py; echo MIRADO

@@ -1,0 +1,368 @@
+{
+ "zonas": {
+  "BIZKAIA_COAST": [
+   "Costa de Bizkaia",
+   "Bizkaiko kostaldea",
+   "Bizkaia coast"
+  ],
+  "BIZKAIA_INTERIOR": [
+   "Interior de Bizkaia",
+   "Bizkaiko barnealdea",
+   "Inland Bizkaia"
+  ],
+  "GIPUZKOA_COAST": [
+   "Costa de Gipuzkoa",
+   "Gipuzkoako kostaldea",
+   "Gipuzkoa coast"
+  ],
+  "GIPUZKOA_INTERIOR": [
+   "Interior de Gipuzkoa",
+   "Gipuzkoako barnealdea",
+   "Inland Gipuzkoa"
+  ],
+  "CANTABRIAN_VALLEYS": [
+   "Valles cantábricos de Álava",
+   "Arabako kantauriar haranak",
+   "Cantabrian valleys of Álava"
+  ],
+  "TRANSITION": [
+   "Zona de transición (centro de Álava)",
+   "Trantsizio-eremua (Arabako erdialdea)",
+   "Transition zone (central Álava)"
+  ],
+  "CORE": [
+   "Eje del Ebro",
+   "Ebroko ardatza",
+   "Ebro axis"
+  ]
+ },
+ "rutas": {
+  "adarra": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "aiako": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "aitzondo": [
+   "GIPUZKOA_COAST",
+   "GIPUZKOA_INTERIOR"
+  ],
+  "aitzorrotz": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "aitzulo": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "aizkorri-otzaurte": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "aizkorri": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "akarregi": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "albina": [
+   "TRANSITION"
+  ],
+  "aldabide": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "alluitz": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "anana": [
+   "TRANSITION"
+  ],
+  "anboto-arrazola": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "anboto": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "andasto": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "andatza": [
+   "GIPUZKOA_COAST",
+   "GIPUZKOA_INTERIOR"
+  ],
+  "aratz": [
+   "TRANSITION"
+  ],
+  "argalario": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "arkamo": [
+   "TRANSITION"
+  ],
+  "armanon": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "armintza": [
+   "BIZKAIA_COAST"
+  ],
+  "arno": [
+   "GIPUZKOA_COAST",
+   "GIPUZKOA_INTERIOR"
+  ],
+  "artubi": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "atxarre": [
+   "BIZKAIA_COAST"
+  ],
+  "ausa": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "bizkargi": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "burbona": [
+   "TRANSITION"
+  ],
+  "elgea": [
+   "TRANSITION"
+  ],
+  "eretza": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "erlaitz": [
+   "GIPUZKOA_COAST",
+   "GIPUZKOA_INTERIOR"
+  ],
+  "erlo": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "ernio": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "eskutxi": [
+   "CANTABRIAN_VALLEYS"
+  ],
+  "flysch": [
+   "GIPUZKOA_COAST"
+  ],
+  "ganekogorta-zollo": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "ganekogorta": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "ganguren": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "garaio": [
+   "TRANSITION"
+  ],
+  "gaztelugatxe": [
+   "BIZKAIA_COAST"
+  ],
+  "getaria": [
+   "GIPUZKOA_COAST"
+  ],
+  "getxo": [
+   "BIZKAIA_COAST"
+  ],
+  "gorbeia-etxaguen": [
+   "BIZKAIA_INTERIOR",
+   "TRANSITION"
+  ],
+  "gorbeia-sarria": [
+   "TRANSITION",
+   "BIZKAIA_INTERIOR"
+  ],
+  "gorbeia": [
+   "BIZKAIA_INTERIOR",
+   "TRANSITION"
+  ],
+  "gorliz": [
+   "BIZKAIA_COAST"
+  ],
+  "grazal": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "gujuli": [
+   "TRANSITION"
+  ],
+  "higer": [
+   "GIPUZKOA_COAST"
+  ],
+  "iturrieta": [
+   "TRANSITION"
+  ],
+  "itxina": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "izazpi": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "izki": [
+   "TRANSITION"
+  ],
+  "jaizkibel": [
+   "GIPUZKOA_COAST"
+  ],
+  "jata": [
+   "BIZKAIA_COAST"
+  ],
+  "kalamua": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "kamaraka": [
+   "CANTABRIAN_VALLEYS"
+  ],
+  "kapildui": [
+   "TRANSITION"
+  ],
+  "karakate": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "karria": [
+   "TRANSITION"
+  ],
+  "kolitza": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "kripan": [
+   "CORE"
+  ],
+  "laguardia": [
+   "CORE"
+  ],
+  "lekeitio": [
+   "BIZKAIA_COAST"
+  ],
+  "matxitxako": [
+   "BIZKAIA_COAST"
+  ],
+  "mendizorrotz": [
+   "GIPUZKOA_COAST"
+  ],
+  "moro": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "mugarra": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "mundaka": [
+   "BIZKAIA_COAST"
+  ],
+  "murumendi": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "nervion": [
+   "CANTABRIAN_VALLEYS"
+  ],
+  "ogono": [
+   "BIZKAIA_COAST"
+  ],
+  "oiz": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "oketa": [
+   "TRANSITION"
+  ],
+  "olarizu": [
+   "TRANSITION"
+  ],
+  "olazar": [
+   "TRANSITION"
+  ],
+  "oma": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "opakua": [
+   "TRANSITION"
+  ],
+  "pagasarri": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "pagoeta": [
+   "GIPUZKOA_COAST",
+   "GIPUZKOA_INTERIOR"
+  ],
+  "palomares": [
+   "CORE"
+  ],
+  "peregana": [
+   "CANTABRIAN_VALLEYS"
+  ],
+  "saibi": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "salburua": [
+   "TRANSITION"
+  ],
+  "sanadrian": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "santirso": [
+   "TRANSITION"
+  ],
+  "saturraran": [
+   "GIPUZKOA_COAST"
+  ],
+  "serantes": [
+   "BIZKAIA_COAST"
+  ],
+  "sollube": [
+   "BIZKAIA_COAST",
+   "BIZKAIA_INTERIOR"
+  ],
+  "sopela": [
+   "BIZKAIA_COAST"
+  ],
+  "tologorri": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "tolono": [
+   "CORE"
+  ],
+  "txarlazo": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "txindoki": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "udalatx": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "ulia": [
+   "GIPUZKOA_COAST"
+  ],
+  "ungino": [
+   "CANTABRIAN_VALLEYS"
+  ],
+  "urbia": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "urdaburu": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "urko": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "urregarai": [
+   "BIZKAIA_INTERIOR"
+  ],
+  "usurbe": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "uzturre": [
+   "GIPUZKOA_INTERIOR"
+  ],
+  "valderejo": [
+   "TRANSITION"
+  ],
+  "zaldiaran": [
+   "TRANSITION"
+  ],
+  "zarautz": [
+   "GIPUZKOA_COAST"
+  ],
+  "zumaia": [
+   "GIPUZKOA_COAST"
+  ]
+ }
+}
