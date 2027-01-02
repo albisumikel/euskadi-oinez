@@ -1,0 +1,31 @@
+name: Catalogo
+on: {push: {branches: [catalogo-od]}}
+permissions: {contents: read}
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          curl -sSL -m 120 -o d.json https://opendata.euskadi.eus/contenidos/ds_general/catalogo_datos_opendata/opendata/datasets.json; ls -l d.json; head -c 1500 d.json; echo
+          python3 - <<'P'
+          import json,re
+          s=open('d.json','rb').read()
+          try: t=s.decode('utf8')
+          except: t=s.decode('latin1')
+          t=t[t.index(min([c for c in '[{' if c in t],key=t.index)):]
+          d=json.loads(t)
+          def rows(x):
+              if isinstance(x,list) and x and isinstance(x[0],dict): return x
+              if isinstance(x,dict):
+                  for v in x.values():
+                      r=rows(v)
+                      if r: return r
+          R=rows(d); print('TOTAL',len(R)); print('KEYS',list(R[0]))
+          k=re.compile(r'sender|monta|ruta|itinerar|camino|vía|vias verdes|parque|natural|biotopo|zepa|flora|fauna|hábitat|bosque|árbol|lidar|ortofo|topón|nombres geog|cartogr|transport|autob|parada|moveuskadi|gtfs|tren|museo|turis|patrimonio|megal|cueva|geolog|lugares de inter|refugio|camping|albergue|fuente|embalse|incendi|caza|playa|aparcam|park|meteo|nieve|altim|elevac|cima|mendi',re.I)
+          for r in R:
+              v=[str(x) for x in r.values()]
+              n=next((str(r[q]) for q in r if re.search('name|title|nombre|titulo|documentName',q,re.I) and isinstance(r[q],str)),v[0])
+              u=next((x for x in v if x.startswith('http')),'')
+              if k.search(n): print('·',n[:150],'|',u[:190])
+          P
