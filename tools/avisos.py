@@ -9,6 +9,17 @@ API, TZ = 'https://api.euskadi.eus', ZoneInfo('Europe/Madrid')
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEV = {'YELLOW': 1, 'ORANGE': 2, 'RED': 3}
 QUIET = {'NONE', 'GREEN', 'NO_RISK', ''}
+LEVEL = ((3, r'alarma roj|aviso roj'), (2, r'alerta naranj|aviso naranj'), (1, r'aviso amarill'))   # each warning says its own level; the API only gives the zone's highest
+OVER = re.compile(r'se da por finalizad|^-? ?fin de(l)? (aviso|alerta|alarma)', re.I)
+
+
+def text(raw):
+    """The API sends Latin-1 without saying so"""
+    try: return raw.decode('utf-8')
+    except UnicodeDecodeError: return raw.decode('cp1252', 'replace')
+
+
+def clean(s): return re.sub(r'^-\s*', '', ' '.join(str(s or '').split()))
 
 
 def token():
@@ -24,7 +35,7 @@ def reader(tok):
     def get(path):
         r = urllib.request.Request(f'{API}/{path.lstrip("/")}', headers={'Authorization': 'Bearer ' + tok, 'Accept': 'application/json', 'User-Agent': 'euskadioinez.com'})
         for n in range(3):
-            try: return json.loads(urllib.request.urlopen(r, timeout=30).read().decode('utf-8', 'replace'))
+            try: return json.loads(text(urllib.request.urlopen(r, timeout=15).read()))
             except urllib.error.HTTPError as e:
                 if e.code == 404: return None
                 if e.code in (401, 403): sys.exit(f'Euskalmet no acepta la clave ({e.code}). Revisa los secretos EUSKALMET_KEY y EUSKALMET_EMAIL: {e.read().decode("utf-8", "replace")[:200]}')
@@ -44,18 +55,19 @@ def day_of(x):
 
 def zone_alerts(get, zone, today):
     """What is in force in a zone. The forecast made today wins over the one made yesterday, day by day"""
-    best, seen = {}, False
+    best = {}
     for back in (1, 0):
         d = today - dt.timedelta(days=back)
         idx = get(f'euskalmet/alerts/zones/{zone}/forecast/at/{d:%Y/%m/%d}')
-        if idx is None: continue
-        seen, made = True, {}
+        if not idx: continue   # an area that does not exist answers with an empty list: that is not "no warnings"
+        made = {}
         for e in idx if isinstance(idx, list) else []:
             k = str(e.get('key') or '').lstrip('/')
             if not k: continue
             a = get(k if k.startswith('euskalmet/') else 'euskalmet/' + k)
             if not isinstance(a, dict): raise ValueError(f'aviso sin contenido: {k}')
-            day = day_of(a.get('for')) or day_of(e.get('for')) or day_of(k.split('/for/')[-1] if '/for/' in k else None)
+            # the day is in the address; the "for" field is midnight here told in UTC, that is, the day before
+            day = day_of(k.split('/for/')[1]) if '/for/' in k else None
             if not day: raise ValueError(f'aviso sin día: {k}')
             made.setdefault(day, [])
             sv = str(a.get('severity') or '').upper()
@@ -63,11 +75,12 @@ def zone_alerts(get, zone, today):
             if sv not in SEV: raise ValueError(f'nivel desconocido: {sv}')
             for it in a.get('items') or [{}]:
                 t = it.get('descriptionByLang') or {}
-                own = str(it.get('severity') or sv).upper()
-                if own in QUIET: continue
-                made[day].append([day, SEV.get(own, SEV[sv]), str(it.get('cause') or ''), ' '.join(str(t.get('SPANISH') or '').split()), ' '.join(str(t.get('BASQUE') or '').split())])
+                es, eu = clean(t.get('SPANISH')), clean(t.get('BASQUE'))
+                if OVER.search(es): continue
+                own = next((n for n, r in LEVEL if re.search(r, es[:60], re.I)), SEV[sv])
+                made[day].append([day, own, str(it.get('cause') or ''), es, eu])
         best.update(made)
-    if not seen: raise ValueError(f'sin previsión de avisos para {zone}')
+    if today.isoformat() not in best: raise ValueError(f'sin avisos de hoy para {zone}')
     out = []
     for day in sorted(best):
         if day >= today.isoformat():
