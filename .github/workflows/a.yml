@@ -3,7 +3,7 @@ on: {push: {branches: [avisos-prueba]}}
 jobs:
   m:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - env: {EUSKALMET_KEY: "${{ secrets.EUSKALMET_KEY }}", EUSKALMET_EMAIL: "${{ secrets.EUSKALMET_EMAIL }}"}
@@ -11,9 +11,5 @@ jobs:
           echo "clave: ${#EUSKALMET_KEY} letras, correo: ${#EUSKALMET_EMAIL} letras, $(echo "$EUSKALMET_KEY" | grep -c BEGIN) cabecera"
           pip install --quiet 'pyjwt[crypto]' tzdata
           python3 -c "import sys;sys.path.insert(0,'tools');import avisos;open('/tmp/t','w').write(avisos.token());print('clave legible')"
-          D=$(date +%Y/%m/%d); g(){ curl -s -m 15 -w ' [%{http_code} %{time_total}]' -A "euskadioinez.com" -H "Accept: application/json" -H "Authorization: Bearer $(cat /tmp/t)" "https://api.euskadi.eus/euskalmet/$1" | tr -d '\n' | sed 's/  */ /g' | head -c 2600; echo; }
-          for z in BIZKAIA_COAST BIZKAIA_INTERIOR GIPUZKOA_COAST GIPUZKOA_INTERIOR TRANSITION CORE CANTABRIAN_VALLEYS EBRO EBRO_AXIS CANTABRIAN ARABA AYALA; do echo "== $z $(g alerts/zones/$z/forecast/at/$D | tail -c 110)"; done
-          for z in BIZKAIA_INTERIOR TRANSITION CORE; do for d in 0 1; do echo "## $z +$d"; g "alerts/zones/$z/forecast/at/$D/for/$(date -d "+$d day" +%Y%m%d)"; done; done
-          echo "## ayer"; g "alerts/zones/CORE/forecast/at/$(date -d '-1 day' +%Y/%m/%d)"
-          echo "## raiz"; g alerts; g alerts/zones/CORE; g alerts/forecast/at/$D
+          python3 tools/mira.py
           echo MIRADO
