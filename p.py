@@ -1,21 +1,20 @@
-import json,re,io,zipfile,urllib.request,time
-def g(u,n=3):
-    for i in range(n):
-        try: return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0','Accept':'*/*'}),timeout=90).read()
-        except Exception as e: err=repr(e)[:120]; time.sleep(4)
-    return ('ERR '+err).encode()
-print('== kmz')
-b=g('https://irekia.araba.eus/es/catalogo-de-datos-abiertos/-/openDataSearcher/download/downloadResource/de3a62c8-d2b7-4256-ace2-be2d34e752f4'); print(len(b),b[:80])
+import json,re,subprocess
+def c(u):
+    r=subprocess.run(['curl','-sSL','-m','80','--retry','4','--retry-all-errors','--retry-delay','5','-A','Mozilla/5.0 (X11; Linux x86_64) Chrome/130',u],capture_output=True); return r.stdout or r.stderr
+print('== a')
+for B in ('https://geo.araba.eus/geoaraba/rest/services/','http://geo.araba.eus/geoaraba/rest/services/'):
+    q=c(B+'OGC_ARABA/WMS_Ingurumena/MapServer?f=pjson'); print(B,len(q),q[:150])
+    if q[:1]==b'{': break
 try:
-    z=zipfile.ZipFile(io.BytesIO(b)); print(z.namelist()); t=z.read([n for n in z.namelist() if n.endswith('.kml')][0]).decode('utf8','replace'); print(re.findall('<name>(.*?)</name>',t)[:120]); print(t[:1500])
-except Exception as e: print(repr(e)); print(re.findall('<name>(.*?)</name>',b.decode('utf8','replace'))[:120])
-B='http://geo.araba.eus/geoaraba/rest/services/'
-m=json.loads(g(B+'OGC_ARABA/WMS_Ingurumena/MapServer?f=json') or b'{}'); print('CAPAS',[(l['id'],l['name'],l.get('type')) for l in m.get('layers',[])])
-for l in m.get('layers',[]):
-    if re.search('itiner|ibilb|sender|ruta|bide|camin|GR|PR|verde',l['name'],re.I):
-        q=g(B+'OGC_ARABA/WMS_Ingurumena/MapServer/%d/query?where=1%%3D1&outFields=*&returnGeometry=false&f=json'%l['id'])
-        try:
-            j=json.loads(q); print('LAYER',l['id'],l['name'],len(j.get('features',[])),j.get('exceededTransferLimit'))
-            for f in j.get('features',[])[:80]: print('   ',{k:str(v)[:60] for k,v in f['attributes'].items() if v and re.search('tipo|nom|etap|cod|matr|long',k,re.I)})
-        except Exception as e: print('LAYER',l['id'],l['name'],q[:120])
-print(g(B+'?f=json')[:1500]); print(g(B+'OGC_ARABA?f=json')[:1500])
+    m=json.loads(q); L=m.get('layers',[]); print([(l['id'],l['name']) for l in L])
+except Exception as e: L=[dict(id=i,name='?') for i in range(0,14)]
+for l in L:
+    q=c(B+'OGC_ARABA/WMS_Ingurumena/MapServer/%d/query?where=1%%3D1&outFields=*&returnGeometry=false&f=json'%l['id'])
+    try:
+        j=json.loads(q); F=j.get('features',[]); print('LAYER',l['id'],l['name'],len(F),j.get('exceededTransferLimit'),list(F[0]['attributes'])[:9] if F else j)
+        if re.search('tiner|ibilb|sender|ruta|\?',l['name'],re.I) or (F and 'TipoItiner' in F[0]['attributes']):
+            for f in F[:150]: a=f['attributes']; print('  ·',a.get('TipoItiner'),'|',a.get('Nombre'),'|',a.get('Etapa'))
+    except Exception as e: print('LAYER',l['id'],l['name'],q[:120])
+for u in ('OGC_ARABA?f=pjson','?f=pjson'): print(c(B+u)[:1800].decode('utf8','replace'))
+for u in ('https://rutasverdes.araba.eus/es/pequeno-recorrido','https://rutasverdes.araba.eus/es/'):
+    t=c(u).decode('utf8','replace'); print(u,len(t)); print(sorted(set(re.findall(r'href="([^"]+(?:gpx|kml|kmz|documents/)[^"]*)"',t)))[:30]); print(sorted(set(re.findall(r'href="(https://rutasverdes[^"]+|/es/[^"]+)"',t)))[:80])
