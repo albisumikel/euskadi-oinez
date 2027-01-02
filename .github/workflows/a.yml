@@ -3,9 +3,20 @@ on: {push: {branches: [avisos-prueba]}}
 jobs:
   m:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - env: {EUSKALMET_KEY: "${{ secrets.EUSKALMET_KEY }}", EUSKALMET_EMAIL: "${{ secrets.EUSKALMET_EMAIL }}"}
         run: |
-          echo "clave: ${#EUSKALMET_KEY} letras, correo: ${#EUSKALMET_EMAIL} letras"
-          pip install --quiet 'pyjwt[crypto]' tzdata; python3 tools/mira.py; echo MIRADO
+          echo "clave: ${#EUSKALMET_KEY} letras, correo: ${#EUSKALMET_EMAIL} letras, $(echo "$EUSKALMET_KEY" | grep -c BEGIN) cabecera"
+          pip install --quiet 'pyjwt[crypto]' tzdata
+          python3 -c "import sys;sys.path.insert(0,'tools');import avisos;open('/tmp/t','w').write(avisos.token());print('clave legible')"
+          curl -s https://ipinfo.io/country
+          c(){ curl -s -m 20 -o /tmp/o -w "$2 %{http_code} ip %{remote_ip} conecta %{time_connect} tls %{time_appconnect} total %{time_total}\n" -A "$3" -H "Accept: application/json" ${1:+-H "Authorization: Bearer $(cat /tmp/t)"} "$2" || echo "fallo $?"; head -c 600 /tmp/o 2>/dev/null; echo; rm -f /tmp/o; }
+          c "" https://api.euskadi.eus/ curl/8
+          c "" https://opendata.euskadi.eus/ "Mozilla/5.0"
+          c 1 https://api.euskadi.eus/euskalmet/alerts/zones "euskadioinez.com"
+          c 1 https://api.euskadi.eus/euskalmet/alerts/zones "Mozilla/5.0"
+          c 1 https://api.euskadi.eus/euskalmet/alerts/zones/BIZKAIA_COAST/forecast/at/$(date +%Y/%m/%d) "Mozilla/5.0"
+          c 1 https://api.euskadi.eus/euskalmet/geo/regions/basque_country/zones "Mozilla/5.0"
+          echo MIRADO
