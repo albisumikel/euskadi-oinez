@@ -3,201 +3,373 @@
  "r": "durangaldea",
  "name": "Saibi",
  "ic": "peak",
- "tags": ["summit","family"],
+ "tags": [
+  "summit",
+  "family"
+ ],
  "type": "loop",
  "start": "Toki Alai (Urkiola)",
  "gq": "Toki Alai Urkiola",
- "months": [1,1,1,2,2,2,2,2,2,2,2,1],
+ "months": [
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
  "lead": {
   "es": "Paseo por prados desde el puerto de Urkiola hasta la cruz del Saibi, el mejor balcón sobre Anboto, Mugarra y Untzillaitz.",
   "eu": "Urkiolako mendatetik Saibiko gurutzeraino larreetan zehar, Anboto, Mugarra eta Untzillaitzen aurrez aurre.",
   "en": "A grassy walk from the Urkiola pass to the cross on Saibi, with Anboto, Mugarra and Untzillaitz lined up in front."
  },
  "src": [
-  ["Deia","https://www.deia.eus/rutas-y-naturaleza/2022/08/17/urkiola-caminos-olvidados-sendas-magicas-5920766.amp.html"],
-  ["OpenStreetMap","https://www.openstreetmap.org/#map=15/43.0987/-2.6671"]
- ],
- "ll": [43.09867,-2.66712],
- "input": {
-  "waypoints": [[43.1005,-2.65086],[43.09869,-2.66707],[43.09932,-2.6577]],
-  "rebuild": false,
-  "photo_candidates": [
-   {
-    "title": "File:Saibiko erpin geodesikoa.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Saibiko_erpin_geodesikoa.jpg/1280px-Saibiko_erpin_geodesikoa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Saibiko_erpin_geodesikoa.jpg",
-    "art": "Lurdeswiki",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Saibi (cruz).jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Saibi_%28cruz%29.jpg/1280px-Saibi_%28cruz%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Saibi_(cruz).jpg",
-    "art": "Lurdeswiki",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Urkiola - Saibi - Vaca 02.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Urkiola_-_Saibi_-_Vaca_02.jpg/1280px-Urkiola_-_Saibi_-_Vaca_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Vaca_02.jpg",
-    "art": "Basotxerri",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Urkiola - Saibi - Vaca 01.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Urkiola_-_Saibi_-_Vaca_01.jpg/1280px-Urkiola_-_Saibi_-_Vaca_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Vaca_01.jpg",
-    "art": "Basotxerri",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Paisaje Saibigain.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Paisaje_Saibigain.jpg/1280px-Paisaje_Saibigain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Paisaje_Saibigain.jpg",
-    "art": "Basotxerri",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Urkiola - Saibi - Camino 01.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Urkiola_-_Saibi_-_Camino_01.jpg/1280px-Urkiola_-_Saibi_-_Camino_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Camino_01.jpg",
-    "art": "Basotxerri",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Cumbre Saibigain con poste indicador.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Cumbre_Saibigain_con_poste_indicador.jpg/1280px-Cumbre_Saibigain_con_poste_indicador.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Cumbre_Saibigain_con_poste_indicador.jpg",
-    "art": "Basotxerri",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Urkiola - Saibi - Caballos 02.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Urkiola_-_Saibi_-_Caballos_02.jpg/1280px-Urkiola_-_Saibi_-_Caballos_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Caballos_02.jpg",
-    "art": "Basotxerri",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Urkiola - Saibi - Caballos 02 (cropped).jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Urkiola_-_Saibi_-_Caballos_02_%28cropped%29.jpg/1280px-Urkiola_-_Saibi_-_Caballos_02_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Caballos_02_(cropped).jpg",
-    "art": "Basotxerri",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Urkiola - panoramio.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Urkiola_-_panoramio.jpg/1280px-Urkiola_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_panoramio.jpg",
-    "art": "Tim Tregenza",
-    "lic": "CC BY-SA 3.0"
-   },
-   {
-    "title": "File:Urkiola - panoramio (1).jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Urkiola_-_panoramio_%281%29.jpg/1280px-Urkiola_-_panoramio_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_panoramio_(1).jpg",
-    "art": "Tim Tregenza",
-    "lic": "CC BY-SA 3.0"
-   },
-   {
-    "title": "File:Abadiño ermita de Santa Apolonia.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Abadi%C3%B1o_ermita_de_Santa_Apolonia.jpg/1280px-Abadi%C3%B1o_ermita_de_Santa_Apolonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Abadi%C3%B1o_ermita_de_Santa_Apolonia.jpg",
-    "art": "Txo",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Urkiola - Aldazitala 01.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Urkiola_-_Aldazitala_01.jpg/1280px-Urkiola_-_Aldazitala_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Aldazitala_01.jpg",
-    "art": "Basotxerri",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Urkiola.(Abadin̈o) - Urkiola Natural Park - Tagzania - 1791115692756.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Urkiola.%28Abadin%CC%88o%29_-_Urkiola_Natural_Park_-_Tagzania_-_1791115692756.jpg/1280px-Urkiola.%28Abadin%CC%88o%29_-_Urkiola_Natural_Park_-_Tagzania_-_1791115692756.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola.(Abadin%CC%88o)_-_Urkiola_Natural_Park_-_Tagzania_-_1791115692756.jpg",
-    "art": "Robert (Tagzania user ID: 34923)",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:Urkiola.(Abadin̈o) - Urkiola Natural Park - Tagzania - 1791115692669.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Urkiola.%28Abadin%CC%88o%29_-_Urkiola_Natural_Park_-_Tagzania_-_1791115692669.jpg/1280px-Urkiola.%28Abadin%CC%88o%29_-_Urkiola_Natural_Park_-_Tagzania_-_1791115692669.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:Urkiola.(Abadin%CC%88o)_-_Urkiola_Natural_Park_-_Tagzania_-_1791115692669.jpg",
-    "art": "Robert (Tagzania user ID: 34923)",
-    "lic": "CC BY-SA 4.0"
-   },
-   {
-    "title": "File:P1090177 Urkiola Horses - panoramio.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/P1090177_Urkiola_Horses_-_panoramio.jpg/1280px-P1090177_Urkiola_Horses_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page": "https://commons.wikimedia.org/wiki/File:P1090177_Urkiola_Horses_-_panoramio.jpg",
-    "art": "Tim Tregenza",
-    "lic": "CC BY-SA 3.0"
-   }
+  [
+   "Deia",
+   "https://www.deia.eus/rutas-y-naturaleza/2022/08/17/urkiola-caminos-olvidados-sendas-magicas-5920766.amp.html"
+  ],
+  [
+   "OpenStreetMap",
+   "https://www.openstreetmap.org/#map=15/43.0987/-2.6671"
   ]
- },
+ ],
+ "ll": [
+  43.09867,
+  -2.66712
+ ],
  "km": 3.7,
  "gain": 210,
  "time": "≈ 1 h 15",
  "diff": 1,
  "top": "943 m",
  "track": [
-  [-2.65099,43.10059,756],
-  [-2.65063,43.10072,752],
-  [-2.6501,43.10103,745],
-  [-2.64987,43.10109,742],
-  [-2.64968,43.10148,745],
-  [-2.6498,43.10206,748],
-  [-2.64995,43.10237,746],
-  [-2.65034,43.10247,752],
-  [-2.65067,43.10267,759],
-  [-2.65081,43.10269,760],
-  [-2.65398,43.10043,808],
-  [-2.6546,43.10003,816],
-  [-2.65508,43.09982,820],
-  [-2.65587,43.09973,829],
-  [-2.65629,43.09974,831],
-  [-2.65726,43.09989,839],
-  [-2.65767,43.09989,839],
-  [-2.65882,43.0997,836],
-  [-2.65979,43.0997,837],
-  [-2.66172,43.09952,853],
-  [-2.66282,43.09907,860],
-  [-2.6631,43.09904,866],
-  [-2.66394,43.09904,882],
-  [-2.66466,43.09923,903],
-  [-2.66674,43.09904,936],
-  [-2.66726,43.09891,939],
-  [-2.66712,43.09867,943],
-  [-2.66726,43.09891,939],
-  [-2.66695,43.099,938],
-  [-2.66504,43.0992,910],
-  [-2.66466,43.09923,903],
-  [-2.66394,43.09904,882],
-  [-2.6631,43.09904,866],
-  [-2.66282,43.09907,860],
-  [-2.66172,43.09952,853],
-  [-2.65979,43.0997,837],
-  [-2.65882,43.0997,836],
-  [-2.65767,43.09989,839],
-  [-2.65726,43.09989,839],
-  [-2.65629,43.09974,831],
-  [-2.65587,43.09973,829],
-  [-2.65508,43.09982,820],
-  [-2.6546,43.10003,816],
-  [-2.65398,43.10043,808],
-  [-2.65081,43.10269,760],
-  [-2.65067,43.10267,759],
-  [-2.65034,43.10247,752],
-  [-2.64995,43.10237,746],
-  [-2.6498,43.10206,748],
-  [-2.64968,43.10148,745],
-  [-2.64987,43.10109,742],
-  [-2.6501,43.10103,745],
-  [-2.65063,43.10072,752],
-  [-2.65099,43.10059,756]
+  [
+   -2.65099,
+   43.10059,
+   756
+  ],
+  [
+   -2.65063,
+   43.10072,
+   752
+  ],
+  [
+   -2.6501,
+   43.10103,
+   745
+  ],
+  [
+   -2.64987,
+   43.10109,
+   742
+  ],
+  [
+   -2.64968,
+   43.10148,
+   745
+  ],
+  [
+   -2.6498,
+   43.10206,
+   748
+  ],
+  [
+   -2.64995,
+   43.10237,
+   746
+  ],
+  [
+   -2.65034,
+   43.10247,
+   752
+  ],
+  [
+   -2.65067,
+   43.10267,
+   759
+  ],
+  [
+   -2.65081,
+   43.10269,
+   760
+  ],
+  [
+   -2.65398,
+   43.10043,
+   808
+  ],
+  [
+   -2.6546,
+   43.10003,
+   816
+  ],
+  [
+   -2.65508,
+   43.09982,
+   820
+  ],
+  [
+   -2.65587,
+   43.09973,
+   829
+  ],
+  [
+   -2.65629,
+   43.09974,
+   831
+  ],
+  [
+   -2.65726,
+   43.09989,
+   839
+  ],
+  [
+   -2.65767,
+   43.09989,
+   839
+  ],
+  [
+   -2.65882,
+   43.0997,
+   836
+  ],
+  [
+   -2.65979,
+   43.0997,
+   837
+  ],
+  [
+   -2.66172,
+   43.09952,
+   853
+  ],
+  [
+   -2.66282,
+   43.09907,
+   860
+  ],
+  [
+   -2.6631,
+   43.09904,
+   866
+  ],
+  [
+   -2.66394,
+   43.09904,
+   882
+  ],
+  [
+   -2.66466,
+   43.09923,
+   903
+  ],
+  [
+   -2.66674,
+   43.09904,
+   936
+  ],
+  [
+   -2.66726,
+   43.09891,
+   939
+  ],
+  [
+   -2.66712,
+   43.09867,
+   943
+  ],
+  [
+   -2.66726,
+   43.09891,
+   939
+  ],
+  [
+   -2.66695,
+   43.099,
+   938
+  ],
+  [
+   -2.66504,
+   43.0992,
+   910
+  ],
+  [
+   -2.66466,
+   43.09923,
+   903
+  ],
+  [
+   -2.66394,
+   43.09904,
+   882
+  ],
+  [
+   -2.6631,
+   43.09904,
+   866
+  ],
+  [
+   -2.66282,
+   43.09907,
+   860
+  ],
+  [
+   -2.66172,
+   43.09952,
+   853
+  ],
+  [
+   -2.65979,
+   43.0997,
+   837
+  ],
+  [
+   -2.65882,
+   43.0997,
+   836
+  ],
+  [
+   -2.65767,
+   43.09989,
+   839
+  ],
+  [
+   -2.65726,
+   43.09989,
+   839
+  ],
+  [
+   -2.65629,
+   43.09974,
+   831
+  ],
+  [
+   -2.65587,
+   43.09973,
+   829
+  ],
+  [
+   -2.65508,
+   43.09982,
+   820
+  ],
+  [
+   -2.6546,
+   43.10003,
+   816
+  ],
+  [
+   -2.65398,
+   43.10043,
+   808
+  ],
+  [
+   -2.65081,
+   43.10269,
+   760
+  ],
+  [
+   -2.65067,
+   43.10267,
+   759
+  ],
+  [
+   -2.65034,
+   43.10247,
+   752
+  ],
+  [
+   -2.64995,
+   43.10237,
+   746
+  ],
+  [
+   -2.6498,
+   43.10206,
+   748
+  ],
+  [
+   -2.64968,
+   43.10148,
+   745
+  ],
+  [
+   -2.64987,
+   43.10109,
+   742
+  ],
+  [
+   -2.6501,
+   43.10103,
+   745
+  ],
+  [
+   -2.65063,
+   43.10072,
+   752
+  ],
+  [
+   -2.65099,
+   43.10059,
+   756
+  ]
  ],
- "status": {"level": "oficial", "share": 0.89},
- "refs": ["PR-BI 83","PR-BI 80","GR 12","GR 282"],
- "drv": [40,65,35]
+ "status": {
+  "level": "oficial",
+  "share": 0.89
+ },
+ "refs": [
+  "PR-BI 83",
+  "PR-BI 80",
+  "GR 12",
+  "GR 282"
+ ],
+ "drv": [
+  40,
+  65,
+  35
+ ],
+ "photos": [
+  {
+   "f": "saibi.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Caballos_02.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Urkiola - Saibi - Caballos 02"
+  },
+  {
+   "f": "saibi_1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Urkiola_-_Saibi_-_Vaca_01.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Urkiola - Saibi - Vaca 01"
+  },
+  {
+   "f": "saibi_2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cumbre_Saibigain_con_poste_indicador.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Cumbre Saibigain con poste indicador"
+  },
+  {
+   "f": "saibi_3.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Saibi_(cruz).jpg",
+   "art": "Lurdeswiki",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Saibi (cruz)"
+  },
+  {
+   "f": "saibi_4.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Paisaje_Saibigain.jpg",
+   "art": "Basotxerri",
+   "lic": "CC BY-SA 4.0",
+   "alt": "Paisaje Saibigain"
+  }
+ ]
 }

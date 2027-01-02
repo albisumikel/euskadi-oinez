@@ -191,7 +191,10 @@ def site_config():
     vu = (cfg.get('vuelos') or '').strip()
     if vu and not re.fullmatch(r'https://[\w.-]+/([\w-]+/)*', vu):
         sys.exit('data/sitio.json: vuelos debe ser una dirección https que acabe en /')
-    return {'cloudflare_analytics': tok, 'vuelos': vu}
+    vo = cfg.get('votos') or None   # {"url": "https://votos.euskadioinez.com/", "key": "<public Turnstile key>"}: without it nobody can vote
+    if vo and not (re.fullmatch(r'https://[\w.-]+/', vo.get('url', '')) and re.fullmatch(r'[0-9A-Za-z_-]{10,60}', vo.get('key', ''))):
+        sys.exit('data/sitio.json: votos necesita "url" (https, acabada en /) y "key" (clave pública de Turnstile)')
+    return {'cloudflare_analytics': tok, 'vuelos': vu, 'votos': vo}
 
 
 SITE = None
@@ -206,10 +209,10 @@ def stats_tag():
 def stamp(out, preview):
     """Every text file carries the build's fingerprint (__V__), so a visitor never mixes two versions of the site."""
     h = hashlib.sha1()
-    for f in ['app.js', 'content.js', 'map.js', 'xp.js', 'malla.js', 'vuelo.js', 'cima.js', 'stage.js', 'mt.json', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
+    for f in ['app.js', 'content.js', 'map.js', 'xp.js', 'malla.js', 'vuelo.js', 'cima.js', 'mas.js', 'stage.js', 'mt.json', 'app.css', 'data.js', 'routes.json', 'wl.json', 'ph/index.json', 'sw.js']:
         h.update(open(f'{out}/{f}', 'rb').read())
     v = h.hexdigest()[:10]
-    for f in ['app.js', 'map.js', 'vuelo.js', 'stage.js', 'sw.js']:
+    for f in ['app.js', 'mas.js', 'map.js', 'vuelo.js', 'stage.js', 'sw.js']:
         t = open(f'{out}/{f}', encoding='utf-8').read()
         write(f'{out}/{f}', t.replace('?v=__V__', '') if preview else t.replace('__V__', v))
     return v
@@ -285,6 +288,7 @@ def main():
         shutil.rmtree(out)
     shutil.copytree(f'{ROOT}/web', out, ignore=shutil.ignore_patterns('index.html', '.*'))
     shutil.copy(f'{ROOT}/data/cerca.json', f'{out}/cerca.json')
+    shutil.copy(f'{ROOT}/data/opendata.json', f'{out}/opendata.json')
     if a.preview:
         SITE['vuelos'] = ''   # films from outside do not load there
         shutil.rmtree(f'{out}/ph/t', ignore_errors=True)   # the preview has a file limit; cards fall back to the full photos
@@ -300,7 +304,9 @@ def main():
     routes.sort(key=lambda r: (order[r['r']], r.get('of') or '', r['id']))
     fly = flights(out, a.hd)
     data = dict(FLY=fly, CIMA=summits(out, a.hd, a.preview), FLYB='vuelo/', FLYR=SITE['vuelos'], COM=com, H=[light(r) for r in routes], DRV={r['id']: r['drv'] for r in routes if r.get('drv')},
-                WAY={r['id']: r['way'] for r in routes if r.get('way')}, MAP=mapa, BUILT=date.today().isoformat(), STATS=bool(SITE['cloudflare_analytics']))
+                WAY={r['id']: r['way'] for r in routes if r.get('way')}, MAP=mapa, BUILT=date.today().isoformat(), STATS=bool(SITE['cloudflare_analytics']),
+                PARK={k: v for k, v in json.load(open(f'{ROOT}/data/aparca.json', encoding='utf-8')).items() if any(r['id'] == k for r in routes)},
+                PARKN=json.load(open(f'{ROOT}/data/aparca_notas.json', encoding='utf-8')), **({'VOTOS': SITE['votos']} if SITE['votos'] and not a.preview else {}))
     write(f'{out}/data.js', 'window.EO=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     write(f'{out}/routes.json', json.dumps({r['id']: r['track'] for r in routes}, separators=(',', ':')))
     write(f'{out}/wl.json', json.dumps({r['id']: r['wikiloc'] for r in routes if r.get('wikiloc')}, ensure_ascii=False, separators=(',', ':')))
@@ -378,6 +384,7 @@ def main():
         urls.append(f'/rutas/{r["id"]}/')
     for k, t, d in [('rutas', 'Todas las rutas de senderismo por Euskadi', f'Las {len(main_routes)} rutas de un día por Bizkaia, Gipuzkoa y Araba, con distancia, subida, tiempo y dificultad.'),
                     ('mapa', 'Mapa 3D de rutas por Euskadi', 'Todas las rutas sobre el relieve de Euskadi en 3D.'),
+                    ('bocineros', 'Los montes bocineros de Bizkaia: las cinco rutas', 'Gorbeia, Oiz, Sollube, Ganekogorta y Kolitza: las cinco cimas desde las que se llamaba a las Juntas Generales, con su ruta, su perfil y su GPX.'),
                     ('guia', 'Antes de salir: consejos para el monte en Euskadi', 'Tiempo, seguridad, ganado, caza, transporte público y qué llevar para andar por el monte en Euskadi.'),
                     ('recomienda', 'Recomienda una ruta · Euskadi oinez', 'Envíanos una ruta de un día por Euskadi que hayas recorrido y comprobado.'),
                     ('legal', 'Aviso legal y privacidad · Euskadi oinez', 'Información orientativa, responsabilidad en el monte y qué datos se tratan al usar Euskadi oinez.')]:
